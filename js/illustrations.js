@@ -712,6 +712,53 @@ export function lagFigure(caption = null) {
 }
 
 // ---------- public API ----------
+// ---------- What to bring: a par ball that looks different (static) ----------
+/** Three small examples of a par ball that stands out: another color, a printed design, a Sharpie mark. */
+export function parBallExamples(birdies = 2) {
+  const xs = Array.from({ length: birdies }, (_, i) => 22 + i * 25);
+  const last = xs[xs.length - 1];
+  const mid = (xs[0] + last) / 2;
+  const px = last + 40;
+  const W = px + 27;
+  const dimples = [[-4, -4], [3, -5], [-6, 2], [5, 3], [0, 6], [0, -1]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="0.9" fill="rgba(0,0,0,.09)"/>`).join('');
+  const star = (cx, cy, r) => {
+    const pts = Array.from({ length: 10 }, (_, i) => {
+      const a = (Math.PI / 5) * i - Math.PI / 2;
+      const rr = i % 2 ? r * 0.45 : r;
+      return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`;
+    });
+    return `<polygon points="${pts.join(' ')}" fill="#f59f00"/>`;
+  };
+  const MARK = {
+    color: '',
+    design: `<path d="M-10 3 C-5 -3 4 7 10 0" stroke="#1c7ed6" stroke-width="2.6" fill="none"/>${star(0, -4.5, 3.6)}`,
+    sharpie: '<text x="0" y="1.5" text-anchor="middle" font-size="10" font-weight="900" font-family="Arial, sans-serif" fill="#111">P</text><path d="M-9 5.5 Q0 8 9 5.5" stroke="#111" stroke-width="1.8" fill="none" stroke-linecap="round"/>',
+  };
+  const one = (id, kind) => {
+    const b = (x, fill, mark = '') => `<g transform="translate(${x} 17)"><circle r="10" fill="url(#${id}-${fill})" stroke="rgba(0,0,0,.4)" stroke-width=".8"/>${dimples}${mark ? `<g clip-path="url(#${id}-clip)">${mark}</g>` : ''}</g>`;
+    return `<svg class="ball-ex-art" viewBox="0 0 ${W} 58" width="${W}" height="58" aria-hidden="true">
+      <defs>
+        <radialGradient id="${id}-w" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd5d9"/></radialGradient>
+        <radialGradient id="${id}-r" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8787"/><stop offset="1" stop-color="#c92a2a"/></radialGradient>
+        <clipPath id="${id}-clip"><circle r="9.6"/></clipPath>
+      </defs>
+      ${xs.map((x) => b(x, 'w')).join('')}
+      ${b(px, kind === 'color' ? 'r' : 'w', MARK[kind])}
+      <path d="M${xs[0] - 9} 32 v4 H${last + 9} v-4 M${mid} 36 v3" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".7"/>
+      <text x="${mid}" y="52" text-anchor="middle" class="ball-ex-label">Birdie balls</text>
+      <path d="M${px} 32 v6" stroke="currentColor" stroke-width="1.2" opacity=".7"/>
+      <text x="${px}" y="52" text-anchor="middle" class="ball-ex-label par">Par ball</text>
+    </svg>`;
+  };
+  const word = ['', 'One', 'Two', 'Three', 'Four'];
+  const rows = [
+    ['color', 'A different color', `${word[birdies]} white birdie balls and a red par ball.`],
+    ['design', 'A different design', 'Same color, but the par ball has a logo or pattern on it.'],
+    ['sharpie', 'A Sharpie mark', `${word[birdies + 1]} matching balls, with the par ball marked in Sharpie.`],
+  ];
+  return `<div class="ball-ex">${rows.map(([k, t, sub], i) => `<div class="ball-ex-row">${one(`bx${birdies}${i}`, k)}<span><b>${t}</b>${sub}</span></div>`).join('')}</div>`;
+}
+
 /** The opening-toss animation, also shown on the toss screen of a new game. */
 // ----- Tie-breaker: the same toss, settling a tie for the lead -----
 const TIEBREAK = {

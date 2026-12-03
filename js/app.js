@@ -8,7 +8,7 @@ import { applyOp } from './ops.js';
 import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
-import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, lagFigure, dn } from './illustrations.js';
+import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, lagFigure, dn, parBallExamples } from './illustrations.js';
 import { playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
@@ -782,8 +782,12 @@ function viewNew() {
       <span>Course <em>(optional)</em></span>
       <input id="course" data-bind="course" value="${esc(d.course)}" placeholder="Where are you playing?" autocomplete="off">
     </label>
-    ${coop ? `<p class="muted small coop-note">Teammates split each set’s 3 balls: one birdie ball each, and the par ball takes turns. The app shows whose ball is whose.</p>` : ''}
-    <p class="irl-note small"><b>${coop ? 'Each team' : 'Each player'} needs 3 balls:</b> 2 birdie balls and 1 par ball that looks clearly different from them (another color, another brand or a bold marking).</p>
+    ${coop ? `<p class="muted small coop-note">Teammates split each set’s 4 balls, two each, and the par ball switches teammates at every marker. The app shows whose ball is whose.</p>` : ''}
+    <section class="irl-note small bring">
+      <p><b>${coop ? 'Each team needs 4 balls:</b> 3 birdie balls' : 'Each player needs 3 balls:</b> 2 birdie balls'} and 1 par ball that looks clearly different from them. For example:</p>
+      ${parBallExamples(coop ? 3 : 2)}
+      <p><b>Tees:</b> 1 per ${coop ? 'team' : 'player'} to use as your marker, plus 1 to flip${coop ? ' (3 in all)' : n > 1 ? ` (${n + 1} in all)` : ''}.</p>
+    </section>
     <div class="section-head"><h2>Who’s playing?</h2><span class="muted">${n}/${max}</span></div>
     ${db.players.length ? `<div class="chips">${chips}</div>` : '<p class="muted">Add everyone who’s playing.</p>'}
     ${addPlayerForm(full)}
