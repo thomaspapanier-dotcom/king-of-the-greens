@@ -12,6 +12,17 @@ const APPLY = {
     if (g.status !== 'toss') return false;
     R.applyTeeFlip(g, op.king, op.first);
   },
+  // The main game: the tee flip before a round (who putts first, then second), or before the Eagle round
+  // when the lead is still tied after countback (who leads).
+  roundflip: (g, op) => {
+    if (g.status !== 'toss' || g.stages.length !== op.stage) return false;
+    R.applyRoundFlip(g, op.first, op.second || null);
+  },
+  // Back from that flip to the review of the round just played.
+  unflip: (g, op) => {
+    if (g.status !== 'toss' || g.stages.length !== op.stage + 1) return false;
+    R.cancelFlip(g);
+  },
   // Opening toss from older versions of the app: ranking is closest → furthest.
   toss: (g, op) => {
     if (g.status !== 'toss') return false;
@@ -28,7 +39,7 @@ const APPLY = {
   mode: (g, op) => {
     const e = entry(g, op);
     if (!e || !scoringOpen(g, op)) return false;
-    if (op.mode === 'quick' && e.mode !== 'quick') e.score = R.setScore(e, R.ballTypes(R.stageDef(g.stages[op.stage])));
+    if (op.mode === 'quick' && e.mode !== 'quick') e.score = R.setScore(e, R.ballTypes(R.stageDef(g.stages[op.stage]), e.balls.length));
     e.mode = op.mode === 'quick' ? 'quick' : 'balls';
   },
   // Typed-in set score (null clears it).

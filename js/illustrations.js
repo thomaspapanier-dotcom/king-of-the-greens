@@ -298,7 +298,8 @@ function teeSvg() {
      <circle class="king-ring fade" data-k="king-ring" cx="${ax}" cy="${ay}" r="17"/>
      ${people}
      ${crown(ax, 248, 'crown')}
-     ${pill('Putts first', DUO[1].x, 242, 'first-label')}`,
+     ${pill('Putts first', ax, 242, 'first-label', 'gold')}
+     ${pill('Putts 2nd', DUO[1].x, 242, 'second-label')}`,
   );
 }
 
@@ -329,8 +330,8 @@ function flipTee(ctx, el, ms = 1900) {
 const TEE = {
   steps: [
     { text: 'Someone flips a tee onto the green.', ms: 3600 },
-    { text: 'It points at Ava, so Ava is the KOG for Round 1 and sets the markers.', ms: 4200 },
-    { text: 'Ben, the other player (or the other duo), putts first. After Round 1, the leader putts first.', ms: 4600 },
+    { text: 'It points at Ava, so Ava putts first.', ms: 4200 },
+    { text: 'Ava putts a set at every marker, then Ben. Flip again before every round.', ms: 4600 },
   ],
   apply(i, ctx) {
     const { el } = ctx;
@@ -339,14 +340,10 @@ const TEE = {
     if (i === 0 && ctx.anim) flipTee(ctx, tee);
     else tee.style.transform = `translate(${TEE_AT[0]}px, ${TEE_AT[1]}px) rotate(${TEE_END}deg)`;
     show(el('pointer'), i >= 1);
-    const c = el('crown');
-    show(c, i >= 1);
-    if (i === 1 && ctx.anim) {
-      placeNow(c, DUO[0].x, 205);
-      ctx.later(() => place(c, DUO[0].x, 248), 60);
-    } else place(c, DUO[0].x, 248);
+    show(el('crown'), false); // nobody sets the markers: everyone places their own
     show(el('king-ring'), i >= 1);
-    show(el('first-label'), i >= 2);
+    show(el('first-label'), i >= 1);
+    show(el('second-label'), i >= 2);
   },
 };
 
@@ -360,7 +357,7 @@ function eagleSvg() {
     const h = HOLES.find((x) => x.k === k);
     return `<line class="aim far" data-k="line-${k}" x1="${E[0]}" y1="${E[1]}" x2="${h.x}" y2="${h.y}"/>`;
   }).join('');
-  const balls = [0, 1, 2].map((n) => `<g class="mv roll hidden" data-k="eb-${n}" style="${tr(...E)}">${ball(PLAYERS[0].color)}</g>`).join('');
+  const balls = [0, 1, 2].map((n) => `<g class="mv roll hidden" data-k="eb-${n}" style="${tr(...E)}">${ball(PLAYERS[1].color)}</g>`).join('');
   return practiceGreen(
     'eagle',
     `<g class="fade" data-k="lines">${lines}</g>
@@ -375,16 +372,16 @@ function eagleSvg() {
      ${pill('−1 next putt', 262, 188, 'pop-1')}
      ${pill('−2', 326, 140, 'pop-2', 'gold')}
      ${avatars()}
-     ${crown(180, 248, 'crown')}`,
+     ${crown(110, 248, 'crown')}`,
   );
 }
 
 const EAGLE = {
   steps: [
-    { text: 'In the last round, the KOG tosses a ball onto the green.', ms: 4400 },
+    { text: 'In the last round, the leader (Ava) tosses a ball onto the green.', ms: 4400 },
     { text: 'The two holes furthest from it are the choices.', ms: 4400 },
-    { text: 'The KOG picks one of them.', ms: 4200 },
-    { text: 'Leader putts first. Everyone putts 3 balls from that spot: −2 for each one that drops, −1 if the next putt drops.', ms: 6200 },
+    { text: 'Ben, furthest behind, picks one of them.', ms: 4200 },
+    { text: 'Ben putts first, then Cole, and Ava putts last. Everyone putts 3 balls from that spot: −2 for each one that drops, −1 if the next putt drops.', ms: 6600 },
     { text: 'Eagle scores count toward the total, so the lead can change right at the end.', ms: 4600 },
   ],
   apply(i, ctx) {
@@ -392,9 +389,9 @@ const EAGLE = {
     const tb = el('tossball');
     show(tb, i >= 0);
     el('land').classList.remove('ping');
-    if (i === 0 && ctx.anim) arc(ctx, tb, [180, 262], E, 1100, 80);
+    if (i === 0 && ctx.anim) arc(ctx, tb, [110, 262], E, 1100, 80);
     else {
-      place(tb, ...(i >= 0 ? E : [180, 262]));
+      place(tb, ...(i >= 0 ? E : [110, 262]));
       el('toss-shadow').style.opacity = '0';
     }
     tb.classList.toggle('dim', i >= 3);
@@ -409,7 +406,7 @@ const EAGLE = {
     // putts
     PLAYERS.forEach((p, n) => {
       const badge = el(`ord-${p.k}`);
-      badge.querySelector('text').textContent = String(['1', '3', '2'][n]); // Ava leads, Cole 2nd, Ben 3rd
+      badge.querySelector('text').textContent = String(['3', '1', '2'][n]); // Ben (furthest behind) first, Cole second, Ava (the leader) last
       show(badge, i >= 3);
     });
     const targets = [H3, SHORT_OF_H3, H3];
@@ -433,8 +430,8 @@ const EAGLE = {
         if (i >= 3 && n !== 1) b.classList.add('sunk');
       }
     });
-    // new KOG
-    place(el('crown'), i >= 4 ? 110 : 180, 248);
+    // Ben's eagles take the lead and the crown
+    place(el('crown'), i >= 4 ? 180 : 110, 248);
   },
 };
 
@@ -480,7 +477,7 @@ function markerSet(key, n) {
 export const dn = (k, text = DISTANCES[k].name) => `<span class="d-${k}">${text}</span>`;
 
 const RING_PRESETS = {
-  S: { label: dn('S'), show: ['S'], markers: [['S', 125]], text: `${dn('S')} putts: 3–5 ft from the hole. The KOG puts the marker anywhere in the shaded ring.`, dims: 'S' },
+  S: { label: dn('S'), show: ['S'], markers: [['S', 125]], text: `${dn('S')} putts: 3–5 ft from the hole. Put your marker anywhere in the shaded ring.`, dims: 'S' },
   M: { label: dn('M'), show: ['M'], markers: [['M', 205]], text: `${dn('M')} putts: 6–9 ft from the hole.`, dims: 'M' },
   L: { label: dn('L'), show: ['L'], markers: [['L', 320]], text: `${dn('L')} putts: 10–15 ft from the hole.`, dims: 'L' },
   round: {
@@ -489,10 +486,10 @@ const RING_PRESETS = {
     markers: [['S', 125], ['M', 205], ['L', 320]],
     text: `A Remix round (coming soon): one marker in each ring. Everyone putts ${dn('S')}, then ${dn('M')}, then ${dn('L')}.`,
   },
-  // Standard's rounds: all three markers at one distance.
-  xS: { label: `${dn('S')} round`, show: ['S'], markers: [['S', 100], ['S', 200], ['S', 330]], text: `${dn('S')} round: all three markers 3–5 ft. Round 1.`, short: `All three markers ${dn('S')}, 3–5 ft from the hole.` },
-  xM: { label: `${dn('M')} round`, show: ['M'], markers: [['M', 20], ['M', 140], ['M', 225]], text: `${dn('M')} round: all three markers 6–9 ft. Round 2.`, short: `All three markers ${dn('M')}, 6–9 ft from the hole.` },
-  xL: { label: `${dn('L')} round`, show: ['L'], markers: [['L', 35], ['L', 155], ['L', 305]], text: `${dn('L')} round: all three markers 10–15 ft. Round 3.`, short: `All three markers ${dn('L')}, 10–15 ft from the hole.` },
+  // Standard's rounds: one marker per player, all at one distance (two shown: Head to Head).
+  xS: { label: `${dn('S')} round`, show: ['S'], markers: [['S', 130], ['S', 310]], text: `${dn('S')} round: one marker per player, 3–5 ft. Round 1.`, short: `One marker per player, ${dn('S')}, 3–5 ft from the hole.` },
+  xM: { label: `${dn('M')} round`, show: ['M'], markers: [['M', 40], ['M', 205]], text: `${dn('M')} round: one marker per player, 6–9 ft. Round 2.`, short: `One marker per player, ${dn('M')}, 6–9 ft from the hole.` },
+  xL: { label: `${dn('L')} round`, show: ['L'], markers: [['L', 155], ['L', 320]], text: `${dn('L')} round: one marker per player, 10–15 ft. Round 3.`, short: `One marker per player, ${dn('L')}, 10–15 ft from the hole.` },
 };
 
 function ringsSvg(p) {
@@ -630,11 +627,11 @@ function anyHoleFigure() {
      ${ring(...chosen, 'L')}${ring(...chosen, 'M')}${ring(...chosen, 'S')}
      ${marker('S', 125)}${marker('M', 205)}${marker('L', 330)}
      ${hole(...chosen)}
-     ${pill('KOG’s pick', chosen[0], chosen[1] + 60, '', 'gold')}`,
+     ${pill('This round’s hole', chosen[0], chosen[1] + 60, '', 'gold')}`,
   ).replace('viewBox="0 0 360 300"', 'viewBox="0 0 360 246"');
-  return `<figure class="fig" aria-label="The KOG can set the markers around any hole">
+  return `<figure class="fig" aria-label="The markers can go around any hole">
     <div class="fig-art">${svg}</div>
-    <figcaption><p class="fig-text">The KOG can set the markers around <b>any hole</b> on the practice green. The faint rings show the other holes they could have picked.</p></figcaption>
+    <figcaption><p class="fig-text">Everyone’s markers go around the same hole, and it can be <b>any hole</b> on the practice green. Between rounds, the leader may move play to another one (the faint rings).</p></figcaption>
   </figure>`;
 }
 
@@ -719,10 +716,10 @@ export function lagFigure(caption = null) {
 // ----- Tie-breaker: the same toss, settling a tie for the lead -----
 const TIEBREAK = {
   steps: [
-    { text: 'Tied for the lead? Toss a ball onto the green. Where it lands is the marker.' },
-    { text: 'Find the hole furthest from it.' },
-    { text: 'Each tied player putts once from the marker.' },
-    { text: 'Closest to the hole wins. Too close to call? Toss again.' },
+    { text: 'Tied after the Eagle round? Sudden death, from the Eagle spot.' },
+    { text: 'Same hole as the Eagle round.' },
+    { text: 'Each tied player putts one ball, in the Eagle round order.' },
+    { text: 'A make beats a miss; otherwise closest to the hole wins. Still tied? Go again.' },
   ],
   apply(i, ctx) {
     TOSS.apply(i, ctx);
@@ -732,7 +729,7 @@ const TIEBREAK = {
 
 /** The tie-breaker animation, for How to play and the tie-breaker screen. */
 export function tiebreakFigure() {
-  return sequenceFigure('tiebreak', 'Tie-breaker, step by step', tossSvg('tiebreak'), TIEBREAK.steps);
+  return sequenceFigure('tiebreak', 'Sudden death, step by step', tossSvg('tiebreak'), TIEBREAK.steps);
 }
 
 /** The opening tee flip, for How to play and the start of a new game. */
@@ -750,7 +747,7 @@ export function nextRoundFigure(def) {
 export function figures() {
   return {
     toss: tossFigure(),
-    markers: ringsFigure('markers', 'Where the KOG can put the markers', ['S', 'M', 'L']),
+    markers: ringsFigure('markers', 'Where the markers can go', ['S', 'M', 'L']),
     set: setFigure(),
     anyHole: anyHoleFigure(),
     special: ringsFigure('special', 'The first three rounds', ['xS', 'xM', 'xL']),

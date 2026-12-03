@@ -58,6 +58,7 @@ const ui = {
   profile: null,
   kogFlash: false,
   orderPopup: null,
+  countback: false,
   seenKog: new Set(),
 };
 
@@ -142,6 +143,17 @@ function stageTitle(def, g) {
 const roundName = (def) => (def.num ? `Round ${def.num}` : 'Eagle round');
 const isLastStage = (g, idx) => idx === R.stagesFor(g).length - 1;
 function markerInfo(def, g = null) {
+  if (g && R.perPlayer(g)) {
+    const coop = R.isCoop(g);
+    if (def.kind === 'eagle') {
+      if (g.players.length === 1) return 'Toss a ball onto the green, then putt 3 balls from where it lands to one of the two holes furthest from it.';
+      return `The leader tosses a ball onto the green. The ${coop ? 'team' : 'player'} furthest behind picks between the two holes furthest from it and putts first; the leader putts last. ${coop ? 'Each team putts 4 balls from that spot, two per teammate.' : 'Everyone putts 3 balls from that spot.'}`;
+    }
+    const k = def.sets[0];
+    return g.players.length === 1
+      ? `${R.markerCount(g)} markers, all ${dn(k)}: ${R.DISTANCES[k].range}`
+      : `One marker per ${coop ? 'team' : 'player'}, all ${dn(k)}: ${R.DISTANCES[k].range}`;
+  }
   if (def.kind === 'eagle') {
     return `Toss a ball onto the green, then pick between the two holes furthest from it. ${g && R.isCoop(g) ? 'Each team putts 4 balls from that spot, two per teammate.' : 'Everyone putts 3 balls from that spot.'}`;
   }
@@ -278,7 +290,7 @@ function detectEvents(before, after) {
       }
     }
     const res = st.result;
-    if (res && i < R.stagesFor(after).length - 1 && !(was && was.result) && !res.kingKept && res.nextKingId !== st.kingId) {
+    if (res && i < R.stagesFor(after).length - 1 && !(was && was.result) && !res.kingKept && res.nextKingId && res.nextKingId !== st.kingId) {
       events.push({ type: 'kog', stage: i, from: st.kingId, to: res.nextKingId });
     }
   });
@@ -489,7 +501,7 @@ function viewHome() {
         </button>
         <button class="choice wide-choice rules-choice" data-action="nav" data-view="rules">
           <span class="choice-ico">${ICON.card}</span>
-          <span class="choice-text"><span class="choice-title">How to play</span><span class="choice-sub">The rounds, the scoring and how the KOG sets the markers</span></span>
+          <span class="choice-text"><span class="choice-title">How to play</span><span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span></span>
         </button>
         <button class="choice wide-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Challenges">
           <img class="challenges-art" src="assets/neon-suits.webp" alt="" draggable="false">
@@ -964,11 +976,11 @@ function quickPicker(def, k, e) {
   </div>`;
 }
 
-function setBlock(def, k, e, owners = null) {
-  const types = R.ballTypes(def);
+function setBlock(def, k, e, owners = null, g = null) {
+  const types = R.ballTypes(def, e.balls.length);
   const sc = R.setScore(e, types);
   const d = def.sets[k] && R.DISTANCES[def.sets[k]];
-  const title = def.kind === 'eagle' ? 'Eagle balls' : `Set ${k + 1} · ${dn(d.key)}`;
+  const title = def.kind === 'eagle' ? 'Eagle balls' : `${g && R.perPlayer(g) ? 'Marker' : 'Set'} ${k + 1} · ${dn(d.key)}`;
   const sub = def.kind === 'eagle' ? '−2 if holed, then −1, E…' : d.range;
   const body = e.mode === 'quick' ? quickPicker(def, k, e) : e.balls.map((p, j) => ballRow(R.typeAt(types, j), j, k, p, owners && owners[j])).join('');
   return `<section class="set ${sc !== null ? 'complete' : ''}">
@@ -979,6 +991,159 @@ function setBlock(def, k, e, owners = null) {
     ${body}
     <button class="link" data-action="toggle-mode" data-k="${k}">${e.mode === 'quick' ? 'Score ball by ball' : 'Enter set score instead'}</button>
   </section>`;
+}
+
+/** The main game: where the markers go and who putts, in place of the old "KOG sets the markers" card. */
+function markerCard(g, idx) {
+  const st = g.stages[idx];
+  const def = R.stageDef(st);
+  const solo = g.players.length === 1;
+  const coop = R.isCoop(g);
+  const nm = (id) => `<b>${esc(playerName(g, id))}</b>`;
+  if (def.kind === 'eagle') {
+    const leader = st.kingId;
+    const [first, ...rest] = st.order;
+    const middle = rest.slice(0, -1);
+    const cb = st.countback;
+    return `<section class="king-card">
+      <div class="king-crown">🦅</div>
+      <div class="king-body">
+        <div class="king-label">${solo ? 'The Eagle round:' : 'The leader tosses the ball:'}</div>
+        <div class="king-name">${solo ? 'Toss a ball onto the green' : esc(playerName(g, leader))}</div>
+        <div class="muted small">${solo ? 'Putt from where it lands to one of the two holes furthest from it.' : `${nm(first)} ${coop ? 'pick' : 'picks'} between the two holes furthest from where it lands and ${coop ? 'putt' : 'putts'} first${middle.length ? `, then ${middle.map(nm).join(', ')}` : ''}. ${nm(leader)} ${coop ? 'putt' : 'putts'} last.`}</div>
+        <div class="muted small">${coop ? '4 Eagle balls per team, two per teammate.' : '3 Eagle balls each.'} −2 if it drops, −1 if the next putt does.</div>
+        ${cb ? `<p class="cb-note">Tied at ${fs(cb.total)}: ${nm(leader)} ${cb.flip ? 'won the tee flip for the lead' : 'leads on countback'}. <button class="link" data-action="countback-open">What’s countback?</button></p>` : ''}
+      </div>
+    </section>`;
+  }
+  const d = def.sets[0];
+  const n = st.entries[st.order[0]].length;
+  const names = st.order.map(nm);
+  return `<section class="king-card">
+    <div class="king-crown">${ICON.flag}</div>
+    <div class="king-body">
+      <div class="king-label">${solo ? 'Your markers:' : `One marker per ${coop ? 'team' : 'player'}:`}</div>
+      <div class="king-name">${n} markers · ${dn(d)} ${R.DISTANCES[d].range}</div>
+      <div class="muted small">${solo ? 'Putt a set at each marker.' : `${names[0]} ${coop ? 'putt' : 'putts'} a set at every marker, then ${names.slice(1).join(', then ')}.`} All around the same hole.</div>
+    </div>
+  </section>`;
+}
+
+/** The main game: flip a tee before Rounds 1–3 (who putts first), or for the lead when countback can't settle it. */
+function viewRoundFlip(g) {
+  const idx = g.stages.length; // the round about to start
+  const def = R.stagesFor(g)[idx];
+  const coop = R.isCoop(g);
+  const who = (id) => `<b>${esc(playerName(g, id))}</b>`;
+  const back = idx > 0 ? '<button class="btn" data-action="flip-back">Back</button>' : '';
+  if (def.kind === 'eagle') {
+    const lead = R.leadAfter(g, idx - 1);
+    const pick = ui.toss[0];
+    const list = lead.flip
+      .map((id) => `<button class="rank-btn ${pick === id ? 'on' : ''}" data-action="toss-pick" data-pid="${id}" ${pick && pick !== id ? 'disabled' : ''}>
+        <span class="rank-name">${esc(playerName(g, id))}</span>${pick === id ? `<span class="tag gold">${ICON.crown} Leader</span>` : ''}</button>`)
+      .join('');
+    const names = lead.flip.map(who).join(lead.flip.length > 2 ? ', ' : ' and ');
+    return `${topbar('Flip for the lead', 'home', gameRight(g))}
+    <main class="page">
+      <section class="card callout">${ICON.crown}<div>${names} are tied at <b>${fs(lead.total)}</b> and matched in every round, so countback can’t separate them.</div></section>
+      <section class="card">
+        <ol class="steps">
+          <li>Flip a tee between them.</li>
+          <li>Whoever it points at is the <b>leader</b>: they toss the ball for the Eagle round and putt last.</li>
+        </ol>
+        <button class="link" data-action="countback-open">What’s countback?</button>
+      </section>
+      <p class="prompt">Who is the tee pointing at?</p>
+      <div class="rank-list">${list}</div>
+    </main>
+    <footer class="dock row">
+      ${back}
+      <button class="btn" data-action="toss-reset" ${pick ? '' : 'disabled'}>Reset</button>
+      <button class="btn primary" data-action="toss-confirm" ${pick ? '' : 'disabled'}>Start ${roundName(def)}</button>
+    </footer>`;
+  }
+  const units = g.players;
+  const three = units.length > 2;
+  const [first, second] = ui.toss;
+  const third = three && first && second ? units.find((p) => p.id !== first && p.id !== second).id : null;
+  const done = Boolean(first && (!three || second));
+  const place = (id) => (id === first ? 1 : id === second || (!three && first && id !== first) ? 2 : id === third ? 3 : 0);
+  const list = units
+    .map((p) => {
+      const n = place(p.id);
+      const pickable = !first || (three && !second && p.id !== first);
+      return `<button class="rank-btn ${n ? 'on' : ''}" data-action="toss-pick" data-pid="${p.id}" ${pickable ? '' : 'disabled'}>
+        <span class="rank-name">${esc(p.name)}</span>${n ? `<span class="tag${n === 1 ? ' gold' : ''}">Putts ${ordinal(n)}</span>` : ''}
+      </button>`;
+    })
+    .join('');
+  const prompt = !first
+    ? `<p class="prompt">Who is the tee pointing at?</p>`
+    : three && !second
+      ? `<p class="prompt">${who(first)} steps away. The other two flip again: who is it pointing at now?</p>`
+      : '';
+  const leader = idx > 0 ? R.outrightLeader(g, idx - 1) : null;
+  const hole = idx === 0
+    ? 'Pick any hole on the practice green to start.'
+    : leader
+      ? `${who(leader)} ${coop ? 'lead' : 'leads'}, so ${coop ? 'they' : who(leader)} may move play to a different hole first. Otherwise, stay at the same hole.`
+      : 'The lead is tied, so stay at the same hole.';
+  const d = def.sets[0];
+  const after = done ? (three ? `, then ${who(second)}, then ${who(third)}` : `, then ${who(units.find((p) => p.id !== first).id)}`) : '';
+  return `${topbar(`Flip for ${roundName(def)}`, 'home', gameRight(g))}
+  <main class="page">
+    <section class="card">
+      <ol class="steps">
+        <li>${hole}</li>
+        <li>Someone flips a tee onto the green. ${coop ? 'The team it points at' : 'Whoever it points at'} putts first.</li>
+        ${three ? '<li>That player steps away, and the other two flip again for who putts second.</li>' : ''}
+        <li>${coop ? 'Each team places one marker' : 'Everyone places one marker'}, ${dn(d)} ${R.DISTANCES[d].range} from the hole.</li>
+      </ol>
+      ${g.sync ? '<p class="muted small">Only one phone needs to do this.</p>' : ''}
+    </section>
+    ${idx === 0 ? tossFigure() : ''}
+    ${prompt}
+    <div class="rank-list">${list}</div>
+    <p class="muted small center">Pointing between two? Flip it again.</p>
+    ${done ? `<section class="card callout">${ICON.flag}<div>${who(first)} ${coop ? 'putt' : 'putts'} first: a set at every marker${after}.</div></section>` : ''}
+  </main>
+  <footer class="dock row">
+    ${back}
+    <button class="btn" data-action="toss-reset" ${first ? '' : 'disabled'}>Reset</button>
+    <button class="btn primary" data-action="toss-confirm" ${done ? '' : 'disabled'}>Start ${roundName(def)}</button>
+  </footer>`;
+}
+
+/** Countback, explained with this game's own numbers. Only shown when countback (or a flip after it) decided the lead. */
+function countbackHtml(g) {
+  if (!g) return '';
+  const idx = g.stages.findIndex((st) => st.countback);
+  const st = g.stages[idx];
+  // Before the Eagle round starts (its review, or the flip when countback can't separate them).
+  const ahead = !st && ['summary', 'toss'].includes(g.status) && R.perPlayer(g) && R.stagesFor(g)[g.stages.length]?.kind === 'eagle' ? R.leadAfter(g, g.stages.length - 1) : null;
+  const cb = st ? st.countback : ahead && ahead.tied.length > 1 ? { tied: ahead.tied, total: ahead.total, leader: ahead.leader, decidedBy: ahead.decidedBy, flip: !ahead.leader } : null;
+  if (!cb) return '';
+  const upto = st ? idx - 1 : g.stages.length - 1;
+  const rounds = R.stagesFor(g).slice(0, upto + 1);
+  const rows = cb.tied
+    .map((id) => `<tr><th>${esc(playerName(g, id))}</th>${rounds.map((_, i) => `<td class="${i === cb.decidedBy ? 'cb-hit' : ''}">${fs(R.playerStageScore(g, i, id, { partial: true }))}</td>`).join('')}<td><b>${fs(cb.total)}</b></td></tr>`)
+    .join('');
+  const names = cb.tied.map((id) => `<b>${esc(playerName(g, id))}</b>`).join(cb.tied.length > 2 ? ', ' : ' and ');
+  const lname = cb.leader ? `<b>${esc(playerName(g, cb.leader))}</b>` : '';
+  const decided = cb.flip
+    ? `They matched in every round, so a tee flip decides it${cb.leader ? `: it pointed at ${lname}` : ''}.`
+    : `${lname} had the better ${R.DISTANCES[rounds[cb.decidedBy].sets[0]].name} round (${roundName(rounds[cb.decidedBy])}), so ${lname} leads.`;
+  return `<div class="modal-backdrop" data-action="countback-close"></div>
+  <div class="modal cb-pop" role="dialog" aria-modal="true" aria-labelledby="cb-title">
+    <div class="eyebrow">Tied going into the Eagle round</div>
+    <h2 id="cb-title">What’s countback?</h2>
+    <p>When the lead is tied going into the Eagle round, <b>countback</b> decides who leads: compare the last round (${dn('L')}), and the better score leads. Still level? Compare ${dn('M')}, then ${dn('S')}. Level in every round? Flip a tee.</p>
+    <p>It only decides who tosses the ball and putts last. It never changes anyone’s score.</p>
+    <p>${names} are tied at <b>${fs(cb.total)}</b>. ${decided}</p>
+    <table class="stats cb-table"><thead><tr><th></th>${rounds.map((d) => `<th>${dn(d.sets[0])}</th>`).join('')}<th>Total</th></tr></thead><tbody>${rows}</tbody></table>
+    <button class="btn primary big" data-action="countback-close">Got it</button>
+  </div>`;
 }
 
 function viewPlay(g) {
@@ -1005,8 +1170,7 @@ function viewPlay(g) {
     .join('');
 
   const entries = st.entries[active];
-  const types = R.ballTypes(def);
-  const setsDone = entries.filter((e) => R.setScore(e, types) !== null).length;
+  const setsDone = entries.filter((e) => R.setScore(e, R.ballTypes(def, e.balls.length)) !== null).length;
   const complete = R.stageComplete(g, idx);
   const ai = st.order.indexOf(active);
   const nextPid = [...st.order.slice(ai + 1), ...st.order.slice(0, ai)].find((pid) => !R.playerDone(g, idx, pid));
@@ -1015,13 +1179,16 @@ function viewPlay(g) {
   if (complete) dock = `<button class="btn primary big" data-action="finish-stage">Finish ${roundName(def)}</button>`;
   else if (R.playerDone(g, idx, active) && nextPid) dock = `<button class="btn primary big" data-action="select-player" data-pid="${nextPid}">Next: ${esc(playerName(g, nextPid))} ${ICON.chevron}</button>`;
   else if (def.kind === 'eagle' && entries[0].mode === 'balls') dock = `<button class="btn big" disabled>${entries[0].balls.filter((p) => p != null).length} of ${entries[0].balls.length} balls scored</button>`;
-  else dock = `<button class="btn big" disabled>${setsDone} of ${entries.length} ${entries.length === 1 ? 'set' : 'sets'} scored</button>`;
+  else {
+    const word = R.perPlayer(g) ? 'marker' : 'set';
+    dock = `<button class="btn big" disabled>${setsDone} of ${entries.length} ${word}${entries.length === 1 ? '' : 's'} scored</button>`;
+  }
 
   return `${topbar(stageTitle(def, g), 'home', gameRight(g))}
   <main class="page">
     ${requestsPanel(g)}
-    ${def.kind === 'eagle' ? `<div class="banner eagle">🦅 ${isLastStage(g, idx) ? 'Final round' : 'Bonus round'}: Eagle round · leader putts first</div>` : def.kind === 'special' ? `<div class="banner special">${specialTitle(def)}</div>` : ''}
-    <section class="king-card">
+    ${def.kind === 'eagle' ? `<div class="banner eagle">🦅 ${isLastStage(g, idx) ? 'Final round' : 'Bonus round'}: Eagle round · ${R.perPlayer(g) ? 'leader putts last' : 'leader putts first'}</div>` : def.kind === 'special' ? `<div class="banner special">${specialTitle(def)}</div>` : ''}
+    ${R.perPlayer(g) ? markerCard(g, idx) : `<section class="king-card">
       <div class="king-crown">${ICON.crown}</div>
       <div class="king-body">
         <div class="king-label">${solo ? 'Set your own markers:' : 'Marker is set by current KOG:'}</div>
@@ -1029,7 +1196,7 @@ function viewPlay(g) {
         <div class="muted small">${markerInfo(def, g)}</div>
         ${def.kind === 'eagle' ? '' : '<div class="muted small any-hole">Around any hole on the practice green.</div>'}
       </div>
-    </section>
+    </section>`}
     ${solo ? '' : `<div class="section-head"><h2>Putting order</h2><button class="link" data-action="show-order">Who’s up?</button></div><div class="turns">${turns}</div>`}
     <section class="player-panel">
       <div class="panel-head">
@@ -1037,8 +1204,8 @@ function viewPlay(g) {
         <div class="panel-score"><span class="muted small">Round</span> ${scoreTag(R.playerStageScore(g, idx, active, { partial: true }))} <span class="muted small">Total</span> ${scoreTag(t[active])}</div>
       </div>
       <p class="hint">Score each ball by its own putts. The order you clean up in doesn’t change the score.</p>
-      ${coop ? '<p class="hint">Duos: each ball shows which teammate putts it.</p>' : ''}
-      ${entries.map((e, k) => setBlock(def, k, e, coop ? e.balls.map((_, j) => { const id = R.ballOwner(g, idx, active, k, j); return { name: personName(g, id), cls: personColor(g, id) }; }) : null)).join('')}
+      ${coop ? `<p class="hint">Duos: each ball shows which teammate putts it.${R.perPlayer(g) && def.kind !== 'eagle' ? ' Everyone holes out their own misses: you can’t putt your partner’s ball.' : ''}</p>` : ''}
+      ${entries.map((e, k) => setBlock(def, k, e, coop ? e.balls.map((_, j) => { const id = R.ballOwner(g, idx, active, k, j); return { name: personName(g, id), cls: personColor(g, id) }; }) : null, g)).join('')}
     </section>
   </main>
   <footer class="dock">${dock}</footer>`;
@@ -1067,14 +1234,35 @@ function viewSummary(g) {
     .join('');
   const what = def.kind === 'eagle' ? 'Eagle score' : 'round';
   let note = '';
-  if (!solo) {
+  const main = R.perPlayer(g);
+  if (!solo && main) {
+    const team = R.isCoop(g);
+    const lead = res.nextKingId;
+    const t = R.totals(g, idx);
+    const nm = (id) => `<b>${esc(playerName(g, id))}</b>`;
+    if (next.kind === 'eagle') {
+      const la = R.leadAfter(g, idx);
+      if (lead) note = `${nm(lead)} ${team ? 'lead' : 'leads'} going into the Eagle round, so ${team ? 'they toss' : `${nm(lead)} tosses`} the ball and ${team ? 'putt' : 'putts'} last.`;
+      else if (la.leader) note = `Tied for the lead at <b>${fs(la.total)}</b>. ${nm(la.leader)} ${team ? 'lead' : 'leads'} on countback, so ${team ? 'they toss' : `${nm(la.leader)} tosses`} the ball and ${team ? 'putt' : 'putts'} last. <button class="link" data-action="countback-open">What’s countback?</button>`;
+      else note = `Tied for the lead at <b>${fs(la.total)}</b>, and level in every round. Flip a tee to see who leads.`;
+    } else if (lead) {
+      const gap = Math.min(...g.players.filter((p) => p.id !== lead).map((p) => t[p.id])) - t[lead];
+      note = `${nm(lead)} ${team ? 'lead' : 'leads'} by ${gap} and ${team ? 'wear' : 'wears'} the crown. Before the flip, ${team ? 'they' : nm(lead)} may move play to a different hole.`;
+    } else {
+      note = `Tied for the lead at <b>${fs(Math.min(...Object.values(t)))}</b>, so stay at the same hole.`;
+    }
+  } else if (!solo) {
     const nk = esc(playerName(g, res.nextKingId));
     const team = R.isCoop(g);
     if (res.kingKept) note = `Tie for the low ${what}. <b>${nk}</b> ${team ? 'stay' : 'stays'} KOG.`;
     else if (res.nextKingId === st.kingId) note = `<b>${nk}</b> had the low ${what} and ${team ? 'stay' : 'stays'} KOG.`;
     else note = `<b>${nk}</b> had the low ${what} and ${team ? 'are' : 'is'} the new KOG.`;
   }
-  const order = next.kind === 'eagle' ? 'The leader putts first, so trailing players get to read the green.' : 'The leader (lowest total) putts first.';
+  const order = main
+    ? (next.kind === 'eagle' ? '' : 'Flip a tee to see who putts first.')
+    : next.kind === 'eagle' ? 'The leader putts first, so trailing players get to read the green.' : 'The leader (lowest total) putts first.';
+  const eagleFlip = main && next.kind === 'eagle' && !solo && !R.leadAfter(g, idx).leader;
+  const startLabel = main && !solo && (next.kind !== 'eagle' || eagleFlip) ? `Flip for ${roundName(next)}` : `Start ${roundName(next)}`;
   return `${topbar(def.num ? `Review of Rd ${def.num}` : 'Review of the Eagle round', 'home', gameRight(g))}
   <main class="page">
     ${requestsPanel(g)}
@@ -1087,14 +1275,14 @@ function viewSummary(g) {
       <div class="eyebrow">Up next</div>
       <div class="next-title">${next.kind === 'eagle' ? `${roundName(next)} · 🦅 Eagle round${isLastStage(g, idx + 1) ? ' (final)' : ' (bonus)'}` : `${roundName(next)}${next.kind === 'special' ? ` · ${specialTitle(next)}` : ''}`}</div>
       <p class="muted small">${markerInfo(next, g)}</p>
-      ${next.kind === 'eagle' ? '' : '<p class="muted small">Around any hole the KOG picks.</p>'}
-      ${solo ? '' : `<p class="muted small">${order}</p>`}
+      ${next.kind === 'eagle' ? '' : `<p class="muted small">${main ? 'All around the same hole.' : 'Around any hole the KOG picks.'}</p>`}
+      ${solo || !order ? '' : `<p class="muted small">${order}</p>`}
     </section>
     ${nextRoundFigure(next)}
   </main>
   <footer class="dock row">
     <button class="btn" data-action="open-round" data-game="${g.id}" data-i="${idx}">Request a score change</button>
-    <button class="btn primary" data-action="next-stage">Start ${roundName(next)}</button>
+    <button class="btn primary" data-action="next-stage">${startLabel}</button>
   </footer>`;
 }
 
@@ -1110,6 +1298,25 @@ function viewFinal(g) {
         <span class="rank-name">${coop ? `<span class="ball-owner inline ${personColor(g, p.id)}">${esc(p.name)}</span> <span class="muted small">${esc(playerName(g, R.unitOf(g, p.id)))}</span>` : esc(p.name)}</span>${ICON.chevron}</button>`)
       .join('');
     const names = g.tiedIds.map((id) => `<b>${esc(playerName(g, id))}</b>`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    if (R.perPlayer(g)) {
+      return `${topbar('Sudden death', 'home', gameRight(g))}
+      <main class="page">
+        <section class="card callout">${ICON.crown}<div>${names} are tied for the lead at <b>${fs(s[0].total)}</b>. Sudden death decides it.</div></section>
+        <section class="card">
+          <ol class="steps">
+            <li>Stay at the Eagle spot and the same hole.</li>
+            <li>${coop ? 'Everyone on the tied teams' : 'Each tied player'} putts one ball, in the same order as the Eagle round.</li>
+            <li>A make beats a miss. Otherwise, closest to the hole wins${coop ? ' it for their team' : ''}. Still tied? Go again.</li>
+          </ol>
+        </section>
+        <div class="section-head"><h2>${toss > 1 ? `Go ${toss}: who won?` : 'Who won?'}</h2></div>
+        <div class="rank-list">${buttons}</div>
+        <button class="btn wide" data-action="tiebreak-retoss">Still tied: go again</button>
+        <div class="section-head"><h2>Final totals</h2></div>
+        ${leaderboard(g)}
+      </main>
+      <footer class="dock row"><button class="btn" data-action="open-round" data-game="${g.id}" data-i="${R.currentStageIdx(g)}">Request a score change</button><button class="btn" data-action="nav" data-view="card" data-game="${g.id}" data-back="game">Scorecard</button></footer>`;
+    }
     return `${topbar('Tie-breaker', 'home', gameRight(g))}
     <main class="page">
       <section class="card callout">${ICON.crown}<div>${names} are tied for the lead at <b>${fs(s[0].total)}</b>. One toss decides it.</div></section>
@@ -1136,7 +1343,7 @@ function viewFinal(g) {
       <div class="hero-crown">${ICON.crown}</div>
       <div class="eyebrow">${w ? 'King of the Greens' : 'Match ended'}</div>
       <div class="winner-name">${w ? esc(w.name) : `Tied at ${fs(s[0].total)}`}</div>
-      ${w ? `<div>${scoreTag(w.total, 'big')}${g.puttOff ? ` <span class="muted small">won the tie-breaker${(g.tieTosses || 1) > 1 ? ` on toss ${g.tieTosses}` : ''}</span>` : ''}</div>` : ''}
+      ${w ? `<div>${scoreTag(w.total, 'big')}${g.puttOff ? ` <span class="muted small">won ${R.perPlayer(g) ? 'sudden death' : 'the tie-breaker'}${(g.tieTosses || 1) > 1 ? ` on ${R.perPlayer(g) ? 'go' : 'toss'} ${g.tieTosses}` : ''}</span>` : ''}</div>` : ''}
       ${g.endedEarly ? `<p class="muted small">Ended early after ${esc(roundName(R.stagesFor(g)[g.endedEarly.stage]))}, by agreement.</p>` : ''}
     </section>
     <div class="section-head"><h2>Final standings</h2></div>
@@ -1155,7 +1362,7 @@ function viewFinal(g) {
 function viewGame() {
   const g = activeGame();
   if (!g) return viewHome();
-  if (g.status === 'toss') return viewToss(g);
+  if (g.status === 'toss') return R.perPlayer(g) ? viewRoundFlip(g) : viewToss(g);
   if (g.status === 'playing') return viewPlay(g);
   if (g.status === 'summary') return viewSummary(g);
   return viewFinal(g);
@@ -1203,24 +1410,27 @@ function viewCard() {
   const t = R.totals(g);
   const stages = R.stagesFor(g);
   const cur = R.currentStageIdx(g);
-  // Rounds across the top (tap one to open it), Set 1–3 and the round score down the side.
+  // Rounds across the top (tap one to open it), Marker (or Set) 1–3 and the round score down the side.
   const head = `<tr><th class="sticky"></th>${stages.map((d, i) => `<th class="${d.kind}${g.stages[i] && g.stages[i].result ? ' locked' : ''}${i === cur && g.status === 'playing' ? ' now' : ''}"><button class="sc-rd" data-action="open-round" data-game="${g.id}" data-i="${i}" ${g.stages[i] ? '' : 'disabled'} aria-label="Open ${esc(roundName(d))}">${d.kind === 'eagle' ? `${d.num ? d.col : ''}<small>🦅</small>` : d.col}${d.kind === 'special' ? `<small>${dn(d.sets[0])}</small>` : ''}</button></th>`).join('')}<th class="tot">Total</th></tr>`;
+  const nRows = R.perPlayer(g) ? R.markerCount(g) : 3;
+  const rowName = R.perPlayer(g) ? 'Marker' : 'Set';
   const table = (p) => {
-    const body = [0, 1, 2]
+    const body = Array.from({ length: nRows }, (_, r) => r)
       .map((r) => {
         const cells = stages.map((def, i) => {
           const st = g.stages[i];
           if (def.kind === 'eagle') {
             if (r > 0) return '';
             const v = st ? R.playerStageScore(g, i, p.id, { partial: true }) : null;
-            return `<td rowspan="3" class="eagle">${st && v !== null ? fs(v) : ''}</td>`;
+            return `<td rowspan="${nRows}" class="eagle">${st && v !== null ? fs(v) : ''}</td>`;
           }
           if (!st) return `<td class="${def.kind}"></td>`;
-          const v = R.setScore(st.entries[p.id][r], R.ballTypes(def));
+          const e = st.entries[p.id][r];
+          const v = e ? R.setScore(e, R.ballTypes(def, e.balls.length)) : null;
           const dist = def.kind === 'normal' ? `<small class="sc-d">${def.sets[r]}</small>` : '';
           return `<td class="${def.kind} ${scoreClass(v)}">${v === null ? '' : fs(v)}${dist}</td>`;
         }).join('');
-        return `<tr><th class="sticky">Set ${r + 1}</th>${cells}<td class="tot"></td></tr>`;
+        return `<tr><th class="sticky">${rowName} ${r + 1}</th>${cells}<td class="tot"></td></tr>`;
       })
       .join('');
     const roundRow = stages.map((def, i) => {
@@ -1273,15 +1483,15 @@ function viewRound() {
   const st = g.stages[i];
   if (!st) return viewCard();
   const def = R.stageDef(st);
-  const types = R.ballTypes(def);
   const open = Boolean(st.unlocked);
   const live = g.id === db.activeGameId;
   const players = g.players
     .map((p) => {
       const sets = st.entries[p.id]
         .map((e, k) => {
+          const types = R.ballTypes(def, e.balls.length);
           const v = R.setScore(e, types);
-          const label = def.kind === 'eagle' ? 'Eagle balls' : `Set ${k + 1} · ${dn(def.sets[k])}`;
+          const label = def.kind === 'eagle' ? 'Eagle balls' : `${R.perPlayer(g) ? 'Marker' : 'Set'} ${k + 1} · ${dn(def.sets[k])}`;
           const balls = e.mode === 'balls'
             ? `<span class="rv-balls">${e.balls.map((b, j) => `<span class="rv-ball ${R.typeAt(types, j)}" title="${R.typeAt(types, j)} ball">${b ?? '–'}</span>`).join('')}</span>`
             : '<span class="muted small">typed in</span>';
@@ -2518,21 +2728,21 @@ function viewRules() {
   <main class="page prose">
     <p class="irl-note"><b>Played in person.</b> Everyone putts on a real practice green with their own putter and balls. The app is just the scorecard.</p>
     <h2>1 · Flip a tee</h2>
-    <p>Each round is run by the <b>current King of the Greens (KOG)</b>, who sets the markers. Nobody is KOG yet, so a tee decides it. Someone flips a tee onto the green: whoever the point lands facing is the KOG for Round 1 and sets the markers, and the other player (or the other duo) putts first.</p>
-    <p><b>Three players?</b> Flip again between the other two: whoever it points at putts first, and the third putts second. Pointing between two people? Flip it again.</p>
-    <p class="muted small">This only starts the game. Every round after that works as below.</p>
+    <p>Before each of the first three rounds, someone flips a tee onto the green. Whoever the point lands facing <b>putts first</b>. In Duos, the team it points at putts first.</p>
+    <p><b>Three players?</b> Stand in a triangle. Whoever the tee points at putts first and steps away, and the other two flip again for who putts second. Pointing between two people? Flip it again.</p>
     <p class="muted small">Tap <b>Next</b> to step through it.</p>
     ${fig.toss}
 
-    <h2>2 · The KOG sets the markers</h2>
-    <p>Each round the current KOG places three markers, one per set, all at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. Lowest score each round becomes the next KOG. Any tie, and the current KOG sets again.</p>
+    <h2>2 · One marker each</h2>
+    <p>Everyone places <b>one marker</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. Head to Head and Duos have 2 markers a round (one per team in Duos); three players have 3.</p>
     <p class="marker-note"><span class="marker-x" aria-hidden="true"></span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures a marker is a small yellow <b>X</b>.</span></p>
-    <p>The KOG can set the markers around <b>any hole</b> on the practice green, so pick one that reads tricky.</p>
+    <p>All the markers go around <b>the same hole</b>, and it can be any hole on the practice green. After each round, the <b>leader</b> (lowest total) may move play to a different hole before the next flip. Tied for the lead? Stay at the same hole.</p>
     ${fig.anyHole}
     ${fig.markers}
 
     <h2>3 · Each set</h2>
-    <p>Putt both <b>birdie balls</b> first, then the <b>par ball</b>. Balls in the way stay put, but you may knock into them. Then hole out every ball that missed, closest first.</p>
+    <p>At each marker, putt both <b>birdie balls</b> first, then the <b>par ball</b>. Then hole out every ball that missed, closest first.</p>
+    <p><b>Ball in your way?</b> If one of your putts stops short and blocks the line of your next putt, you may putt that ball out first. It counts as that ball’s next putt.</p>
     <p class="irl-note"><b>Your par ball must look clearly different from your two birdie balls.</b> It doesn’t need to be a solid color: a different color, a different brand or a bold marking all work. It scores differently, so everyone should be able to tell at a glance which ball is the par ball.</p>
     ${fig.set}
     <table class="stats rules-table">
@@ -2545,37 +2755,60 @@ function viewRules() {
     </table>
     <p class="muted small">No maximum and no pick-ups: every ball is holed out.</p>
 
-    <h2>4 · Four rounds</h2>
-    <p>Every game is <b>4 rounds</b>: Round 1 is all ${dn('S')}, Round 2 all ${dn('M')}, Round 3 all ${dn('L')}, then the 🦅 Eagle round. The putts get longer as the game goes on. That’s 30 balls in all.</p>
+    <h2>4 · Putting order</h2>
+    <p>Whoever putts first plays the <b>whole round</b>: a set at every marker, holed out, before the next player starts. Their round is on the scorecard before anyone else putts. Then the next player does the same.</p>
+
+    <h2>5 · Four rounds</h2>
+    <p>Every game is <b>4 rounds</b>: Round 1 is all ${dn('S')}, Round 2 all ${dn('M')}, Round 3 all ${dn('L')}, then the 🦅 Eagle round. The putts get longer as the game goes on. Head to Head, that’s 21 balls each.</p>
     <p class="muted small">Coming soon under Alternate games: <b>K.O.G. Remix</b>, with ${dn('S')}, ${dn('M')} and ${dn('L')} in every round.</p>
     ${fig.special}
 
-    <h2>5 · 🦅 Eagle round</h2>
-    <p>The last round of every game, Round 4. The KOG picks the spot and the leader putts first, so trailing players get to watch the line. Each ball is worth −2 if it drops, so the lead can change right at the end.</p>
+    <h2>6 · 🦅 Eagle round</h2>
+    <p>The last round, Round 4. The <b>leader tosses a ball</b> onto the green. The player <b>furthest behind</b> picks between the two holes furthest from where it landed and <b>putts first</b>. The <b>leader putts last</b>, so they know exactly what they need.</p>
+    <p>Everyone putts 3 Eagle balls from that spot (4 per team in Duos, two each). Each one is worth −2 if it drops, so the lead can change right at the end. With three players: furthest behind first, then second place, then the leader.</p>
     <p class="muted small">Tap <b>Next</b> to step through it.</p>
     ${fig.eagle}
 
-    <h2>6 · Putting order</h2>
-    <p><b>Round 1:</b> the tee flip decides it. The player (or duo) the tee didn’t point at goes first, and the KOG goes last.</p>
-    <p><b>Every round after that, including the Eagle round:</b> the <b>leader</b> goes first, meaning the lowest running total, the most under par. For example, a player at −4 putts before −1, who putts before +2. In golf terms, the leader “has the honor.” Tied players keep the order from the round before.</p>
-
     <h2>7 · Winning</h2>
     <p>Lowest total after the Eagle round wins the game.</p>
-    <p><b>Tie-breaker:</b> if the lead is tied, someone tosses a ball onto the green and where it lands is the marker. Each tied player putts once to the hole furthest from it, and the closest wins. Too close to call? Toss again until there’s a winner. In co-op, everyone on the tied teams putts and the closest player wins it for their team.</p>
+    <p><b>Tied?</b> Sudden death: stay at the Eagle spot and the same hole, and each tied player putts one ball, in the same order as the Eagle round. A make beats a miss; otherwise closest to the hole wins. Still tied? Go again.</p>
     ${fig.tiebreak}
 
-    <h2>8 · Co-op: 2 vs 2</h2>
-    <p>For a foursome warming up before a tee time. Two teams of two, and each team plays like one player: one score, one turn, same rules. Teammates split each set’s 3 balls, so a co-op game takes about as long as a 2-player game.</p>
+    <h2>8 · Duos: 2 vs 2</h2>
+    <p>For a foursome warming up before a tee time. Two teams of two, and each team plays like one player: one score, one turn, same rules. Each team places one marker, so there are 2 markers a round, and every set is <b>4 balls</b>: 3 birdie balls and the par ball, two per teammate.</p>
     <table class="stats rules-table">
-      <thead><tr><th>Ball</th><th>Who putts it</th></tr></thead>
+      <thead><tr><th></th><th>Birdie 1</th><th>Birdie 2</th><th>Birdie 3</th><th>Par</th></tr></thead>
       <tbody>
-        <tr><th>Birdie ball 1</th><td>Teammate A, every set</td></tr>
-        <tr><th>Birdie ball 2</th><td>Teammate B, every set</td></tr>
-        <tr><th>Par ball</th><td>Takes turns: A, B, A, then B starts the next round</td></tr>
-        <tr><th>🦅 Eagle round</th><td>4 balls instead of 3, two each, alternating</td></tr>
+        <tr><th>Marker 1</th><td>A</td><td>B</td><td>A</td><td><b>B</b></td></tr>
+        <tr><th>Marker 2</th><td>B</td><td>A</td><td>B</td><td><b>A</b></td></tr>
       </tbody>
     </table>
-    <p>Whoever misses holes out their own ball. To start, flip a tee between the two teams: the team it points at is the KOG, and the other team putts first. The app shows whose ball is whose, and each player’s stats count only the balls they putted.</p>
+    <p>It stays the same every round, so each teammate putts the par ball 3 times. The 🦅 Eagle round has 4 Eagle balls per team, two each. The app shows whose ball is whose.</p>
+    <p><b>Everyone putts out their own misses.</b> Say Tommy misses both his balls at Marker 1 and Ryan misses both of his: Tommy holes out his two, and Ryan holes out his two. You can’t putt your partner’s ball. Each player’s stats count only the balls they putted.</p>
+
+    <h2 class="rules-other">Other rules</h2>
+    <p class="muted">For the rare situations. You won’t need these most games.</p>
+
+    <h3>Countback: tied going into the Eagle round</h3>
+    <p>If the lead is tied after Round 3, countback decides who leads (who tosses the ball and putts last). Compare the last round, ${dn('L')}: the better score leads. Still level? Compare ${dn('M')}, then ${dn('S')}. Level in every round? Flip a tee. Countback never changes anyone’s score.</p>
+    <table class="stats rules-table">
+      <thead><tr><th></th><th>${dn('S')}</th><th>${dn('M')}</th><th>${dn('L')}</th><th>Total</th></tr></thead>
+      <tbody>
+        <tr><th>Tommy</th><td>−2</td><td>−1</td><td>−1</td><td>−4</td></tr>
+        <tr><th>Ryan</th><td>−1</td><td>−1</td><td class="cb-hit">−2</td><td>−4</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small">Both are at −4. Ryan had the better ${dn('L')} round, so Ryan leads: he tosses the ball and putts last, and Tommy picks the hole and putts first.</p>
+    <p class="muted small">With three players it works the same way. Say Ava and Ben are tied at −5, also with the same ${dn('L')} round, and Cole is at −2: compare ${dn('M')}, where Ben was better, so Ben leads. Cole putts first, then Ava, then Ben.</p>
+
+    <h3>Ball in the way</h3>
+    <p>If one of your putts stops short and blocks the line of your next putt, you may putt it out first, before your other balls. It counts as that ball’s next putt.</p>
+
+    <h3>Moving to a different hole</h3>
+    <p>Only the leader can move play, and only between rounds, before the flip. If the lead is tied, everyone stays at the same hole.</p>
+
+    <h3>The tee points between two people</h3>
+    <p>Flip it again.</p>
   </main>`;
 }
 
@@ -2651,7 +2884,7 @@ function kogPopupHtml(pop) {
     body = `<p><b>${newName}</b> ${plural ? 'have' : 'has'} stolen your crown.</p><p>You are ${gapText(t[me] - t[pop.to])}.</p>`;
   } else if (me && me === pop.to) {
     title = 'You are the new KOG!';
-    body = `<p>You took the crown from <b>${oldName}</b>.</p>`;
+    body = pop.from ? `<p>You took the crown from <b>${oldName}</b>.</p>` : '<p>You lead the game, so the crown is yours.</p>';
   } else if (me) {
     title = 'A Change to the current King!';
     body = `<p><b>${newName}</b> ${plural ? 'are' : 'is'} the current KOG.</p><p>You are currently ${gapText(t[me] - t[pop.to])}.</p>`;
@@ -2691,6 +2924,31 @@ function orderPopupHtml(pop) {
   const gaps = pop.stage > 0;
   const me = meUnit(g);
   const coop = R.isCoop(g);
+  if (R.perPlayer(g)) {
+    const eagle = def.kind === 'eagle';
+    const last = st.order.length - 1;
+    const list = st.order
+      .map((pid, i) => {
+        const pos = ordinal(i + 1);
+        const name = `${esc(playerName(g, pid))}${pid === me ? ' (you)' : ''}`;
+        const note = eagle ? (i === last ? ' (the leader: tosses the ball)' : i === 0 ? ' and picks the hole' : '') : i === 0 ? ' at every marker' : '';
+        return `<li class="${eagle && i === last ? 'is-kog' : ''}"><span class="pos">${pos}</span><span>${eagle && i === last ? `<span class="gold">${ICON.crown}</span>` : ''}<b>${name}</b> ${coop ? 'putt' : 'putts'} ${pos}${note}</span></li>`;
+      })
+      .join('');
+    const cb = st.countback;
+    const why = eagle
+      ? 'Furthest behind putts first and picks between the two holes furthest from the ball; the leader putts last.'
+      : `The tee flip decided it. ${esc(playerName(g, st.order[0]))} ${coop ? 'finish' : 'finishes'} a set at every marker before the next ${coop ? 'team' : 'player'} starts.`;
+    return `<div class="modal-backdrop" data-action="order-close"></div>
+    <div class="modal order-pop" role="dialog" aria-modal="true" aria-labelledby="order-title">
+      <div class="eyebrow">${stageTitle(def, g)}${def.kind === 'special' ? ` · ${specialTitle(def)}` : ' · 🦅 Eagle round'}</div>
+      <h2 id="order-title">For this round:</h2>
+      <ol class="order-list">${list}</ol>
+      <p class="muted small">${why}</p>
+      ${cb ? `<div class="cb-box"><b>Why ${esc(playerName(g, cb.leader))} ${coop ? 'lead' : 'leads'}:</b> ${cb.tied.map((id) => esc(playerName(g, id))).join(' and ')} were tied at ${fs(cb.total)}. ${cb.flip ? 'They matched in every round, so a tee flip decided it.' : `Ties going into the Eagle round go to the better last round (countback): ${esc(playerName(g, cb.leader))} had the better ${R.DISTANCES[R.stagesFor(g)[cb.decidedBy].sets[0]].name} round.`} <button class="link" data-action="countback-open">What’s countback?</button></div>` : ''}
+      <button class="btn primary big" data-action="order-close">Let’s putt</button>
+    </div>`;
+  }
   const rows = st.order
     .map((pid, i) => {
       const pos = ordinal(i + 1);
@@ -2759,7 +3017,7 @@ function render() {
     // One window at a time: a change of KOG first, then the order for the next round.
     (ui.kogFlash
       ? `<div class="kog-flash" data-action="flash-close" role="img" aria-label="You are the new King of the Greens"><img src="${KOG_CARD}" alt=""><div class="kog-flash-text">New KOG!</div></div>`
-      : ui.kogPopup ? kogPopupHtml(ui.kogPopup) : ui.orderPopup ? orderPopupHtml(ui.orderPopup) : ui.ranksChart ? ranksChartHtml() : '') +
+      : ui.countback ? countbackHtml(activeGame()) : ui.kogPopup ? kogPopupHtml(ui.kogPopup) : ui.orderPopup ? orderPopupHtml(ui.orderPopup) : ui.ranksChart ? ranksChartHtml() : '') +
     (ui.dialog ? dialogHtml(ui.dialog) : '') +
     (ui.playerOpen ? LF.playerSheetHtml(ui.playerOpen) : '');
   if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
@@ -2786,9 +3044,9 @@ function currentStage() {
   return { g, idx, st, def: R.stageDef(st), pid: pickActive(g, idx) };
 }
 
-function startGame(playerIds, course = '', pairs = null, format = 'kog4') {
+function startGame(playerIds, course = '', pairs = null, format = 'onemarker') {
   const find = (id) => db.players.find((p) => p.id === id);
-  if (!R.FORMATS[format] || R.FORMATS[format].old || R.FORMATS[format].soon) format = 'kog4'; // rematches of older games play the main game
+  if (!R.FORMATS[format] || R.FORMATS[format].old || R.FORMATS[format].soon) format = 'onemarker'; // rematches of older games play the main game
   const g = pairs
     ? R.createGame({ id: uid(), teams: pairs.map((team) => team.map(find)), course, format })
     : R.createGame({ id: uid(), players: playerIds.map(find), course, format });
@@ -2799,7 +3057,7 @@ function startGame(playerIds, course = '', pairs = null, format = 'kog4') {
 }
 
 /** Start a game; if it should be live, upload it and show the join code. */
-async function launch(playerIds, course, live, pairs = null, format = 'kog4') {
+async function launch(playerIds, course, live, pairs = null, format = 'onemarker') {
   startGame(playerIds, course, pairs, format);
   save(db);
   if (live && SYNC && playerIds.length > 1 && (await goLive())) go('share');
@@ -2852,7 +3110,7 @@ const actions = {
     if (d.confetti === 'kings') kingRain();
   },
   'new-game': (d) => {
-    ui.draft = { course: '', selected: [], live: true, mode: d.mode === 'coop' ? 'coop' : 'group', pair: 0, format: 'kog4' }; // K.O.G. Remix comes later, under Alternate games
+    ui.draft = { course: '', selected: [], live: true, mode: d.mode === 'coop' ? 'coop' : 'group', pair: 0, format: 'onemarker' }; // K.O.G. Remix comes later, under Alternate games
     go('new');
   },
   'open-join': () => {
@@ -2938,7 +3196,8 @@ const actions = {
     const g = db.games.find((x) => x.id === d.game);
     const st = g && g.stages[Number(d.i)];
     if (!st) return;
-    const now = R.setScore(st.entries[d.pid][Number(d.k)], R.ballTypes(R.stageDef(st))) ?? 0;
+    const e = st.entries[d.pid][Number(d.k)];
+    const now = R.setScore(e, R.ballTypes(R.stageDef(st), e.balls.length)) ?? 0;
     gameOp(g, { type: 'fix', stage: Number(d.i), pid: d.pid, k: Number(d.k), score: now + Number(d.d) });
   },
   relock: (d) => {
@@ -2958,9 +3217,28 @@ const actions = {
   },
   'toss-confirm': () => {
     ui.activePid = null;
-    dispatch({ type: 'flip', king: ui.toss[0], first: ui.toss[1] || null });
+    const g = activeGame();
+    if (g && R.perPlayer(g)) dispatch({ type: 'roundflip', stage: g.stages.length, first: ui.toss[0], second: ui.toss[1] || null });
+    else dispatch({ type: 'flip', king: ui.toss[0], first: ui.toss[1] || null });
+    ui.toss = [];
     window.scrollTo(0, 0);
   },
+  'flip-back': () => {
+    const g = activeGame();
+    ui.toss = [];
+    if (g) dispatch({ type: 'unflip', stage: g.stages.length - 1 });
+    window.scrollTo(0, 0);
+  },
+  'countback-open': () => {
+    ui.orderPopup = null;
+    ui.countback = true;
+    render();
+  },
+  'countback-close': () => {
+    ui.countback = false;
+    render();
+  },
+
   'select-player': (d) => {
     ui.activePid = d.pid;
     render();
@@ -3002,6 +3280,7 @@ const actions = {
   },
   'next-stage': () => {
     ui.activePid = null;
+    ui.toss = [];
     dispatch({ type: 'next', stage: currentStage().idx });
     window.scrollTo(0, 0);
   },
@@ -3019,7 +3298,7 @@ const actions = {
   },
   'tiebreak-retoss': () => {
     dispatch({ type: 'retoss' });
-    toast(`Toss ${activeGame().tieTosses}: toss again and everyone putts.`);
+    toast(R.perPlayer(activeGame()) ? `Go ${activeGame().tieTosses}: everyone tied putts one more ball.` : `Toss ${activeGame().tieTosses}: toss again and everyone putts.`);
   },
   'quick-new': () => {
     const last = db.quick[db.quick.length - 1];

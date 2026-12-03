@@ -80,7 +80,7 @@ function playGame(g, scores) {
 // ---- Game formats ----
 test('Standard (the main game): 4 rounds, all Short, all Medium, all Long, then the Eagle round', () => {
   const g = R.createGame({ id: 'g', players: P(2) });
-  eq(g.format, 'kog4');
+  eq(g.format, 'onemarker');
   eq(R.stagesFor(g).map((s) => [s.num, s.kind, s.sets.join('')]), [[1, 'special', 'SSS'], [2, 'special', 'MMM'], [3, 'special', 'LLL'], [4, 'eagle', '']]);
   eq(R.roundsIn(g), 4);
 });
@@ -115,69 +115,69 @@ test('distances follow the rules doc', () => {
 
 // ---- Game flow ----
 test('regular games are 1–3 players; a foursome plays co-op', () => {
-  throws(() => R.createGame({ id: 'g', players: [] }), '0 players');
-  throws(() => R.createGame({ id: 'g', players: P(4) }), '4 players without co-op');
-  R.createGame({ id: 'g', players: P(3) });
-  throws(() => R.createGame({ id: 'g', teams: [P(3), P(1)] }), 'uneven teams');
+  throws(() => R.createGame({ id: 'g', players: [], format: 'kog4' }), '0 players');
+  throws(() => R.createGame({ id: 'g', players: P(4), format: 'kog4' }), '4 players without co-op');
+  R.createGame({ id: 'g', players: P(3), format: 'kog4' });
+  throws(() => R.createGame({ id: 'g', teams: [P(3), P(1)], format: 'kog4' }), 'uneven teams');
 });
 test('solo game skips the toss', () => {
-  const g = R.createGame({ id: 'g', players: P(1) });
+  const g = R.createGame({ id: 'g', players: P(1), format: 'kog4' });
   eq(g.status, 'playing');
   eq(g.stages[0].kingId, 'p1');
 });
 test('toss: closest is KOG for R1, furthest putts first', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   eq(g.status, 'toss');
   R.applyToss(g, ['p2', 'p3', 'p1']); // p2 closest, p1 furthest
   eq(g.stages[0].kingId, 'p2');
   eq(g.stages[0].order, ['p1', 'p3', 'p2']);
 });
 test('tee flip: two players, the tee picks the KOG and the other putts first', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyTeeFlip(g, 'p2');
   eq([g.status, g.stages[0].kingId, g.stages[0].order], ['playing', 'p2', ['p1', 'p2']]);
 });
 test('tee flip: three players, a second flip picks who putts first', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   R.applyTeeFlip(g, 'p1', 'p3');
   eq([g.stages[0].kingId, g.stages[0].order], ['p1', ['p3', 'p2', 'p1']]);
-  throws(() => R.applyTeeFlip(R.createGame({ id: 'g', players: P(3) }), 'p1'), 'needs who putts first');
-  throws(() => R.applyTeeFlip(R.createGame({ id: 'g', players: P(3) }), 'p1', 'p1'), 'KOG cannot putt first');
-  throws(() => R.applyTeeFlip(R.createGame({ id: 'g', players: P(2) }), 'zz'), 'not a player');
+  throws(() => R.applyTeeFlip(R.createGame({ id: 'g', players: P(3), format: 'kog4' }), 'p1'), 'needs who putts first');
+  throws(() => R.applyTeeFlip(R.createGame({ id: 'g', players: P(3), format: 'kog4' }), 'p1', 'p1'), 'KOG cannot putt first');
+  throws(() => R.applyTeeFlip(R.createGame({ id: 'g', players: P(2), format: 'kog4' }), 'zz'), 'not a player');
 });
 test('ops: tee flip syncs, and only once', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   eq(applyOp(g, { type: 'flip', king: 'p1' }), true);
   eq(applyOp(g, { type: 'flip', king: 'p2' }), false);
   eq(g.stages[0].kingId, 'p1');
 });
 test('toss must rank everyone once', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   throws(() => R.applyToss(g, ['p1', 'p2']), 'missing player');
   throws(() => R.applyToss(g, ['p1', 'p1', 'p2']), 'duplicate');
 });
 test('cannot finish a stage until everyone is done', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2']);
   fillStage(g, { p1: [0, 0, 0] });
   throws(() => R.finishStage(g), 'p2 not done');
 });
 test('outright low round score becomes KOG', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2', 'p3']);
   playStage(g, { p1: [0, 0, 0], p2: [-1, 0, 0], p3: [1, 0, 0] });
   eq(g.stages[0].result.nextKingId, 'p2');
   eq(g.stages[0].result.kingKept, false);
 });
 test('tie for low: current KOG sets again (even if not in the tie)', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2', 'p3']); // p1 KOG
   playStage(g, { p1: [1, 0, 0], p2: [-1, 0, 0], p3: [-1, 0, 0] });
   eq(g.stages[0].result.nextKingId, 'p1');
   eq(g.stages[0].result.kingKept, true);
 });
 test('rounds 2+: the leader (lowest total) putts first, ties keep previous order', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2', 'p3']); // order p3, p2, p1
   playStage(g, { p1: [-1, 0, 0], p2: [1, 0, 0], p3: [1, 0, 0] });
   R.startNextStage(g);
@@ -204,7 +204,7 @@ test('eagle round is last: leader putts first and it can decide the game', () =>
   eq(g.tiedIds, ['p1', 'p2']);
 });
 test('full standard game: lowest total wins; eagle counts toward total', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2']);
   playGame(g, (def) => (def.kind === 'eagle' ? { p1: [0], p2: [-2] } : { p1: [-1, 0, 0], p2: [0, 0, 0] }));
   eq(g.stages.length, 4);
@@ -213,7 +213,7 @@ test('full standard game: lowest total wins; eagle counts toward total', () => {
   eq(g.winnerId, 'p1');
 });
 test('final tie goes to a putt-off', () => {
-  const g = R.createGame({ id: 'g', players: P(3) });
+  const g = R.createGame({ id: 'g', players: P(3), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2', 'p3']);
   playGame(g, (def) => (def.kind === 'eagle' ? { p1: [0], p2: [0], p3: [0] } : { p1: [0, 0, 0], p2: [0, 0, 0], p3: [1, 0, 0] }));
   eq(g.status, 'puttoff');
@@ -223,7 +223,7 @@ test('final tie goes to a putt-off', () => {
   eq([g.status, g.winnerId, g.puttOff], ['done', 'p2', true]);
 });
 test('reopen a finished stage to fix a score', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2']);
   playStage(g, { p1: [0, 0, 0], p2: [-1, 0, 0] });
   R.reopenStage(g);
@@ -237,7 +237,7 @@ test('formatScore', () => {
 
 // ---- Stats ----
 test('stats: make % by distance, eagle %, wins, KOG rounds', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2']);
   playGame(g, (def) =>
     def.kind === 'eagle'
@@ -259,7 +259,7 @@ test('stats: make % by distance, eagle %, wins, KOG rounds', () => {
 });
 
 test('stats still read games saved in the old layout', () => {
-  const g = R.createGame({ id: 'g', players: P(1) });
+  const g = R.createGame({ id: 'g', players: P(1), format: 'kog4' });
   delete g.format; // looks like a game saved before formats existed
   g.stages = [];
   R.applyToss(g, ['p1']);
@@ -270,7 +270,7 @@ test('stats still read games saved in the old layout', () => {
 });
 
 test('stats follow a person across ids (alias from a joined game)', () => {
-  const g = R.createGame({ id: 'g', players: [{ id: 'remote-tom', name: 'Tom' }] });
+  const g = R.createGame({ id: 'g', players: [{ id: 'remote-tom', name: 'Tom' }], format: 'kog4' });
   playGame(g, (def) => ({ 'remote-tom': def.kind === 'eagle' ? [0] : [0, 0, 0] }));
   eq(R.playerStats([g], 'local-tom').games, 0);
   eq(R.playerStats([g], ['local-tom', 'remote-tom']).games, 1);
@@ -279,7 +279,7 @@ test('stats follow a person across ids (alias from a joined game)', () => {
 
 // ---- Requests: change a finished round, end the match ----
 test('score change: the other player must allow it; then the round opens, and locks again with new scores', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyTeeFlip(g, 'p1');
   playStage(g, { p1: [-1, 0, 0], p2: [0, 0, 0] });
   throws(() => R.fixSet(g, 0, 'p2', 0, -2), 'locked');
@@ -293,7 +293,7 @@ test('score change: the other player must allow it; then the round opens, and lo
   eq(R.totals(g), { p1: -1, p2: -2 });
 });
 test('score change: a no from the other side denies it', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyTeeFlip(g, 'p1');
   playStage(g, { p1: [0, 0, 0], p2: [0, 0, 0] });
   R.addRequest(g, { id: 'r', kind: 'change', stage: 0, by: 'p1' });
@@ -301,7 +301,7 @@ test('score change: a no from the other side denies it', () => {
   eq([g.requests[0].status, Boolean(g.stages[0].unlocked)], ['denied', false]);
 });
 test('duos score change: one yes from the other team is enough; teammates can’t vote', () => {
-  const g = R.createGame({ id: 'g', teams: [[{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], [{ id: 'c', name: 'C' }, { id: 'd', name: 'D' }]] });
+  const g = R.createGame({ id: 'g', teams: [[{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], [{ id: 'c', name: 'C' }, { id: 'd', name: 'D' }]], format: 'kog4' });
   R.applyTeeFlip(g, 'team1');
   playStage(g, { team1: [0, 0, 0], team2: [0, 0, 0] });
   R.addRequest(g, { id: 'r', kind: 'change', stage: 0, by: 'a' });
@@ -310,13 +310,13 @@ test('duos score change: one yes from the other team is enough; teammates can’
   eq(g.requests[0].status, 'approved');
 });
 test('end match: 1 v 1 needs the other player; duos needs three of four', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyTeeFlip(g, 'p1');
   playStage(g, { p1: [-1, 0, 0], p2: [0, 0, 0] });
   R.addRequest(g, { id: 'e', kind: 'end', by: 'p2' });
   R.castVote(g, 'e', 'p1', true);
   eq([g.status, g.winnerId, g.endedEarly.stage], ['done', 'p1', 0]);
-  const d = R.createGame({ id: 'd', teams: [[{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], [{ id: 'c', name: 'C' }, { id: 'e2', name: 'E' }]] });
+  const d = R.createGame({ id: 'd', teams: [[{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }], [{ id: 'c', name: 'C' }, { id: 'e2', name: 'E' }]], format: 'kog4' });
   R.applyTeeFlip(d, 'team1');
   R.addRequest(d, { id: 'x', kind: 'end', by: 'a' });
   R.castVote(d, 'x', 'c', true);
@@ -325,7 +325,7 @@ test('end match: 1 v 1 needs the other player; duos needs three of four', () => 
   eq([d.requests[0].status, d.status, d.winnerId], ['approved', 'done', null]); // tied at E: no winner
 });
 test('ops: requests and votes sync like any other change', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   applyOp(g, { type: 'flip', king: 'p1' });
   fillStage(g, { p1: [0, 0, 0], p2: [0, 0, 0] });
   applyOp(g, { type: 'finish', stage: 0 });
@@ -339,7 +339,7 @@ test('ops: requests and votes sync like any other change', () => {
 
 // ---- Co-op (2 vs 2) ----
 const FOUR = [{ id: 'a', name: 'Ann' }, { id: 'b', name: 'Bo' }, { id: 'c', name: 'Cy' }, { id: 'd', name: 'Di' }];
-const coopGame = () => R.createGame({ id: 'g', teams: [[FOUR[0], FOUR[1]], [FOUR[2], FOUR[3]]] });
+const coopGame = () => R.createGame({ id: 'g', teams: [[FOUR[0], FOUR[1]], [FOUR[2], FOUR[3]]], format: 'kog4' });
 test('tee flip: co-op, the tee points at a team; the other team putts first', () => {
   const g = coopGame();
   R.applyTeeFlip(g, 'team2');
@@ -398,7 +398,7 @@ test('co-op Eagle round: 4 balls per team, scored and finished like any set', ()
   eq([g.status, g.winnerId], ['done', 'team1']);
 });
 test('regular Eagle round stays 3 balls', () => {
-  const g = R.createGame({ id: 'g', players: P(1) });
+  const g = R.createGame({ id: 'g', players: P(1), format: 'kog4' });
   for (let i = 0; i < 3; i++) {
     if (i) R.startNextStage(g);
     playStage(g, { p1: [0, 0, 0] });
@@ -409,7 +409,7 @@ test('regular Eagle round stays 3 balls', () => {
 
 // ---- Tie-breaker ----
 test('tie-breaker: toss again until there’s a winner; tosses are counted', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2']);
   playGame(g, (def) => (def.kind === 'eagle' ? { p1: [0], p2: [0] } : { p1: [0, 0, 0], p2: [0, 0, 0] }));
   eq([g.status, g.tieTosses], ['puttoff', 1]);
@@ -421,7 +421,7 @@ test('tie-breaker: toss again until there’s a winner; tosses are counted', () 
   throws(() => R.retossTiebreak(g), 'game already decided');
 });
 test('tie-breaker re-toss travels as a live-sync op', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   R.applyToss(g, ['p1', 'p2']);
   eq(applyOp(g, { type: 'retoss' }), false); // no tie yet
   playGame(g, (def) => (def.kind === 'eagle' ? { p1: [0], p2: [0] } : { p1: [0, 0, 0], p2: [0, 0, 0] }));
@@ -623,7 +623,7 @@ test('win % ball: unrated under 10 ranked matches, then colored by lifetime rank
 // ---- Ops (live sync) ----
 const clone = (o) => JSON.parse(JSON.stringify(o));
 function liveGame() {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   applyOp(g, { type: 'toss', ranking: ['p1', 'p2'] });
   return g;
 }
@@ -655,7 +655,7 @@ test('ops: a late tap on a finished round is dropped, not applied', () => {
   eq(JSON.stringify(g), before);
 });
 test('ops: invalid op leaves the game untouched', () => {
-  const g = R.createGame({ id: 'g', players: P(2) });
+  const g = R.createGame({ id: 'g', players: P(2), format: 'kog4' });
   const before = JSON.stringify(g);
   eq(applyOp(g, { type: 'toss', ranking: ['p1'] }), false);
   eq(applyOp(g, { type: 'nope' }), false);
@@ -666,6 +666,167 @@ test('ops: switching to typed-in score keeps the ball-by-ball total', () => {
   [1, 2, 1].forEach((putts, j) => applyOp(g, { type: 'ball', stage: 0, pid: 'p1', k: 0, j, putts }));
   applyOp(g, { type: 'mode', stage: 0, pid: 'p1', k: 0, mode: 'quick' });
   eq(g.stages[0].entries.p1[0].score, -1);
+});
+
+// ---- The main game: one marker per player, a tee flip every round ----
+/** Play Rounds 1–3 of a main game with these round scores (one typed-in set at each marker carries the round score). */
+function mainRounds(g, rounds, first = null) {
+  rounds.forEach((scores, i) => {
+    if (i) R.startNextStage(g);
+    const ids = g.players.map((p) => p.id);
+    R.applyRoundFlip(g, first || ids[0], ids.length > 2 ? ids[1] : null);
+    fillStage(g, Object.fromEntries(Object.entries(scores).map(([pid, v]) => [pid, [v, ...Array(R.markerCount(g) - 1).fill(0)]])));
+    R.finishStage(g);
+  });
+}
+test('main game: new games default to it; 4 rounds S, M, L, Eagle', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  eq(R.perPlayer(g), true);
+  eq(R.stagesFor(g).map((d) => d.kind === 'eagle' ? 'E' : d.sets[0]), ['S', 'M', 'L', 'E']);
+  eq(g.status, 'toss');
+});
+test('main game 1v1: the tee points at who putts first; 2 markers of 3 balls each', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  R.applyRoundFlip(g, 'p2');
+  eq(g.stages[0].order, ['p2', 'p1']);
+  eq(g.stages[0].kingId, null);
+  eq(g.stages[0].entries.p1.length, 2);
+  eq(g.stages[0].entries.p1[0].balls.length, 3);
+  throws(() => R.applyRoundFlip(g, 'p1'), 'only one flip per round');
+});
+test('main game 1v1v1: first flip, then the other two flip for second; 3 markers', () => {
+  const g = R.createGame({ id: 'g', players: P(3) });
+  throws(() => R.applyRoundFlip(R.createGame({ id: 'g', players: P(3) }), 'p3'), 'needs who putts second');
+  throws(() => R.applyRoundFlip(R.createGame({ id: 'g', players: P(3) }), 'p3', 'p3'), 'second must be someone else');
+  R.applyRoundFlip(g, 'p3', 'p1');
+  eq(g.stages[0].order, ['p3', 'p1', 'p2']);
+  eq(g.stages[0].entries.p2.length, 3);
+});
+test('main game: a tee flip before Rounds 2 and 3, and Back returns to the review', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  mainRounds(g, [{ p1: -2, p2: 0 }]);
+  eq(g.stages[0].result.nextKingId, 'p1');
+  R.startNextStage(g);
+  eq(g.status, 'toss');
+  eq(g.stages.length, 1);
+  R.cancelFlip(g);
+  eq(g.status, 'summary');
+  R.startNextStage(g);
+  R.applyRoundFlip(g, 'p2');
+  eq(g.stages[1].order, ['p2', 'p1']);
+  eq(g.stages[1].kingId, 'p1'); // the leader wears the crown
+});
+test('main game: a tied lead leaves nobody with the crown', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  mainRounds(g, [{ p1: -1, p2: -1 }]);
+  eq(g.stages[0].result.nextKingId, null);
+  eq(R.outrightLeader(g, 0), null);
+});
+test('main game Eagle round: furthest behind putts first, the leader last', () => {
+  const g = R.createGame({ id: 'g', players: P(3) });
+  mainRounds(g, [{ p1: -2, p2: 0, p3: -1 }, { p1: -1, p2: 0, p3: -1 }, { p1: 0, p2: 0, p3: 0 }]);
+  R.startNextStage(g);
+  eq(g.status, 'playing');
+  eq(g.stages[3].order, ['p2', 'p3', 'p1']);
+  eq(g.stages[3].kingId, 'p1');
+  eq(g.stages[3].countback, undefined);
+  eq(g.stages[3].entries.p1[0].balls.length, 3);
+});
+test('countback 1v1: tied at −4, the better Long round leads', () => {
+  const g = R.createGame({ id: 'g', players: [{ id: 'tommy', name: 'Tommy' }, { id: 'ryan', name: 'Ryan' }] });
+  mainRounds(g, [{ tommy: -2, ryan: -1 }, { tommy: -1, ryan: -1 }, { tommy: -1, ryan: -2 }]);
+  const lead = R.leadAfter(g, 2);
+  eq([lead.leader, lead.decidedBy, lead.total], ['ryan', 2, -4]);
+  R.startNextStage(g);
+  eq(g.stages[3].order, ['tommy', 'ryan']);
+  eq(g.stages[3].countback, { tied: ['tommy', 'ryan'], total: -4, leader: 'ryan', decidedBy: 2, flip: false });
+});
+test('countback 1v1v1: Long level, Medium decides; Eagle order Cole, Ava, Ben', () => {
+  const g = R.createGame({ id: 'g', players: [{ id: 'ava', name: 'Ava' }, { id: 'ben', name: 'Ben' }, { id: 'cole', name: 'Cole' }] });
+  mainRounds(g, [{ ava: -2, ben: -1, cole: 0 }, { ava: -2, ben: -3, cole: -1 }, { ava: -1, ben: -1, cole: -1 }]);
+  R.startNextStage(g);
+  eq(g.stages[3].order, ['cole', 'ava', 'ben']);
+  eq(g.stages[3].countback.leader, 'ben');
+  eq(g.stages[3].countback.decidedBy, 1);
+});
+test('countback can’t separate them: flip a tee for the leader', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  mainRounds(g, [{ p1: -1, p2: -1 }, { p1: 0, p2: 0 }, { p1: -2, p2: -2 }]);
+  R.startNextStage(g);
+  eq(g.status, 'toss');
+  throws(() => R.applyRoundFlip(g, 'zz'), 'must be a tied leader');
+  R.applyRoundFlip(g, 'p2');
+  eq(g.stages[3].order, ['p1', 'p2']);
+  eq(g.stages[3].countback.flip, true);
+});
+test('main game: tied after the Eagle round goes to sudden death', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  mainRounds(g, [{ p1: -2, p2: 0 }, { p1: 0, p2: 0 }, { p1: 0, p2: 0 }]);
+  R.startNextStage(g);
+  playStage(g, { p1: [0], p2: [-2] });
+  eq(g.status, 'puttoff');
+  eq(g.tiedIds, ['p1', 'p2']);
+  R.retossTiebreak(g);
+  R.setPuttOffWinner(g, 'p2');
+  eq([g.status, g.winnerId], ['done', 'p2']);
+});
+test('main game Duos: 2 markers, 4-ball sets (3 birdie + par) and the A-B pattern every round', () => {
+  const g = R.createGame({ id: 'g', teams: [[{ id: 'tommy', name: 'Tommy' }, { id: 'ryan', name: 'Ryan' }], [{ id: 'c', name: 'C' }, { id: 'd', name: 'D' }]] });
+  R.applyRoundFlip(g, 'team2');
+  eq(g.stages[0].order, ['team2', 'team1']);
+  eq(g.stages[0].entries.team1.length, 2);
+  eq(g.stages[0].entries.team1[0].balls.length, 4);
+  const who = (si, k) => [0, 1, 2, 3].map((j) => R.ballOwner(g, si, 'team1', k, j));
+  eq(who(0, 0), ['tommy', 'ryan', 'tommy', 'ryan']);
+  eq(who(0, 1), ['ryan', 'tommy', 'ryan', 'tommy']);
+  eq(R.setScore(balls(1, 1, 1, 1), R.ballTypes(R.stageDef(g.stages[0]), 4)), -3);
+  eq(R.setScore(balls(1, 2, 1, 2), R.ballTypes(R.stageDef(g.stages[0]), 4)), -1);
+  eq(R.minSetScore(R.stageDef(g.stages[0]), 4), -3);
+  fillStage(g, { team1: [-1, -1], team2: [0, 0] });
+  R.finishStage(g);
+  R.startNextStage(g);
+  R.applyRoundFlip(g, 'team1');
+  eq(who(1, 0), ['tommy', 'ryan', 'tommy', 'ryan']); // locked from Round 1
+  eq(R.ballOwner(g, 3, 'team1', 0, 3), 'ryan'); // Eagle round: 4 balls, alternating
+  eq(R.eagleBallCount(g), 4);
+});
+test('main game solo: 2 markers, no flips', () => {
+  const g = R.createGame({ id: 'g', players: P(1) });
+  eq(g.status, 'playing');
+  eq(g.stages[0].entries.p1.length, 2);
+  playStage(g, { p1: [-1, 0] });
+  R.startNextStage(g);
+  eq([g.status, g.stages.length], ['playing', 2]);
+});
+test('ops: round flip and back sync like any other change', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  eq(applyOp(g, { type: 'roundflip', stage: 0, first: 'p1' }), true);
+  eq(applyOp(g, { type: 'roundflip', stage: 0, first: 'p2' }), false);
+  fillStage(g, { p1: [0, 0], p2: [-1, 0] });
+  applyOp(g, { type: 'finish', stage: 0 });
+  applyOp(g, { type: 'next', stage: 0 });
+  eq(g.status, 'toss');
+  eq(applyOp(g, { type: 'unflip', stage: 0 }), true);
+  eq(g.status, 'summary');
+});
+
+test('main game Duos stats: each teammate gets their own balls, par ball included', () => {
+  const g = R.createGame({ id: 'g', teams: [[{ id: 'tommy', name: 'Tommy' }, { id: 'ryan', name: 'Ryan' }], [{ id: 'c', name: 'C' }, { id: 'd', name: 'D' }]] });
+  R.applyRoundFlip(g, 'team1');
+  fillStage(g, { team1: [balls(1, 1, 1, 2), -1], team2: [0, 0] });
+  R.finishStage(g);
+  for (let i = 1; i < 4; i++) {
+    R.startNextStage(g);
+    if (g.status === 'toss') R.applyRoundFlip(g, 'team1');
+    fillStage(g, i === 3 ? { team1: [-2], team2: [0] } : { team1: [0, 0], team2: [0, 0] });
+    R.finishStage(g);
+  }
+  eq(g.status, 'done');
+  const ryan = R.playerStats([g], 'ryan');
+  const tommy = R.playerStats([g], 'tommy');
+  eq(ryan.byDist.S.par, [0, 1]);
+  eq(ryan.byDist.S.birdie, [1, 1]);
+  eq(tommy.byDist.S.birdie, [2, 2]);
 });
 
 const out = document.getElementById('out');

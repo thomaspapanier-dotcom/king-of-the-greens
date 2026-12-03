@@ -31,12 +31,15 @@ Then open http://localhost:5173. Rules tests are at http://localhost:5173/tests/
   - Par ball: 1 putt E, 2 putts +1, and so on.
   - Eagle ball: 1 putt −2, 2 putts −1, 3 putts E, and so on.
   - No maximum and no pick-ups.
-- **Game length:** 4 rounds, 30 balls: all Short, all Medium, all Long, then the Eagle round. **K.O.G. Remix** (coming soon, under Alternate games) plays Short, Medium and Long in each of Rounds 1–3, then the Eagle round, with the same balls so scores compare. Games saved earlier keep their 7- or 9-round layout.
-- **Opening tee flip:** someone flips a tee; whoever it points at is the KOG for Round 1, and the other player (or duo) putts first. Three players flip again for who putts first.
-- **KOG:** the outright low round score becomes the current King of the Greens (KOG) and sets the markers. On any tie, the current KOG sets again.
-- **Putting order:** from Round 2 on, including the Eagle round, the leader (lowest running total) goes first. Ties keep the previous order.
-- **Winning:** lowest total after the Eagle round wins. A tie for the lead goes to a tie-breaker: a ball is tossed onto the green, the tied players putt from there to the furthest hole, and the closest wins; toss again until someone does.
-- **Players:** a regular game is 1–3 players. A foursome plays **co-op (2 vs 2)**: each team plays as one unit (one score, one turn). Teammates split each set's 3 balls: birdie ball 1 is always teammate A, birdie ball 2 teammate B, and the par ball alternates every set across the game. The Eagle round has 4 balls per team, two each. Toss: the closest player's team is KOG, and the furthest player's team putts first. Stats credit each ball to the person who putted it.
+- **Game length:** 4 rounds: all Short, all Medium, all Long, then the Eagle round. Head to Head that's 21 balls each. **K.O.G. Remix** (coming soon, under Alternate games) plays Short, Medium and Long in each of Rounds 1–3, then the Eagle round. Games saved earlier keep their old layout (3 markers a round, or 7 or 9 rounds).
+- **Markers:** every player (or Duos team) places ONE marker per round, all around the same hole, and putts a set at every marker. After a round the leader may move play to a different hole; tied for the lead, stay at the same hole.
+- **Tee flip, every round:** before Rounds 1–3 someone flips a tee and whoever it points at putts first. Three players: that player steps away and the other two flip again for second. The first putter finishes the whole round (every marker, holed out) before the next starts.
+- **The crown:** whoever leads overall after a round is the KOG.
+- **Eagle round:** the leader tosses a ball onto the green; the player furthest behind picks between the two holes furthest from it and putts first; the leader putts last. 3 Eagle balls each (4 per Duos team, two each).
+- **Countback:** a tie for the lead going into the Eagle round goes to the better Long round, then Medium, then Short, then a tee flip. It never changes a score. The app explains it only when it's needed.
+- **Winning:** lowest total after the Eagle round wins. A tie goes to sudden death: from the Eagle spot, each tied player putts one ball in the Eagle order; a make beats a miss, otherwise closest wins; go again until someone does.
+- **Ball in the way:** if your own putt stops short and blocks your next line, you may putt it out first.
+- **Players:** a regular game is 1–3 players. A foursome plays **Duos (2 vs 2)**: each team plays as one unit (one score, one turn) with one marker per team, and each set is 4 balls (3 birdie + par), two per teammate: Marker 1 is A, B, A, par B; Marker 2 is B, A, B, par A, every round. Everyone holes out their own misses. Stats credit each ball to the person who putted it.
 
 ## Quick Play: Compass
 

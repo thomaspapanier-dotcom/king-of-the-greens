@@ -592,7 +592,7 @@ input {
 .team.team-black .eyebrow { color: #f2c53d; }
 
 /* ---------- putting order window ---------- */
-.order-pop { top: 50%; bottom: auto; transform: translateY(-50%); }
+.modal.order-pop, .modal.cb-pop { top: 50%; bottom: auto; transform: translateY(-50%); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .order-pop h2 { margin-top: -4px; }
 .order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .order-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); line-height: 1.35; }
@@ -601,7 +601,7 @@ input {
 .order-list .gold .ico { width: 17px; height: 17px; vertical-align: -3px; margin-right: 3px; }
 
 /* ---------- change of KOG popup ---------- */
-.kog-pop { top: 50%; bottom: auto; transform: translateY(-50%); text-align: center; padding: 22px 18px 16px; }
+.modal.kog-pop { top: 50%; bottom: auto; transform: translateY(-50%); text-align: center; padding: 22px 18px 16px; }
 .kog-pop p { margin: 2px 0; }
 .kog-crown { width: 64px; height: 64px; margin: -4px auto 2px; border-radius: 20px; background: var(--gold-soft); color: var(--gold); display: grid; place-items: center; animation: crown-drop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .kog-crown .ico { width: 38px; height: 38px; }
@@ -1879,3 +1879,14 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-esvg { width: 100%; height: auto; max-height: 520px; }
 .lb-emap.enter .lb-svg { animation: lb-enter 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .lb-ephit { stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; vector-effect: non-scaling-stroke; }
+
+/* ---------- countback (only shown when it decides the lead) ---------- */
+.cb-box { padding: 10px 12px; border-radius: 12px; background: var(--gold-soft); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); font-size: 14px; line-height: 1.4; }
+.cb-box .link, .cb-note .link { display: inline; padding: 0; margin-left: 2px; }
+.cb-note { margin: 8px 0 0; font-size: 13px; line-height: 1.4; }
+.cb-table td.cb-hit, .rules-table td.cb-hit { color: var(--gold); font-weight: 800; background: var(--gold-soft); border-radius: 6px; }
+.cb-table { width: 100%; }
+.cb-table th, .cb-table td { text-align: center; }
+.cb-table tbody th { text-align: left; }
+.prose h2.rules-other { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
+.prose h3 { margin: 18px 0 4px; font-size: 16px; }

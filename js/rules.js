@@ -16,6 +16,9 @@ export const DISTANCES = {
 const normal = (n) => ({ id: `${n}N`, num: n, label: `Round ${n}`, col: `R${n}`, kind: 'normal', sets: ['S', 'M', 'L'] });
 const special = (n, d) => ({ id: `${n}${d}`, num: n, label: `Round ${n}`, col: `R${n}`, kind: 'special', title: `${DISTANCES[d].name}-putt round`, sets: [d, d, d] });
 const eagle = (n) => ({ id: `${n}E`, num: n, label: `Round ${n}`, col: `R${n}`, kind: 'eagle', title: 'Eagle round', sets: [null] });
+// The one-marker-per-player game: same round types, own ids. How many markers a round has depends on the
+// game (one per player or team, at least two), so `sets` here is only the distance.
+const own = (def) => ({ ...def, id: `${def.id}p` });
 
 // Games saved before formats existed: 9 rounds with the Eagle round between Rounds 7 and 8.
 const legacyNormal = (n) => ({ ...normal(n), id: `R${n}` });
@@ -23,9 +26,23 @@ const legacySpecial = (n, d) => ({ ...special(n, d), id: `R${n}` });
 
 export const FORMATS = {
   // The main game, 4 rounds: all Short, all Medium, all Long, then the Eagle round, so it builds to the finish.
+  // Every player (or Duos team) places ONE marker per round and putts a set at every marker. A tee flip before
+  // each of the first three rounds decides who putts first; the first putter finishes the whole round before
+  // the next player starts. The Eagle round: the leader tosses, the trailing player picks the hole and putts
+  // first, and the leader putts last.
+  onemarker: {
+    key: 'onemarker',
+    name: 'Standard',
+    blurb: 'Short, Medium, Long, then the Eagle round',
+    rounds: 4,
+    perPlayer: true,
+    stages: [own(special(1, 'S')), own(special(2, 'M')), own(special(3, 'L')), own(eagle(4))],
+  },
+  // Games saved before one marker per player: the KOG set three markers every round.
   kog4: {
     key: 'kog4',
-    name: 'Standard',
+    name: 'Standard (3 markers)',
+    old: true,
     blurb: 'Short, Medium, Long, then the Eagle round',
     rounds: 4,
     stages: [special(1, 'S'), special(2, 'M'), special(3, 'L'), eagle(4)],
@@ -66,6 +83,10 @@ export const STAGE_BY_ID = Object.fromEntries(Object.values(FORMATS).flatMap((f)
 export const stagesFor = (game) => FORMATS[game.format || 'legacy'].stages;
 /** How many numbered rounds this game has (for "Round 3 of 7"). */
 export const roundsIn = (game) => FORMATS[game.format || 'legacy'].rounds;
+/** True for the main game: one marker per player (or team), a tee flip every round. */
+export const perPlayer = (game) => Boolean(game && FORMATS[game.format || 'legacy'].perPlayer);
+/** Markers in each of the first three rounds of the main game: one per player or team, at least two. */
+export const markerCount = (game) => Math.max(2, game.players.length);
 
 // Ball types and the putt count that scores even (E) for each.
 // Birdie ball: in on the 1st putt = −1, 2nd = E, 3rd = +1 …
@@ -73,6 +94,8 @@ export const roundsIn = (game) => FORMATS[game.format || 'legacy'].rounds;
 // Eagle ball:  in on the 1st putt = −2, 2nd = −1, 3rd = E …
 // No maximum and no pick-ups.
 export const SET_BALLS = ['birdie', 'birdie', 'par'];
+// Duos in the main game: 4 balls a set, 3 birdie balls and the par ball, two per teammate.
+export const DUO_SET_BALLS = ['birdie', 'birdie', 'birdie', 'par'];
 export const EAGLE_BALLS = ['eagle', 'eagle', 'eagle'];
 const EVEN_AT = { birdie: 2, par: 1, eagle: 3 };
 
@@ -80,8 +103,10 @@ export function ballScore(type, putts) {
   return Number.isInteger(putts) && putts >= 1 ? putts - EVEN_AT[type] : null;
 }
 
-export function ballTypes(def) {
-  return def.kind === 'eagle' ? EAGLE_BALLS : SET_BALLS;
+/** Ball types of a set: `n` is how many balls it has (a 4-ball set outside the Eagle round is Duos: 3 birdie + par). */
+export function ballTypes(def, n = 3) {
+  if (def.kind === 'eagle') return EAGLE_BALLS;
+  return n === 4 ? DUO_SET_BALLS : SET_BALLS;
 }
 
 /** Lowest possible score for one set of this stage (all balls in on the first putt). */
@@ -89,8 +114,8 @@ export function ballTypes(def) {
 export const typeAt = (types, j) => types[Math.min(j, types.length - 1)];
 
 /** Lowest possible score for a set (every ball in on the first putt). */
-export function minSetScore(def, ballCount = ballTypes(def).length) {
-  const types = ballTypes(def);
+export function minSetScore(def, ballCount = 3) {
+  const types = ballTypes(def, ballCount);
   let sum = 0;
   for (let j = 0; j < ballCount; j++) sum += ballScore(typeAt(types, j), 1);
   return sum;
@@ -118,7 +143,9 @@ export function setScore(entry, types = SET_BALLS) {
 }
 
 function blankEntries(def, game) {
-  return def.sets.map(() => blankSet(def.kind === 'eagle' ? eagleBallCount(game) : 3));
+  if (def.kind === 'eagle') return [blankSet(eagleBallCount(game))];
+  if (perPlayer(game)) return Array.from({ length: markerCount(game) }, () => blankSet(isCoop(game) ? 4 : 3));
+  return def.sets.map(() => blankSet(3));
 }
 
 export function stageDef(stage) {
@@ -129,11 +156,10 @@ export function stageDef(stage) {
 export function playerStageScore(game, stageIdx, pid, { partial = false } = {}) {
   const stage = game.stages[stageIdx];
   const def = stageDef(stage);
-  const types = ballTypes(def);
   let sum = 0;
   let any = false;
   for (const entry of stage.entries[pid]) {
-    const s = setScore(entry, types);
+    const s = setScore(entry, ballTypes(def, entry.balls.length));
     if (s === null) {
       if (!partial) return null;
       continue;
@@ -189,7 +215,7 @@ function pushStage(game, idx, kingId, order) {
  * New game. Regular: `players` (1–3). Co-op: `teams`, two pairs of players; each team then
  * plays as one unit (one score, one turn) and its members split the balls.
  */
-export function createGame({ id, players, teams, course = '', date = new Date().toISOString(), format = 'kog4' }) {
+export function createGame({ id, players, teams, course = '', date = new Date().toISOString(), format = 'onemarker' }) {
   if (!FORMATS[format]) throw new Error('Unknown game format');
   let teamMap;
   if (teams) {
@@ -214,7 +240,12 @@ export function createGame({ id, players, teams, course = '', date = new Date().
     tiedIds: null,
     puttOff: false,
   };
-  if (players.length === 1) applyToss(game, [players[0].id]);
+  if (players.length === 1) {
+    if (perPlayer(game)) {
+      pushStage(game, 0, null, [players[0].id]);
+      game.status = 'playing';
+    } else applyToss(game, [players[0].id]);
+  }
   return game;
 }
 
@@ -244,6 +275,9 @@ export function ballOwner(game, stageIdx, teamId, k, j) {
   const [a, b] = game.teams[teamId];
   // Eagle round in co-op: 4 balls, teammates alternate A, B, A, B (two each).
   if (stagesFor(game)[stageIdx].kind === 'eagle') return j % 2 === 0 ? a.id : b.id;
+  // Main game: 4 balls a set, teammates alternate. Marker 1: A, B, A, par ball B. Marker 2: B, A, B, par ball A.
+  // The same every round, so each teammate putts the par ball 3 times in all.
+  if (perPlayer(game)) return (j + k) % 2 === 0 ? a.id : b.id;
   if (j === 0) return a.id;
   if (j === 1) return b.id;
   return setNumber(game, stageIdx, k) % 2 === 0 ? a.id : b.id;
@@ -287,6 +321,95 @@ export function applyToss(game, ranking) {
   game.status = 'playing';
 }
 
+// ---------- The main game: a tee flip every round, countback, the Eagle round order ----------
+
+/** The one player (or team) with the lowest total through stage `idx`, or null when the lead is tied (or before Round 1). */
+export function outrightLeader(game, idx) {
+  if (idx < 0) return null;
+  const t = totals(game, idx);
+  const low = Math.min(...Object.values(t));
+  const top = game.players.filter((p) => t[p.id] === low);
+  return top.length === 1 ? top[0].id : null;
+}
+
+/**
+ * Who leads going into the Eagle round. Lowest total leads; a tie is broken by countback: the better
+ * last round (Long), then the round before (Medium), then the first (Short). Returns
+ * { leader, tied, total, decidedBy, flip }: `tied` lists everyone who shared the lowest total (one id when nobody
+ * tied), `decidedBy` the stage index whose score settled it, and `flip` the players still tied after countback,
+ * who flip a tee (then `leader` is null).
+ */
+export function leadAfter(game, idx) {
+  const t = totals(game, idx);
+  const low = Math.min(...Object.values(t));
+  const tied = game.players.filter((p) => t[p.id] === low).map((p) => p.id);
+  let alive = tied;
+  let decidedBy = null;
+  for (let i = idx; i >= 0 && alive.length > 1; i--) {
+    const sc = (id) => playerStageScore(game, i, id, { partial: true }) ?? 0;
+    const best = Math.min(...alive.map(sc));
+    const next = alive.filter((id) => sc(id) === best);
+    if (next.length < alive.length) decidedBy = i;
+    alive = next;
+  }
+  return { leader: alive.length === 1 ? alive[0] : null, tied, total: low, decidedBy: alive.length === 1 ? decidedBy : null, flip: alive.length > 1 ? alive : null };
+}
+
+/** Countback order: lower total first, then the better last round, then the one before. 0 when still level. */
+function countbackCmp(game, idx, t) {
+  return (a, b) => {
+    if (t[a] !== t[b]) return t[a] - t[b];
+    for (let i = idx; i >= 0; i--) {
+      const d = (playerStageScore(game, i, a, { partial: true }) ?? 0) - (playerStageScore(game, i, b, { partial: true }) ?? 0);
+      if (d) return d;
+    }
+    return 0;
+  };
+}
+
+/** Start the Eagle round: furthest behind putts first, the leader (who tossed the ball) putts last. */
+function pushEagle(game, idx, leader, lead) {
+  const prev = game.stages[idx - 1];
+  const cmp = countbackCmp(game, idx - 1, totals(game, idx - 1));
+  const worstFirst = [...prev.order].sort((a, b) => cmp(b, a)).filter((id) => id !== leader);
+  pushStage(game, idx, leader, [...worstFirst, leader]);
+  if (lead.tied.length > 1) {
+    game.stages[idx].countback = { tied: lead.tied, total: lead.total, leader, decidedBy: lead.decidedBy, flip: lead.decidedBy === null };
+  }
+  game.status = 'playing';
+}
+
+/**
+ * The tee flip before a round of the main game. Rounds 1–3: the tee points at who putts first; with three
+ * players the other two flip again and it points at who putts second. Before the Eagle round (only when the
+ * lead is still tied after countback): the tee points at the leader.
+ */
+export function applyRoundFlip(game, firstId, secondId = null) {
+  if (game.status !== 'toss') throw new Error('No flip due');
+  const idx = game.stages.length;
+  const def = stagesFor(game)[idx];
+  const ids = game.players.map((p) => p.id);
+  if (def.kind === 'eagle') {
+    const lead = leadAfter(game, idx - 1);
+    if (!lead.flip || !lead.flip.includes(firstId)) throw new Error('The tee must point at one of the tied leaders');
+    pushEagle(game, idx, firstId, { ...lead, decidedBy: null });
+    return;
+  }
+  if (!ids.includes(firstId)) throw new Error('The tee must point at a player');
+  const rest = ids.filter((id) => id !== firstId);
+  if (rest.length > 1 && !rest.includes(secondId)) throw new Error('Flip again for who putts second');
+  const order = [firstId, ...(rest.length > 1 ? [secondId, ...rest.filter((id) => id !== secondId)] : rest)];
+  pushStage(game, idx, outrightLeader(game, idx - 1), order);
+  game.stages[idx].flip = { first: firstId, second: rest.length > 1 ? secondId : null };
+  game.status = 'playing';
+}
+
+/** Go back from the flip to the review of the round just played (the main game). */
+export function cancelFlip(game) {
+  if (game.status !== 'toss' || !game.stages.length) throw new Error('Nothing to go back to');
+  game.status = 'summary';
+}
+
 export function currentStageIdx(game) {
   return game.stages.length - 1;
 }
@@ -300,9 +423,15 @@ export function finishStage(game) {
   const scores = Object.fromEntries(game.players.map((p) => [p.id, playerStageScore(game, idx, p.id)]));
   const low = Math.min(...Object.values(scores));
   const lowIds = game.players.filter((p) => scores[p.id] === low).map((p) => p.id);
-  // Outright low score becomes King; any tie and the current King sets again.
-  const kingKept = lowIds.length !== 1;
-  stage.result = { scores, low, lowIds, kingKept, nextKingId: kingKept ? stage.kingId : lowIds[0] };
+  if (perPlayer(game)) {
+    // The main game: the crown goes to whoever leads overall. Tied for the lead: nobody holds it, and play stays at the same hole.
+    const leader = outrightLeader(game, idx);
+    stage.result = { scores, low, lowIds, kingKept: false, nextKingId: leader };
+  } else {
+    // Outright low score becomes King; any tie and the current King sets again.
+    const kingKept = lowIds.length !== 1;
+    stage.result = { scores, low, lowIds, kingKept, nextKingId: kingKept ? stage.kingId : lowIds[0] };
+  }
   if (idx === stagesFor(game).length - 1) resolveFinal(game);
   else game.status = 'summary';
 }
@@ -311,6 +440,20 @@ export function startNextStage(game) {
   if (game.status !== 'summary') throw new Error('Finish the current stage first');
   const idx = currentStageIdx(game);
   const prev = game.stages[idx];
+  if (perPlayer(game)) {
+    const next = stagesFor(game)[idx + 1];
+    if (game.players.length === 1) {
+      pushStage(game, idx + 1, null, [...prev.order]);
+      game.status = 'playing';
+    } else if (next.kind === 'eagle') {
+      const lead = leadAfter(game, idx);
+      if (lead.leader) pushEagle(game, idx + 1, lead.leader, lead);
+      else game.status = 'toss'; // still tied after countback: flip a tee for the leader
+    } else {
+      game.status = 'toss'; // flip a tee for who putts first
+    }
+    return;
+  }
   // Rounds 2–9 and the Eagle round: the leader (lowest running total, most under par) putts first.
   const order = orderByTotal(prev.order, totals(game, idx), 'asc');
   pushStage(game, idx + 1, prev.result.nextKingId, order);
@@ -489,11 +632,11 @@ export function playerStats(games, ids) {
 
     g.stages.forEach((stage, si) => {
       const def = stageDef(stage);
-      const types = ballTypes(def);
       if (stage.kingId === pid) s.kingRounds++;
       if (stage.result && stage.result.lowIds.length === 1 && stage.result.lowIds[0] === pid) s.roundWins++;
       stage.entries[pid].forEach((entry, k) => {
         const dist = def.sets[k];
+        const types = ballTypes(def, entry.balls.length);
         const sc = setScore(entry, types);
         if (dist && sc !== null) {
           byDist[dist].setSum += sc;
