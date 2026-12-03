@@ -24,6 +24,9 @@ OUT = ROOT / 'assets/maps'
 WIDTH = 1200  # pixels across in the app (portrait maps get 900)
 # Paintings made from an earlier reference map, with more sea around the country.
 OLD_PAD = {'FR': 70}
+# Paintings where the painter shrank or moved the country (Norway: to make room for its castle islets).
+# They're lined up by searching for the size and position where the outlines best cover the Realm colors.
+REFIT = {'NO'}
 
 
 def hexrgb(h):
@@ -71,7 +74,7 @@ def fit(src_boxes, dst_boxes):
     return [float(sx), float(sy), float(tx), float(ty)], float(err)
 
 
-def refine(img, m, realms, start):
+def refine(img, m, realms, start, colored=False):
     """Small search around `start` (scale and shift) for the best overlap between the outlines and the
     painting's Realm-colored land (the frame is ignored)."""
     from PIL import ImageDraw
@@ -85,6 +88,9 @@ def refine(img, m, realms, start):
     mx, mn = a.max(axis=2), a.min(axis=2)
     sat = (mx - mn) / np.maximum(mx, 1)
     land = (np.linalg.norm(a - sea, axis=2) > 55) & (sat > 0.28)
+    if colored:  # only the Realm colors count as land (castle islets in the sea don't)
+        pal = np.stack([hexrgb(c) for c in refs.PALETTE[:len(realms)]])
+        land = np.linalg.norm(a[:, :, None, :] - pal[None, None], axis=3).min(axis=2) < 75
     land[: int(mh * 0.07)] = land[-int(mh * 0.07):] = False
     land[:, : int(mw * 0.05)] = land[:, -int(mw * 0.05):] = False
     rings = [r for p in m['paths'].values() for r in refs.rings(p)]
@@ -116,7 +122,8 @@ def refine(img, m, realms, start):
                             best = (sc, [sx, sy, *t])
         return best
 
-    coarse = search(start, np.linspace(0.9, 1.3, 9), (0.95, 1.0, 1.05), range(-150, 151, 30))
+    coarse = (search(start, np.linspace(0.75, 1.1, 8), (0.9, 0.95, 1.0, 1.05), range(-180, 181, 30)) if colored
+              else search(start, np.linspace(0.9, 1.3, 9), (0.95, 1.0, 1.05), range(-150, 151, 30)))
     fine = search(coarse[1], np.linspace(0.97, 1.03, 5), (0.98, 1.0, 1.02), range(-24, 25, 8))
     print(f'  refined: overlap {score(*start):.2f} -> {fine[0]:.2f}')
     return fine[1]
@@ -140,9 +147,9 @@ def main():
         sx = sy = kk
         tx, ty = (W - vw * kk) / 2, (H - vh * kk) / 2
         err = 0.0
-        if code in OLD_PAD:
-            # Painted from an older reference: nudge size and position until the outlines cover its land best.
-            sx, sy, tx, ty = refine(img, maps[code], rs[code], [sx, sy, tx, ty])
+        if code in OLD_PAD or code in REFIT:
+            # Nudge size and position until the outlines cover its land best.
+            sx, sy, tx, ty = refine(img, maps[code], rs[code], [sx, sy, tx, ty], colored=code in REFIT)
         w = WIDTH if img.width >= img.height else 900
         k = w / img.width
         small = img.resize((w, round(img.height * k)), Image.LANCZOS)

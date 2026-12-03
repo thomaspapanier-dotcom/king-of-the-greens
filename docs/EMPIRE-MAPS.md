@@ -167,7 +167,7 @@ GAUCHO EMPIRE (Argentina). Argentina is long and thin: keep the land EXACTLY as 
 
 **Lotus Empire (India)** `IN`
 ```
-LOTUS EMPIRE (India). Six Realms, each with its castle:
+LOTUS EMPIRE (India). Trace India's outline EXACTLY as in image 1 (same width, same coastline, same position): don't stretch it or move any Realm border, and keep each state in its own Realm's color from image 1 even where a castle scene is painted. Six Realms, each with its castle:
 - GREEN, Realm of the Himalayas (North India): a white mountain palace on a slope below snowy Himalayan peaks.
 - PINK, Realm of the Desert Forts (West India): the golden sandstone Jaisalmer Fort rising from the desert, camels.
 - GOLD, Realm of the Ganges (Central India): the red sandstone Gwalior Fort on its hill, a river with lotus flowers.
@@ -207,14 +207,14 @@ LAUREL EMPIRE (Italy). Five Realms, each with its castle:
 
 **Viking Empire (Denmark)** `DK`
 ```
-VIKING EMPIRE (Denmark). Two Realms, each with its castle:
+VIKING EMPIRE (Denmark). Keep every island EXACTLY where it is in image 1, with the same shape and size: Funen, Zealand, Lolland, Falster and Bornholm must not move, grow or merge, and the sea channels between them stay open. Paint the castles small, inside their own Realm, without covering the coastline. Two Realms, each with its castle:
 - GREEN, Realm of the Longships (Jutland and Funen): Egeskov Castle on its lake, Viking longships on the sea and sand dunes.
 - PINK, Realm of the Copper Spires (Zealand and Copenhagen): Kronborg Castle with its green copper spires by the sea, Frederiksborg behind.
 ```
 
 **Fjord Empire (Norway)** `NO`
 ```
-FJORD EMPIRE (Norway). Norway is long and thin: keep the land EXACTLY as thin as in image 1 and never widen it. Instead of standing on the land, each castle stands on its own small natural rocky islet (grey rock and green trees, NOT painted in a Realm color) in the sea right beside its own Realm, joined to it by a tiny arched bridge. Three Realms, each with its castle:
+FJORD EMPIRE (Norway). Norway is long and thin: keep the land EXACTLY as thin as in image 1, in EXACTLY the same position and size, and never widen, shrink or shift it. Southern Norway must be fully visible in its own colors, never covered by an islet. Instead of standing on the land, each castle stands on its own small natural rocky islet (grey rock and green trees, NOT painted in a Realm color) in the open sea to the right of its own Realm, joined to it by a tiny arched bridge, and never overlapping any land. Three Realms, each with its castle:
 - GREEN, Realm of the Ski Jumps (Eastern Norway): Akershus Fortress by the harbor, a ski jump on a snowy hill.
 - PINK, Realm of the Pulpit Rock (Southern and Western Norway): Bergenhus Fortress beside a deep fjord, the flat-topped Pulpit Rock cliff.
 - GOLD, Realm of the Aurora (Central and Northern Norway): Steinvikholm Castle on its islet, red fishing cabins and green northern lights.
