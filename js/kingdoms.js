@@ -104,7 +104,68 @@ const NAMES = {
   'KR-11': 'Seoul', 'KR-28': 'Incheon', 'KR-41': 'Gyeonggi', 'KR-42': 'Gangwon', 'KR-43': 'North Chungcheong', 'KR-44': 'South Chungcheong',
   'KR-30': 'Daejeon', 'KR-50': 'Sejong', 'KR-26': 'Busan', 'KR-27': 'Daegu', 'KR-31': 'Ulsan', 'KR-47': 'North Gyeongsang',
   'KR-48': 'South Gyeongsang', 'KR-29': 'Gwangju', 'KR-45': 'North Jeolla', 'KR-46': 'South Jeolla', 'KR-49': 'Jeju',
+  // ---- the second wave ----
+  // South Africa (provinces)
+  'ZA-WC': 'Western Cape', 'ZA-EC': 'Eastern Cape', 'ZA-NC': 'Northern Cape', 'ZA-GT': 'Gauteng', 'ZA-NW': 'North West',
+  'ZA-FS': 'Free State', 'ZA-LP': 'Limpopo', 'ZA-MP': 'Mpumalanga', 'ZA-NL': 'KwaZulu-Natal',
+  // Mexico (states)
+  'MX-BCN': 'Baja California', 'MX-BCS': 'Baja California Sur', 'MX-SON': 'Sonora', 'MX-CHH': 'Chihuahua', 'MX-COA': 'Coahuila',
+  'MX-NLE': 'Nuevo León', 'MX-TAM': 'Tamaulipas', 'MX-SIN': 'Sinaloa', 'MX-DUR': 'Durango',
+  'MX-JAL': 'Jalisco', 'MX-NAY': 'Nayarit', 'MX-COL': 'Colima', 'MX-MIC': 'Michoacán', 'MX-GUA': 'Guanajuato', 'MX-AGU': 'Aguascalientes',
+  'MX-ZAC': 'Zacatecas', 'MX-QUE': 'Querétaro', 'MX-SLP': 'San Luis Potosí',
+  'MX-CMX': 'Mexico City', 'MX-MEX': 'State of Mexico', 'MX-HID': 'Hidalgo', 'MX-MOR': 'Morelos', 'MX-PUE': 'Puebla', 'MX-TLA': 'Tlaxcala',
+  'MX-GRO': 'Guerrero', 'MX-OAX': 'Oaxaca', 'MX-CHP': 'Chiapas', 'MX-VER': 'Veracruz',
+  'MX-YUC': 'Yucatán', 'MX-ROO': 'Quintana Roo', 'MX-CAM': 'Campeche', 'MX-TAB': 'Tabasco',
+  // Argentina (provinces)
+  'AR-B': 'Buenos Aires Province', 'AR-C': 'Buenos Aires City', 'AR-S': 'Santa Fe', 'AR-E': 'Entre Ríos', 'AR-L': 'La Pampa', 'AR-X': 'Córdoba',
+  'AR-A': 'Salta', 'AR-Y': 'Jujuy', 'AR-T': 'Tucumán', 'AR-K': 'Catamarca', 'AR-G': 'Santiago del Estero', 'AR-F': 'La Rioja',
+  'AR-N': 'Misiones', 'AR-W': 'Corrientes', 'AR-H': 'Chaco', 'AR-P': 'Formosa',
+  'AR-M': 'Mendoza', 'AR-J': 'San Juan', 'AR-D': 'San Luis',
+  'AR-Q': 'Neuquén', 'AR-R': 'Río Negro', 'AR-U': 'Chubut', 'AR-Z': 'Santa Cruz', 'AR-V': 'Tierra del Fuego',
+  // India (states and territories)
+  'IN-JK': 'Jammu and Kashmir', 'IN-LA': 'Ladakh', 'IN-HP': 'Himachal Pradesh', 'IN-PB': 'Punjab', 'IN-CH': 'Chandigarh',
+  'IN-HR': 'Haryana', 'IN-DL': 'Delhi', 'IN-UT': 'Uttarakhand',
+  'IN-RJ': 'Rajasthan', 'IN-GJ': 'Gujarat', 'IN-MH': 'Maharashtra', 'IN-GA': 'Goa', 'IN-DH': 'Dadra, Nagar Haveli, Daman and Diu',
+  'IN-UP': 'Uttar Pradesh', 'IN-MP': 'Madhya Pradesh', 'IN-CT': 'Chhattisgarh',
+  'IN-BR': 'Bihar', 'IN-JH': 'Jharkhand', 'IN-OR': 'Odisha', 'IN-WB': 'West Bengal',
+  'IN-AS': 'Assam', 'IN-AR': 'Arunachal Pradesh', 'IN-ML': 'Meghalaya', 'IN-MN': 'Manipur', 'IN-MZ': 'Mizoram', 'IN-NL': 'Nagaland',
+  'IN-TR': 'Tripura', 'IN-SK': 'Sikkim',
+  'IN-AP': 'Andhra Pradesh', 'IN-TG': 'Telangana', 'IN-KA': 'Karnataka', 'IN-KL': 'Kerala', 'IN-TN': 'Tamil Nadu', 'IN-PY': 'Puducherry',
+  'IN-LD': 'Lakshadweep', 'IN-AN': 'Andaman and Nicobar Islands',
+  // Thailand (provinces)
+  'TH-10': 'Bangkok', 'TH-11': 'Samut Prakan', 'TH-12': 'Nonthaburi', 'TH-13': 'Pathum Thani', 'TH-14': 'Ayutthaya', 'TH-15': 'Ang Thong',
+  'TH-16': 'Lopburi', 'TH-17': 'Sing Buri', 'TH-18': 'Chai Nat', 'TH-19': 'Saraburi', 'TH-20': 'Chonburi', 'TH-21': 'Rayong',
+  'TH-22': 'Chanthaburi', 'TH-23': 'Trat', 'TH-24': 'Chachoengsao', 'TH-25': 'Prachinburi', 'TH-26': 'Nakhon Nayok', 'TH-27': 'Sa Kaeo',
+  'TH-30': 'Nakhon Ratchasima', 'TH-31': 'Buriram', 'TH-32': 'Surin', 'TH-33': 'Sisaket', 'TH-34': 'Ubon Ratchathani', 'TH-35': 'Yasothon',
+  'TH-36': 'Chaiyaphum', 'TH-37': 'Amnat Charoen', 'TH-38': 'Bueng Kan', 'TH-39': 'Nong Bua Lamphu', 'TH-40': 'Khon Kaen',
+  'TH-41': 'Udon Thani', 'TH-42': 'Loei', 'TH-43': 'Nong Khai', 'TH-44': 'Maha Sarakham', 'TH-45': 'Roi Et', 'TH-46': 'Kalasin',
+  'TH-47': 'Sakon Nakhon', 'TH-48': 'Nakhon Phanom', 'TH-49': 'Mukdahan', 'TH-50': 'Chiang Mai', 'TH-51': 'Lamphun', 'TH-52': 'Lampang',
+  'TH-53': 'Uttaradit', 'TH-54': 'Phrae', 'TH-55': 'Nan', 'TH-56': 'Phayao', 'TH-57': 'Chiang Rai', 'TH-58': 'Mae Hong Son',
+  'TH-60': 'Nakhon Sawan', 'TH-61': 'Uthai Thani', 'TH-62': 'Kamphaeng Phet', 'TH-63': 'Tak', 'TH-64': 'Sukhothai', 'TH-65': 'Phitsanulok',
+  'TH-66': 'Phichit', 'TH-67': 'Phetchabun', 'TH-70': 'Ratchaburi', 'TH-71': 'Kanchanaburi', 'TH-72': 'Suphan Buri', 'TH-73': 'Nakhon Pathom',
+  'TH-74': 'Samut Sakhon', 'TH-75': 'Samut Songkhram', 'TH-76': 'Phetchaburi', 'TH-77': 'Prachuap Khiri Khan', 'TH-80': 'Nakhon Si Thammarat',
+  'TH-81': 'Krabi', 'TH-82': 'Phang Nga', 'TH-83': 'Phuket', 'TH-84': 'Surat Thani', 'TH-85': 'Ranong', 'TH-86': 'Chumphon',
+  'TH-90': 'Songkhla', 'TH-91': 'Satun', 'TH-92': 'Trang', 'TH-93': 'Phatthalung', 'TH-94': 'Pattani', 'TH-95': 'Yala', 'TH-96': 'Narathiwat',
+  // United Arab Emirates (emirates)
+  'AE-AZ': 'Abu Dhabi', 'AE-DU': 'Dubai', 'AE-SH': 'Sharjah', 'AE-AJ': 'Ajman', 'AE-UQ': 'Umm Al Quwain', 'AE-RK': 'Ras Al Khaimah',
+  'AE-FU': 'Fujairah',
+  // Italy (regions)
+  'IT-21': 'Piedmont', 'IT-23': 'Aosta Valley', 'IT-25': 'Lombardy', 'IT-42': 'Liguria',
+  'IT-32': 'Trentino-South Tyrol', 'IT-34': 'Veneto', 'IT-36': 'Friuli-Venezia Giulia', 'IT-45': 'Emilia-Romagna',
+  'IT-52': 'Tuscany', 'IT-55': 'Umbria', 'IT-57': 'Marche', 'IT-62': 'Lazio',
+  'IT-65': 'Abruzzo', 'IT-67': 'Molise', 'IT-72': 'Campania', 'IT-75': 'Apulia', 'IT-77': 'Basilicata', 'IT-78': 'Calabria',
+  'IT-82': 'Sicily', 'IT-88': 'Sardinia',
+  // Denmark (regions)
+  'DK-81': 'North Jutland', 'DK-82': 'Central Jutland', 'DK-83': 'Southern Denmark', 'DK-84': 'Capital Region', 'DK-85': 'Zealand',
+  // Norway (counties)
+  'NO-03': 'Oslo', 'NO-31': 'Østfold', 'NO-32': 'Akershus', 'NO-33': 'Buskerud', 'NO-34': 'Innlandet', 'NO-39': 'Vestfold',
+  'NO-40': 'Telemark', 'NO-42': 'Agder', 'NO-11': 'Rogaland', 'NO-46': 'Vestland', 'NO-15': 'Møre og Romsdal',
+  'NO-50': 'Trøndelag', 'NO-18': 'Nordland', 'NO-55': 'Troms', 'NO-56': 'Finnmark',
 };
+// Countries without an Empire yet: their players play in the Open Lands and rank on the World board
+// until enough of them join for the country to become an Empire. Codes: OL- and the country's two letters.
+export const OPEN_LANDS = { PT: 'Portugal', BR: 'Brazil', KE: 'Kenya', PH: 'Philippines', FI: 'Finland', CL: 'Chile', MA: 'Morocco', SG: 'Singapore' };
+export const isOpenLand = (code) => code.startsWith('OL-');
 const R = (id, name, region, suit, states) => ({ id, name, region, suit, states });
 const jp = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => `JP-${String(a + i).padStart(2, '0')}`);
 const gb = (s) => s.split(' ').map((k) => `GB-${k}`);
@@ -223,6 +284,81 @@ export const EMPIRES = {
       R('kr-bamboo', 'Realm of the Bamboo Groves', 'Jeolla and Jeju', 'diamonds', ks('KR', '29 45 46 49')),
     ],
   },
+  // ---- the second wave ----
+  ZA: {
+    code: 'ZA', name: 'Protea Empire', country: 'South Africa', realms: [
+      R('za-cape', 'Realm of the Two Oceans', 'The Cape', 'spades', ks('ZA', 'WC EC NC')),
+      R('za-reef', 'Realm of the Gold Reef', 'The Highveld', 'hearts', ks('ZA', 'GT NW FS')),
+      R('za-bush', 'Realm of the Big Five', 'The Bushveld and KwaZulu-Natal', 'clubs', ks('ZA', 'LP MP NL')),
+    ],
+  },
+  MX: {
+    code: 'MX', name: 'Jaguar Empire', country: 'Mexico', realms: [
+      R('mx-canyon', 'Realm of the Copper Canyon', 'The North', 'spades', ks('MX', 'BCN BCS SON CHH COA NLE TAM SIN DUR')),
+      R('mx-agave', 'Realm of the Agave', 'The West and the Bajío', 'hearts', ks('MX', 'JAL NAY COL MIC GUA AGU ZAC QUE SLP')),
+      R('mx-pyramids', 'Realm of the Pyramids', 'The Centre', 'clubs', ks('MX', 'CMX MEX HID MOR PUE TLA')),
+      R('mx-cloud', 'Realm of the Cloud Forest', 'The South', 'diamonds', ks('MX', 'GRO OAX CHP VER')),
+      R('mx-maya', 'Realm of the Maya Coast', 'The Yucatán Peninsula', 'spades', ks('MX', 'YUC ROO CAM TAB')),
+    ],
+  },
+  AR: {
+    code: 'AR', name: 'Gaucho Empire', country: 'Argentina', realms: [
+      R('ar-pampas', 'Realm of the Pampas', 'Buenos Aires and the Pampas', 'spades', ks('AR', 'B C S E L X')),
+      R('ar-hills', 'Realm of the Painted Hills', 'The Northwest', 'hearts', ks('AR', 'A Y T K G F')),
+      R('ar-falls', 'Realm of the Falls', 'The Northeast', 'clubs', ks('AR', 'N W H P')),
+      R('ar-vines', 'Realm of the Vineyards', 'Cuyo', 'diamonds', ks('AR', 'M J D')),
+      R('ar-glaciers', 'Realm of the Glaciers', 'Patagonia', 'spades', ks('AR', 'Q R U Z V')),
+    ],
+  },
+  IN: {
+    code: 'IN', name: 'Lotus Empire', country: 'India', realms: [
+      R('in-himalaya', 'Realm of the Himalayas', 'North India', 'spades', ks('IN', 'JK LA HP PB CH HR DL UT')),
+      R('in-forts', 'Realm of the Desert Forts', 'West India', 'hearts', ks('IN', 'RJ GJ MH GA DH')),
+      R('in-ganges', 'Realm of the Ganges', 'Central India', 'clubs', ks('IN', 'UP MP CT')),
+      R('in-tiger', 'Realm of the Bengal Tiger', 'East India', 'diamonds', ks('IN', 'BR JH OR WB')),
+      R('in-tea', 'Realm of the Tea Hills', 'Northeast India', 'spades', ks('IN', 'AS AR ML MN MZ NL TR SK')),
+      R('in-spice', 'Realm of the Spice Coast', 'South India', 'hearts', ks('IN', 'AP TG KA KL TN PY LD AN')),
+    ],
+  },
+  TH: {
+    code: 'TH', name: 'White Elephant Empire', country: 'Thailand', realms: [
+      R('th-teak', 'Realm of the Teak Forests', 'The North', 'spades', ks('TH', '50 51 52 53 54 55 56 57 58')),
+      R('th-mekong', 'Realm of the Mekong', 'The Northeast (Isan)', 'hearts', ks('TH', '30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49')),
+      R('th-kings', 'Realm of the River of Kings', 'Bangkok and the Centre', 'clubs', ks('TH', '10 11 12 13 14 15 16 17 18 19 60 61 62 64 65 66 67 72 73 74 75')),
+      R('th-gems', 'Realm of the Gem Coast', 'The East', 'diamonds', ks('TH', '20 21 22 23 24 25 26 27')),
+      R('th-kwai', 'Realm of the River Kwai', 'The West', 'spades', ks('TH', '63 70 71 76 77')),
+      R('th-andaman', 'Realm of the Andaman Sea', 'The South', 'hearts', ks('TH', '80 81 82 83 84 85 86 90 91 92 93 94 95 96')),
+    ],
+  },
+  AE: {
+    code: 'AE', name: 'Falcon Empire', country: 'United Arab Emirates', realms: [
+      R('ae-pearl', 'Realm of the Desert Pearl', 'Abu Dhabi', 'spades', ks('AE', 'AZ')),
+      R('ae-towers', 'Realm of the Sky Towers', 'Dubai', 'hearts', ks('AE', 'DU')),
+      R('ae-mountain', 'Realm of the Mountain Coast', 'The Northern Emirates', 'clubs', ks('AE', 'SH AJ UQ RK FU')),
+    ],
+  },
+  IT: {
+    code: 'IT', name: 'Laurel Empire', country: 'Italy', realms: [
+      R('it-lakes', 'Realm of the Alpine Lakes', 'The North West', 'spades', ks('IT', '21 23 25 42')),
+      R('it-lagoon', 'Realm of the Lagoon', 'The North East', 'hearts', ks('IT', '32 34 36 45')),
+      R('it-hills', 'Realm of the Seven Hills', 'The Centre', 'clubs', ks('IT', '52 55 57 62')),
+      R('it-volcano', 'Realm of the Volcano', 'The South', 'diamonds', ks('IT', '65 67 72 75 77 78')),
+      R('it-islands', 'Realm of the Two Islands', 'Sicily and Sardinia', 'spades', ks('IT', '82 88')),
+    ],
+  },
+  DK: {
+    code: 'DK', name: 'Viking Empire', country: 'Denmark', realms: [
+      R('dk-longships', 'Realm of the Longships', 'Jutland and Funen', 'spades', ks('DK', '81 82 83')),
+      R('dk-spires', 'Realm of the Copper Spires', 'Zealand and Copenhagen', 'hearts', ks('DK', '84 85')),
+    ],
+  },
+  NO: {
+    code: 'NO', name: 'Fjord Empire', country: 'Norway', realms: [
+      R('no-capital', 'Realm of the Ski Jumps', 'Eastern Norway', 'spades', ks('NO', '03 31 32 33 34 39 40')),
+      R('no-pulpit', 'Realm of the Pulpit Rock', 'Southern and Western Norway', 'hearts', ks('NO', '42 11 46 15')),
+      R('no-aurora', 'Realm of the Aurora', 'Central and Northern Norway', 'clubs', ks('NO', '50 18 55 56')),
+    ],
+  },
 };
 for (const e of Object.values(EMPIRES)) for (const r of e.realms) r.empire = e.code;
 
@@ -234,9 +370,9 @@ export const ALL_KINGDOMS = ALL_REALMS.flatMap((r) => r.states);
 
 /** 'FL' -> 'US', 'CA-ON' -> 'CA'. */
 export const empireOf = (code) => (code.includes('-') ? code.split('-')[0] : 'US');
-export const kingdomName = (code) => `${KINGDOM[code]} Kingdom`;
+export const kingdomName = (code) => (isOpenLand(code) ? `${OPEN_LANDS[code.slice(3)]}, the Open Lands` : `${KINGDOM[code]} Kingdom`);
 /** The Kingdom's plain name: 'Florida', 'Ontario', 'Fife'. */
-export const kingdomPlain = (code) => KINGDOM[code];
+export const kingdomPlain = (code) => (isOpenLand(code) ? OPEN_LANDS[code.slice(3)] : KINGDOM[code]);
 export const realmOf = (code) => ALL_REALMS.find((r) => r.states.includes(code));
 export const realmById = (id) => ALL_REALMS.find((r) => r.id === id);
 /** "CT, DE, ME …" for a realm, used in challenge descriptions. */

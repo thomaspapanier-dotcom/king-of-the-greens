@@ -59,10 +59,37 @@ const ELSEWHERE = [
   X('Lucía Fernández', '', 'Gold II', 56, 'hat-trick', 'ES-CT'),
   X('Min-jun Kim', '', 'Diamond II', 64, 'sharpshooter', 'KR-11'),
   X('Seo-yeon Park', '', 'Platinum IV', 59, 'dawn-patrol', 'KR-26'),
+  // the second wave of Empires
+  X('Thabo M.', '', 'Platinum III', 60, 'heater', 'ZA-GT'),
+  X('Pieter van Wyk', '', 'Gold II', 56, 'west', 'ZA-WC'),
+  X('Diego Ramírez', '', 'Gold I', 57, 'southwest', 'MX-JAL'),
+  X('Sofía Herrera', '', 'Platinum V', 59, 'smooth', 'MX-CMX'),
+  X('Mateo Gómez', '', 'Diamond V', 61, 'sharpshooter', 'AR-B'),
+  X('Valentina R.', '', 'Silver I', 51, 'fresh-blood', 'AR-M'),
+  X('Arjun Mehta', '', 'Platinum II', 60, 'calculated', 'IN-HR'),
+  X('Priya Nair', '', 'Gold III', 55, 'hat-trick', 'IN-KA'),
+  X('Somchai P.', '', 'Gold IV', 55, 'iron-man', 'TH-10'),
+  X('Nong', 'Ploy', 'Platinum IV', 58, 'dead-center', 'TH-83'),
+  X('Omar Al Mansoori', '', 'Diamond IV', 62, 'king-of-skies', 'AE-DU'),
+  X('Khalid H.', '', 'Gold V', 54, 'royal-court', 'AE-AZ'),
+  X('Marco Rossi', '', 'Platinum I', 61, 'sniper', 'IT-25'),
+  X('Giulia Bianchi', '', 'Gold II', 56, 'spotless', 'IT-62'),
+  X('Mads Jensen', '', 'Gold I', 57, 'ice-cold', 'DK-84'),
+  X('Freja L.', '', 'Silver II', 52, 'north', 'DK-82'),
+  X('Ingrid Haugen', '', 'Platinum III', 60, 'dawn-patrol', 'NO-03'),
+  X('Viking', 'Lars', 'Gold IV', 55, 'two-better', 'NO-46'),
+  // and the Open Lands: countries without an Empire yet
+  X('João Silva', '', 'Platinum II', 60, 'heater', 'OL-PT'),
+  X('Rafa Costa', '', 'Gold III', 55, 'underdog', 'OL-BR'),
+  X('Wanjiru K.', '', 'Gold V', 54, 'fresh-blood', 'OL-KE'),
+  X('Paolo Reyes', '', 'Silver I', 50, 'smooth', 'OL-PH'),
+  X('Aino Virtanen', '', 'Gold II', 56, 'ice-cold', 'OL-FI'),
 ];
 addPlayers(ELSEWHERE);
 const PLAYERS = [...new Set([ME, ...Object.values(PEOPLE), ...ELSEWHERE])]; // PEOPLE includes you as .me
 // Your friends (example: the people you play with most), for "Filter by: Friends".
+// Countries without an Empire yet.
+const OPEN_NOTE = `<div class="lb-opencard"><b>🌍 The Open Lands</b><p>Play from anywhere. In a country without an Empire yet (${Object.values(KG.OPEN_LANDS).slice(0, 4).join(', ')} and the rest of the world), you play in the Open Lands and rank on the World board. Once enough players join from a country, it becomes an Empire of its own, with Realms, Kingdoms and a flag on the globe.</p></div>`;
 const FRIENDS = new Set(['sam', 'jimm', 'mike', 'moose', 'mac', 'fupa', 'alva'].map((k) => PEOPLE[k]).filter(Boolean));
 
 // Steady made-up numbers per Kingdom, so the example board doesn't reshuffle on every visit.
@@ -425,7 +452,8 @@ export function leaderboardsHtml(st) {
   const seg = (v, label) => `<button class="seg-opt" data-action="lb-tab" data-v="${v}" aria-pressed="${tab === v}">${label}</button>`;
   const where = kingdom ? KG.kingdomName(kingdom) : realm ? realm.name : world ? 'the world' : `the ${empire.name}`;
   let body = '';
-  const inScope = (code) => (kingdom ? code === kingdom : realm ? KG.realmOf(code).id === realm.id : world ? true : KG.empireOf(code) === st.empire);
+  // Open Lands players (no Empire yet) only show on the World board.
+  const inScope = (code) => (kingdom ? code === kingdom : realm ? KG.realmOf(code)?.id === realm.id : world ? true : KG.empireOf(code) === st.empire);
   if (tab === 'players') {
     const list = PLAYERS
       .filter((p) => inScope(p.kingdom) && (!st.friends || p.me || FRIENDS.has(p)))
@@ -433,7 +461,7 @@ export function leaderboardsHtml(st) {
     body = list.length
       ? `<ol class="lb-list">${list.map((p, i) => `<li class="${p.me ? 'me' : ''}">
         <span class="lb-pos">${i + 1}</span>
-        <div class="lb-card">${plate(p, { badge: 30, ball: 18 })}<div class="lb-meta">${elo(p)} Elo · ${esc(KG.kingdomName(p.kingdom))}</div></div>
+        <div class="lb-card">${plate(p, { badge: 30, ball: 18 })}<div class="lb-meta">${elo(p)} Elo · ${KG.isOpenLand(p.kingdom) ? `<span class="lb-open">${esc(KG.kingdomName(p.kingdom))}</span>` : esc(KG.kingdomName(p.kingdom))}</div></div>
       </li>`).join('')}</ol>`
       : `<p class="muted lb-empty">No ${st.friends ? 'friends' : 'example players'} in ${esc(where)} yet.</p>`;
   } else if (tab === 'kingdoms') {
@@ -451,7 +479,7 @@ export function leaderboardsHtml(st) {
         <span class="lb-name"><b>${flagImg(e.code, 13)} ${esc(e.name)}</b><small>${esc(e.country)} · ${e.realms.length} Realms · ${e.kingdoms} Kingdoms${e.code === KG.empireOf(HOME) ? ' · <em>Your Empire</em>' : ''}</small></span>
         <span class="lb-num"><b>${e.avg}</b><small>avg Elo</small></span>
         <span class="lb-num"><b>${e.players.toLocaleString()}</b><small>players</small></span>
-      </li>`).join('')}</ol>`;
+      </li>`).join('')}</ol>${OPEN_NOTE}`;
   } else {
     const list = REALM_ROWS.filter((r) => world || r.empire === st.empire).sort((a, b) => b.avg - a.avg);
     body = `<ol class="lb-table realms">${list.map((r, i) => `<li class="${r.id === (realm || homeRealm).id ? 'me' : ''}" data-action="lb-map" data-v="realm:${r.id}" style="--c:${COLOR[r.id]}">
@@ -470,5 +498,5 @@ export function leaderboardsHtml(st) {
     <div class="seg-wide lb-tabs" role="group" aria-label="Leaderboard">${seg('players', 'Players')}${seg('kingdoms', 'Kingdoms')}${seg('realms', 'Realms')}${seg('empires', 'Empires')}</div>
     ${friendsNote}
     ${body}
-    <p class="muted small lf-example">Your Kingdom is the state you sign up in. Kingdoms band together into Realms, and the Realms of a country make up its Empire. Example players and numbers until ranked play goes live.</p>`;
+    <p class="muted small lf-example">Your Kingdom is the state you sign up in. Kingdoms band together into Realms, and the Realms of a country make up its Empire. In a country without an Empire yet? You play in the Open Lands. Example players and numbers until ranked play goes live.</p>`;
 }

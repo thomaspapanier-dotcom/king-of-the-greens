@@ -134,3 +134,88 @@ MORNING CALM EMPIRE (South Korea). Four Realms, each with its castle:
 - GOLD, Realm of the Silla Crown (Gyeongsang): Bulguksa's palace-like halls and stone stairs, round royal tomb mounds.
 - ORANGE, Realm of the Bamboo Groves (Jeolla and Jeju): the walled Naganeupseong fortress village in a bamboo grove, Jeju's volcano offshore.
 ```
+
+## The second wave
+
+**Protea Empire (South Africa)** `ZA`
+```
+PROTEA EMPIRE (South Africa). The small country inside it (Lesotho) is not part of the Empire: paint it as plain, uncolored highland. Three Realms, each with its castle:
+- GREEN, Realm of the Two Oceans (the Cape): the star-shaped Castle of Good Hope with Table Mountain behind, pink protea flowers, two seas meeting.
+- PINK, Realm of the Gold Reef (the Highveld): a stone fort on a golden ridge with an old gold-mine headframe, grassland.
+- GOLD, Realm of the Big Five (the Bushveld and KwaZulu-Natal): a thatched stone fort among acacia trees, an elephant and a lion nearby, the Drakensberg mountains.
+```
+
+**Jaguar Empire (Mexico)** `MX`
+```
+JAGUAR EMPIRE (Mexico). Five Realms, each with its castle:
+- GREEN, Realm of the Copper Canyon (the North): a desert fortress on the rim of a deep red canyon, tall saguaro cacti.
+- PINK, Realm of the Agave (the West and the Bajío): a colonial hacienda-castle among blue agave fields, a colorful hillside town.
+- GOLD, Realm of the Pyramids (the Centre): Chapultepec Castle on its wooded hill, the Pyramid of the Sun behind.
+- ORANGE, Realm of the Cloud Forest (the South): the San Juan de Ulúa sea fortress on the coast, misty green mountains behind.
+- PURPLE, Realm of the Maya Coast (the Yucatán Peninsula): the clifftop castle-temple of Tulum above a turquoise sea, jungle.
+```
+
+**Gaucho Empire (Argentina)** `AR`
+```
+GAUCHO EMPIRE (Argentina). Argentina is long and thin: keep the land EXACTLY as thin as in image 1 and never widen it. Five Realms, each with its castle:
+- GREEN, Realm of the Pampas (Buenos Aires and the Pampas): a grand estancia castle on the flat green grassland, a gaucho on horseback.
+- PINK, Realm of the Painted Hills (the Northwest): an adobe fortress before the striped many-colored mountains, tall cardón cacti.
+- GOLD, Realm of the Falls (the Northeast): a stone tower beside the thundering Iguazú waterfalls in the jungle.
+- ORANGE, Realm of the Vineyards (Cuyo): a winery castle among rows of vines, the snowy peak of Aconcagua behind.
+- PURPLE, Realm of the Glaciers (Patagonia): a lighthouse-castle on a rocky shore, a blue glacier and jagged granite peaks behind.
+```
+
+**Lotus Empire (India)** `IN`
+```
+LOTUS EMPIRE (India). Six Realms, each with its castle:
+- GREEN, Realm of the Himalayas (North India): a white mountain palace on a slope below snowy Himalayan peaks.
+- PINK, Realm of the Desert Forts (West India): the golden sandstone Jaisalmer Fort rising from the desert, camels.
+- GOLD, Realm of the Ganges (Central India): the red sandstone Gwalior Fort on its hill, a river with lotus flowers.
+- ORANGE, Realm of the Bengal Tiger (East India): a stone river fort in mangrove forest, a Bengal tiger.
+- PURPLE, Realm of the Tea Hills (Northeast India): a hill fort among terraced green tea gardens and mist.
+- BLUE, Realm of the Spice Coast (South India): the Mysore Palace with its domes, palm-lined backwaters and a houseboat.
+```
+
+**White Elephant Empire (Thailand)** `TH`
+```
+WHITE ELEPHANT EMPIRE (Thailand). Keep the long thin southern peninsula EXACTLY as thin as in image 1 and never widen it: the BLUE Realm's castle stands on its own small natural rocky islet (grey rock and green trees, NOT painted in a Realm color) in the sea beside it, joined by a tiny arched bridge. Six Realms, each with its castle:
+- GREEN, Realm of the Teak Forests (the North): a golden hilltop temple-palace among misty teak forest.
+- PINK, Realm of the Mekong (the Northeast): the stone Khmer castle of Phanom Rung on an old volcano, the Mekong River.
+- GOLD, Realm of the River of Kings (Bangkok and the Centre): the Grand Palace with its gold spires beside a river with long boats.
+- ORANGE, Realm of the Gem Coast (the East): a seaside fort on a sapphire bay with fruit orchards.
+- PURPLE, Realm of the River Kwai (the West): a riverside fortress beside a bridge, jungle waterfalls, a white elephant.
+- BLUE, Realm of the Andaman Sea (the South): a palace on limestone karst islands rising from an emerald sea, a long-tail boat.
+```
+
+**Falcon Empire (United Arab Emirates)** `AE`
+```
+FALCON EMPIRE (United Arab Emirates). Three Realms, each with its castle:
+- GREEN, Realm of the Desert Pearl (Abu Dhabi): the white Qasr Al Hosn fort, golden dunes and a falcon.
+- PINK, Realm of the Sky Towers (Dubai): the Al Fahidi Fort with its wind tower, a single very tall glittering tower behind.
+- GOLD, Realm of the Mountain Coast (the Northern Emirates): the Fujairah Fort below the rugged Hajar Mountains by the sea.
+```
+
+**Laurel Empire (Italy)** `IT`
+```
+LAUREL EMPIRE (Italy). Five Realms, each with its castle:
+- GREEN, Realm of the Alpine Lakes (the North West): Castello Sforzesco's tower, a blue Alpine lake and snowy peaks.
+- PINK, Realm of the Lagoon (the North East): the Doge's Palace on the Venice lagoon, gondolas and the Dolomites behind.
+- GOLD, Realm of the Seven Hills (the Centre): Castel Sant'Angelo by a river, Tuscan cypress hills and the Colosseum.
+- ORANGE, Realm of the Volcano (the South): Castel dell'Ovo on the Bay of Naples, Mount Vesuvius smoking behind, lemon groves.
+- PURPLE, Realm of the Two Islands (Sicily and Sardinia): a Norman castle above the sea, Mount Etna and a stone nuraghe tower.
+```
+
+**Viking Empire (Denmark)** `DK`
+```
+VIKING EMPIRE (Denmark). Two Realms, each with its castle:
+- GREEN, Realm of the Longships (Jutland and Funen): Egeskov Castle on its lake, Viking longships on the sea and sand dunes.
+- PINK, Realm of the Copper Spires (Zealand and Copenhagen): Kronborg Castle with its green copper spires by the sea, Frederiksborg behind.
+```
+
+**Fjord Empire (Norway)** `NO`
+```
+FJORD EMPIRE (Norway). Norway is long and thin: keep the land EXACTLY as thin as in image 1 and never widen it. Instead of standing on the land, each castle stands on its own small natural rocky islet (grey rock and green trees, NOT painted in a Realm color) in the sea right beside its own Realm, joined to it by a tiny arched bridge. Three Realms, each with its castle:
+- GREEN, Realm of the Ski Jumps (Eastern Norway): Akershus Fortress by the harbor, a ski jump on a snowy hill.
+- PINK, Realm of the Pulpit Rock (Southern and Western Norway): Bergenhus Fortress beside a deep fjord, the flat-topped Pulpit Rock cliff.
+- GOLD, Realm of the Aurora (Central and Northern Norway): Steinvikholm Castle on its islet, red fishing cabins and green northern lights.
+```

@@ -22,6 +22,16 @@ export const LIVE = {
   'New Zealand': { code: 'NZ', name: 'Silver Fern Empire', center: [172.5, -41.5] },
   Spain: { code: 'ES', name: 'Golden Sun Empire', center: [-3.7, 40.2] },
   'South Korea': { code: 'KR', name: 'Morning Calm Empire', center: [127.8, 36.4] },
+  // the second wave
+  'South Africa': { code: 'ZA', name: 'Protea Empire', center: [24.5, -29] },
+  Mexico: { code: 'MX', name: 'Jaguar Empire', center: [-102.5, 23.6] },
+  Argentina: { code: 'AR', name: 'Gaucho Empire', center: [-64.5, -35] },
+  India: { code: 'IN', name: 'Lotus Empire', center: [79, 22] },
+  Thailand: { code: 'TH', name: 'White Elephant Empire', center: [101, 15.5] },
+  'United Arab Emirates': { code: 'AE', name: 'Falcon Empire', center: [54.3, 23.9] },
+  Italy: { code: 'IT', name: 'Laurel Empire', center: [12.6, 42.6] },
+  Denmark: { code: 'DK', name: 'Viking Empire', center: [9.8, 56] },
+  Norway: { code: 'NO', name: 'Fjord Empire', center: [9.5, 61.5] },
 };
 // Next up (shown a little brighter, "coming soon").
 const SOON = new Set([]);
@@ -364,7 +374,9 @@ export async function mountGlobe(canvas, st, { onEmpire, onInfo, zoomOut }) {
       onInfo(`Entering the ${live.name}…`);
       fly([-live.center[0], -live.center[1], 0], Math.max(scale, R * 3.2), 850, () => { st.zoom = 1; onEmpire(live.code); });
     } else {
-      onInfo(`${f.properties.name}: ${SOON.has(f.properties.name) ? 'Empire coming soon.' : 'not an Empire yet.'} Tap a gold Empire.`);
+      onInfo(SOON.has(f.properties.name)
+        ? `${f.properties.name}: Empire coming soon. Tap a gold Empire.`
+        : `${f.properties.name} is in the Open Lands: players there rank on the World board until enough join to make it an Empire.`);
     }
   };
   canvas.addEventListener('pointerup', end);

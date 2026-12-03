@@ -1910,3 +1910,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-filter { display: grid; gap: 6px; margin-top: 4px; }
 .lb-filter-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .lb-filter .lb-chips { margin-bottom: 4px; }
+
+/* ---------- Leaderboards: the Open Lands ---------- */
+.lb-open { color: #9fd3b4; font-style: italic; }
+.lb-opencard { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(245, 215, 110, 0.45); background: rgba(245, 215, 110, 0.06); }
+.lb-opencard b { color: #f5d76e; }
+.lb-opencard p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }

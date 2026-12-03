@@ -58,6 +58,21 @@ const DRAW = {
   NL: bands('h', ['#AE1C28', '#fff', '#21468B']),
   ES: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
   KR: koreaFlag(),
+  // the second wave
+  ZA: '<rect width="30" height="10" fill="#E03C31"/><rect y="10" width="30" height="10" fill="#001489"/>'
+    + '<path d="M0,0 L12,10 L0,20 M12,10 H30" fill="none" stroke="#fff" stroke-width="6.6"/>'
+    + '<path d="M0,0 L12,10 L0,20 M12,10 H30" fill="none" stroke="#007749" stroke-width="4"/>'
+    + '<path d="M0,2.4 L9.1,10 L0,17.6 Z" fill="#FFB81C"/><path d="M0,4 L7.2,10 L0,16 Z" fill="#000"/>',
+  MX: `${bands('v', ['#006847', '#fff', '#CE1126'])}<ellipse cx="15" cy="10" rx="2.6" ry="2.4" fill="#8C5A2B"/><path d="M12.3,11.6 Q15,14.6 17.7,11.6" fill="none" stroke="#2E7D32" stroke-width=".8"/>`,
+  AR: `${bands('h', ['#74ACDF', '#fff', '#74ACDF'])}<circle cx="15" cy="10" r="2.2" fill="#F6B40E" stroke="#85340A" stroke-width=".3"/>`,
+  IN: `${bands('h', ['#FF9933', '#fff', '#138808'])}<circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".55"/>`
+    + `<path d="${Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 12; return `M${(15 - 2.6 * Math.cos(a)).toFixed(2)},${(10 - 2.6 * Math.sin(a)).toFixed(2)}L${(15 + 2.6 * Math.cos(a)).toFixed(2)},${(10 + 2.6 * Math.sin(a)).toFixed(2)}`; }).join('')}" stroke="#000080" stroke-width=".25"/>`,
+  TH: '<rect width="30" height="20" fill="#A51931"/><rect y="3.33" width="30" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="30" height="6.67" fill="#2D2A4A"/>',
+  AE: `${bands('h', ['#00732F', '#fff', '#000'])}<rect width="7.5" height="20" fill="#FF0000"/>`,
+  IT: bands('v', ['#009246', '#fff', '#CE2B37']),
+  DK: '<rect width="30" height="20" fill="#C8102E"/><rect x="9.4" width="3.6" height="20" fill="#fff"/><rect y="8.2" width="30" height="3.6" fill="#fff"/>',
+  NO: '<rect width="30" height="20" fill="#BA0C2F"/><rect x="8.2" width="5.5" height="20" fill="#fff"/><rect y="7.5" width="30" height="5" fill="#fff"/>'
+    + '<rect x="9.7" width="2.5" height="20" fill="#00205B"/><rect y="8.75" width="30" height="2.5" fill="#00205B"/>',
 };
 
 export const flagSvg = (code) => (DRAW[code]

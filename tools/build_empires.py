@@ -129,12 +129,30 @@ def kingdom_of(empire, p):
         if a3 != 'ESP' or p['region'] in ('Ceuta', 'Melilla'):
             return None
         return 'ES-' + p['region_cod'].strip().split('.')[-1]
+    if a3 != A3.get(empire) or iso.endswith('~'):
+        return None
+    if empire == 'IT':  # provinces -> the 20 regions
+        return p['region_cod'].strip()
+    if empire == 'NO':  # the old counties -> today's (2024) counties; Svalbard is left off
+        return NO.get(iso)
+    if empire == 'MX':
+        return 'MX-CMX' if iso == 'MX-DIF' else iso
+    return iso  # ZA, AR, IN, TH, AE, DK: the provinces, states and emirates as they are
 
 
-A3 = {'DE': 'DEU', 'SE': 'SWE', 'KR': 'KOR', 'CN': 'CHN'}
+A3 = {'DE': 'DEU', 'SE': 'SWE', 'KR': 'KOR', 'CN': 'CHN', 'ZA': 'ZAF', 'MX': 'MEX', 'AR': 'ARG', 'IN': 'IND', 'TH': 'THA',
+      'AE': 'ARE', 'IT': 'ITA', 'DK': 'DNK', 'NO': 'NOR'}
+NO = {'NO-01': 'NO-31', 'NO-02': 'NO-32', 'NO-03': 'NO-03', 'NO-04': 'NO-34', 'NO-05': 'NO-34', 'NO-06': 'NO-33', 'NO-07': 'NO-39',
+      'NO-08': 'NO-40', 'NO-09': 'NO-42', 'NO-10': 'NO-42', 'NO-11': 'NO-11', 'NO-12': 'NO-46', 'NO-14': 'NO-46', 'NO-15': 'NO-15',
+      'NO-16': 'NO-50', 'NO-17': 'NO-50', 'NO-18': 'NO-18', 'NO-19': 'NO-55', 'NO-20': 'NO-56'}
+# The second wave of Empires (built on their own and added to js/empiremaps.js: --add).
+WAVE2 = ['ZA', 'MX', 'AR', 'IN', 'TH', 'AE', 'IT', 'DK', 'NO']
 FR_OVERSEAS = {'FR-GUF', 'FR-MTQ', 'FR-GUA', 'FR-LRE', 'FR-MAY'}
 # Islands drawn closer in, as on most maps of the country: (degrees east, degrees north).
 SHIFT = {'ES-CN': (5, 6)}
+# Far-off islands left off the map (they'd shrink the mainland to a corner): keep only land inside
+# (west, south, east, north). South Africa's Prince Edward Islands, Norway's Jan Mayen.
+CLIP = {'ZA': (15, -36, 34, -21), 'NO': (4, 57, 32, 72)}
 
 
 def union_rings(rings):
@@ -226,7 +244,10 @@ def build(feats, empire, width=1000):
     groups = {}
     for f in feats:
         k = kingdom_of(empire, f['props'])
-        if k:
+        if k and empire in CLIP:
+            w_, s_, e_, n_ = CLIP[empire]
+            f = {**f, 'rings': [r for r in f['rings'] if w_ <= r[0][0] <= e_ and s_ <= r[0][1] <= n_]}
+        if k and f['rings']:
             dx, dy = SHIFT.get(k, (0, 0))
             rings = [[(x + dx, y + dy) for x, y in r] for r in f['rings']] if (dx or dy) else f['rings']
             groups.setdefault(k, []).extend(rings)
@@ -266,8 +287,15 @@ def build(feats, empire, width=1000):
 
 if __name__ == '__main__':
     src = sys.argv[1]
-    feats = ne.read(src, {'GBR', 'IRL', 'CAN', 'AUS', 'JPN', 'DEU', 'SWE', 'CHN', 'FRA', 'NLD', 'NZL', 'ESP', 'KOR'})
-    maps = {e: build(feats, e) for e in ['GB', 'IE', 'CA', 'AU', 'JP', 'DE', 'SE', 'CN', 'FR', 'NL', 'NZ', 'ES', 'KR']}
+    if '--add' in sys.argv:
+        # Only the second wave; the first Empires' outlines stay exactly as they are (their paintings are fitted to them).
+        feats = ne.read(src, {A3[e] for e in WAVE2})
+        old = (ROOT / 'js/empiremaps.js').read_text(encoding='utf8')
+        maps = json.loads(old[old.index('{'):old.rstrip().rindex(';')])
+        maps.update({e: build(feats, e) for e in WAVE2})
+    else:
+        feats = ne.read(src, {'GBR', 'IRL', 'CAN', 'AUS', 'JPN', 'DEU', 'SWE', 'CHN', 'FRA', 'NLD', 'NZL', 'ESP', 'KOR'})
+        maps = {e: build(feats, e) for e in ['GB', 'IE', 'CA', 'AU', 'JP', 'DE', 'SE', 'CN', 'FR', 'NL', 'NZ', 'ES', 'KR']}
     js = ('// Kingdom outlines for the Empires outside the U.S. (Natural Earth, public domain).\n'
           '// Built by tools/build_empires.py; names and Realms are in js/kingdoms.js.\n'
           'export const EMPIRE_MAPS = ' + json.dumps(maps, separators=(',', ':')) + ';\n')
