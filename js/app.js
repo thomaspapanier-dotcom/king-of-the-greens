@@ -3554,6 +3554,12 @@ const actions = {
     lbMapTap(ui.lb, d.v);
     render();
   },
+  // Filter by Friends: on top of whichever Kingdom, Realm, Empire or World is picked, on the Players board.
+  'lb-friends': () => {
+    ui.lb.friends = !ui.lb.friends;
+    if (ui.lb.friends) ui.lb.tab = 'players';
+    render();
+  },
   'king-tone': (d) => {
     setPref('kog.tone', d.v);
     ui.chIntroDone = true;

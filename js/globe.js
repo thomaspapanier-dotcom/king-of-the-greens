@@ -45,10 +45,23 @@ function load() {
         await script('js/vendor/d3-geo.min.js');
       }
       world = await fetch('assets/world-110m.json').then((r) => r.json());
+      splitOverseas(world);
     })();
     loading.catch(() => { loading = null; });
   }
   return loading;
+}
+
+/** The outlines file puts French Guiana (in South America) inside France. It isn't part of the
+ *  Fleur-de-Lis Empire, so it becomes its own plain piece of land: no flag, no tag, not tappable. */
+function splitOverseas(w) {
+  const fr = w.features.find((f) => f.properties.name === 'France');
+  if (!fr || fr.geometry.type !== 'MultiPolygon') return;
+  const far = (poly) => poly[0].some(([lon]) => lon < -30);
+  const away = fr.geometry.coordinates.filter(far);
+  if (!away.length) return;
+  fr.geometry = { type: 'MultiPolygon', coordinates: fr.geometry.coordinates.filter((p) => !far(p)) };
+  w.features.push({ type: 'Feature', properties: { name: 'French Guiana' }, geometry: { type: 'MultiPolygon', coordinates: away } });
 }
 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);

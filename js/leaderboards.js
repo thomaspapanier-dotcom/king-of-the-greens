@@ -62,6 +62,8 @@ const ELSEWHERE = [
 ];
 addPlayers(ELSEWHERE);
 const PLAYERS = [...new Set([ME, ...Object.values(PEOPLE), ...ELSEWHERE])]; // PEOPLE includes you as .me
+// Your friends (example: the people you play with most), for "Filter by: Friends".
+const FRIENDS = new Set(['sam', 'jimm', 'mike', 'moose', 'mac', 'fupa', 'alva'].map((k) => PEOPLE[k]).filter(Boolean));
 
 // Steady made-up numbers per Kingdom, so the example board doesn't reshuffle on every visit.
 function seeded(code) {
@@ -395,8 +397,14 @@ export function leaderboardsHtml(st) {
       ? `<b style="color:${COLOR[realm.id]}">${esc(realm.name)}</b><span>${realm.region} · ${realm.states.length} Kingdoms${realm.id === homeRealm.id ? ' · <em>Your Realm</em>' : ''} · tap a Kingdom</span>`
       : `<b>${flagImg(empire.code, 15)} ${empire.name}</b><span>${empire.country} · ${empire.realms.length} Realms, ${empire.realms.reduce((n, r) => n + r.states.length, 0)} Kingdoms${isHomeEmpire ? ' · <em>Your Empire</em>' : ''} · tap a Realm</span>`;
   const quick = (v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-action="lb-map" data-v="${v}">${label}</button>`;
+  // Tapping beside a Kingdom or Realm also goes back a level; this button says so out loud.
+  const back = world ? ''
+    : kingdom ? ['realm:' + realm.id, 'Back to Realm']
+    : realm ? ['empire', 'Back to Empire']
+    : ['world', 'Back to globe'];
+  const backBtn = back ? `<button class="lb-back" data-action="lb-map" data-v="${back[0]}">‹ ${back[1]}</button>` : '';
   const mapCard = `<section class="card lb-mapcard">
-      <div class="lb-maphead">${head}</div>
+      <div class="lb-headrow"><div class="lb-maphead">${head}</div>${backBtn}</div>
       ${world
     ? `${(st.zPrev = null) || ''}<div class="lb-map lb-globe-wrap"><canvas class="lb-globe" aria-label="Globe of the world. Drag to spin it, pinch or use the buttons to zoom, tap an Empire to open it."></canvas><div class="globe-zoom"><button type="button" data-globe-zoom="in" aria-label="Zoom in">+</button><button type="button" data-globe-zoom="out" aria-label="Zoom out">−</button></div><p class="lb-globe-tip">Drag to spin, pinch to zoom. Tap an Empire.</p></div>`
     : !painted
@@ -409,7 +417,9 @@ export function leaderboardsHtml(st) {
           <span class="lb-paint-home" style="left:${HOME_PCT[0].toFixed(1)}%;top:${HOME_PCT[1].toFixed(1)}%" title="Your Kingdom: Florida"><i>★</i><b>Your Kingdom</b></span>
         </div>`
       : `<div class="lb-map lb-pmap${enter ? ' enter' : ''}">${mapHtml(st)}</div>`}
-      <div class="chips lb-chips">${quick('my-kingdom', 'My Kingdom', !world && kingdom === HOME)}${quick('my-realm', 'My Realm', !world && realm?.id === homeRealm.id && !kingdom)}${quick('my-empire', 'My Empire', !world && !realm && isHomeEmpire)}${quick('world', 'World', world)}</div>
+      <div class="lb-filter"><span class="lb-filter-label">Filter by</span>
+        <div class="chips lb-chips"><button class="chip ${st.friends ? 'on' : ''}" data-action="lb-friends" aria-pressed="${Boolean(st.friends)}">Friends</button>${quick('my-kingdom', 'Kingdom', !world && kingdom === HOME)}${quick('my-realm', 'Realm', !world && realm?.id === homeRealm.id && !kingdom)}${quick('my-empire', 'Empire', !world && !realm && isHomeEmpire)}${quick('world', 'World', world)}</div>
+      </div>
     </section>`;
 
   const seg = (v, label) => `<button class="seg-opt" data-action="lb-tab" data-v="${v}" aria-pressed="${tab === v}">${label}</button>`;
@@ -418,14 +428,14 @@ export function leaderboardsHtml(st) {
   const inScope = (code) => (kingdom ? code === kingdom : realm ? KG.realmOf(code).id === realm.id : world ? true : KG.empireOf(code) === st.empire);
   if (tab === 'players') {
     const list = PLAYERS
-      .filter((p) => inScope(p.kingdom))
+      .filter((p) => inScope(p.kingdom) && (!st.friends || p.me || FRIENDS.has(p)))
       .sort((a, b) => elo(b) - elo(a));
     body = list.length
       ? `<ol class="lb-list">${list.map((p, i) => `<li class="${p.me ? 'me' : ''}">
         <span class="lb-pos">${i + 1}</span>
         <div class="lb-card">${plate(p, { badge: 30, ball: 18 })}<div class="lb-meta">${elo(p)} Elo · ${esc(KG.kingdomName(p.kingdom))}</div></div>
       </li>`).join('')}</ol>`
-      : `<p class="muted lb-empty">No example players in ${esc(where)} yet.</p>`;
+      : `<p class="muted lb-empty">No ${st.friends ? 'friends' : 'example players'} in ${esc(where)} yet.</p>`;
   } else if (tab === 'kingdoms') {
     const list = KINGDOMS.filter((k) => (realm ? k.realm.id === realm.id : world || KG.empireOf(k.code) === st.empire)).sort((a, b) => b.avg - a.avg).slice(0, world ? 50 : 99);
     body = `${world ? '<p class="muted small lb-note">The top 50 Kingdoms in the world.</p>' : ''}<ol class="lb-table">${list.map((k, i) => `<li class="${k.code === (kingdom || HOME) ? 'me' : ''}" data-action="lb-map" data-v="${k.code}">
@@ -451,8 +461,14 @@ export function leaderboardsHtml(st) {
         <span class="lb-num"><b>${r.players.toLocaleString()}</b><small>players</small></span>
       </li>`).join('')}</ol>`;
   }
+  const friendsNote = st.friends
+    ? (tab === 'players'
+      ? `<p class="muted small lb-note">Showing you and your friends${world ? '' : ` in ${esc(where)}`}.</p>`
+      : '<p class="muted small lb-note">The Friends filter applies to the Players board.</p>')
+    : '';
   return `${mapCard}
     <div class="seg-wide lb-tabs" role="group" aria-label="Leaderboard">${seg('players', 'Players')}${seg('kingdoms', 'Kingdoms')}${seg('realms', 'Realms')}${seg('empires', 'Empires')}</div>
+    ${friendsNote}
     ${body}
     <p class="muted small lf-example">Your Kingdom is the state you sign up in. Kingdoms band together into Realms, and the Realms of a country make up its Empire. Example players and numbers until ranked play goes live.</p>`;
 }

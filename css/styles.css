@@ -1901,3 +1901,12 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ball-ex-row span b { color: var(--ink); font-size: 13.5px; }
 .ball-ex-label { font-size: 9.5px; font-weight: 700; fill: currentColor; }
 .ball-ex-label.par { fill: var(--gold); }
+
+/* ---------- Leaderboards: Back button and Filter by ---------- */
+.lb-headrow { display: flex; align-items: flex-start; gap: 8px; }
+.lb-headrow .lb-maphead { flex: 1; min-width: 0; }
+.lb-back { flex: none; margin-top: 2px; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(245, 215, 110, 0.55); background: rgba(245, 215, 110, 0.12); color: #f5d76e; font: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.lb-back:active { transform: scale(0.97); }
+.lb-filter { display: grid; gap: 6px; margin-top: 4px; }
+.lb-filter-label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lb-filter .lb-chips { margin-bottom: 4px; }
