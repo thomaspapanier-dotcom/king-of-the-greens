@@ -163,4 +163,4 @@ If players also pick a **suit** when they pick King or Queen (Spades, Hearts, Di
 
 Things to decide before these go in:
 - **King and Queen leaderboards:** with a King/Queen filter on the Leaderboards, "Ruler of the Realm" becomes easy to track.
-- **Suits:** should players also pick a suit? It adds a lot of fun challenges and gives every player a "house".
+- **Suits:** should players also pick a suit? It adds a lot of fun challenges and gives every player a "house". The plan for Houses, and the rules that stop players switching suits to help a friend, is in [LAUNCH-AND-HOUSES.md](LAUNCH-AND-HOUSES.md).
