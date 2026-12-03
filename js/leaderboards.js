@@ -1,5 +1,5 @@
 // Leaderboards: players, Kingdoms, Realms and Empires. Start on a globe of the world, tap an Empire
-// (a country) to zoom into its map (the American Empire's is painted; the others are drawn until their
+// (a country) to zoom into its map (the Stars & Stripes Empire's is painted; the others are drawn until their
 // paintings are ready), then tap around its Realms and Kingdoms to filter the boards.
 // Example numbers until ranked play is live.
 import * as KG from './kingdoms.js';
@@ -15,7 +15,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const HOME = 'FL'; // example player's Kingdom (the state they signed up in)
 const elo = (p) => p.rank.min + 20 + (p.pct - 50) * 3;
 
-// Each Realm's color on the map: the American Empire's match its painting; the others take the same palette in order.
+// Each Realm's color on the map: the Stars & Stripes Empire's match its painting; the others take the same palette in order.
 const COLOR = { ivy: '#2fae7a', magnolia: '#e0528a', plains: '#e6b12e', desert: '#ec7a32', peaks: '#8b7cf6', pacific: '#3a9be0' };
 const PALETTE = ['#2fae7a', '#e0528a', '#e6b12e', '#ec7a32', '#8b7cf6', '#3a9be0'];
 for (const e of Object.values(KG.EMPIRES)) e.realms.forEach((r, i) => { COLOR[r.id] = COLOR[r.id] || PALETTE[i % PALETTE.length]; });
@@ -97,7 +97,7 @@ export function lbMapTap(st, v) {
     st.world = true;
     st.realm = null;
     st.kingdom = null;
-    st.zoomOut = !wasWorld && st.empire === 'US'; // pull back out from the American Empire to the globe
+    st.zoomOut = !wasWorld && st.empire === 'US'; // pull back out from the Stars & Stripes Empire to the globe
   } else if (v && v.startsWith('empire:')) {
     st.empire = v.slice(7);
     st.realm = null;
@@ -134,7 +134,7 @@ export function lbMapTap(st, v) {
   if (wasWorld && !st.world) st.enter = true; // the Empire map grows in as the globe zooms
 }
 
-// The painted Realm map of the American Empire (assets/realm-map.webp). Tapping it opens the Realm
+// The painted Realm map of the Stars & Stripes Empire (assets/realm-map.webp). Tapping it opens the Realm
 // under your finger: this 80 x 45 grid (run-length coded) says which Realm each patch of the
 // painting belongs to (b Pacific, p High Peaks, y Golden Plains, o Desert Sun, m Magnolia, g Ivy; . sea).
 const PAINT_GRID = [80, 45];
@@ -151,7 +151,7 @@ export function mountLeaderboards(root, st, rerender) {
       const gy = Math.floor(((e.clientY - box.top) / box.height) * PAINT_GRID[1]);
       const realm = PAINT_REALM[PAINT_MASK[gy * PAINT_GRID[0] + gx]];
       if (!realm) return;
-      lbMapTap(st, `realm:${realm}`);  // (the painting is the American Empire's)
+      lbMapTap(st, `realm:${realm}`);  // (the painting is the Stars & Stripes Empire's)
       rerender();
     });
   }
@@ -404,7 +404,7 @@ export function leaderboardsHtml(st) {
         ? `<div class="lb-map lb-pmap lb-emap${enter ? ' enter' : ''}">${emapHtml(st)}</div>`
         : `<div class="lb-map lb-vmap${enter ? ' enter' : ''}">${vmapHtml(st)}</div>`)
     : !realm
-      ? `${(st.zPrev = null) || ''}<div class="lb-map lb-paint${enter ? ' enter' : ''}" role="img" aria-label="Painted map of the six Realms of the American Empire. Tap a Realm to open it.">
+      ? `${(st.zPrev = null) || ''}<div class="lb-map lb-paint${enter ? ' enter' : ''}" role="img" aria-label="Painted map of the six Realms of the Stars & Stripes Empire. Tap a Realm to open it.">
           <img src="assets/realm-map.webp" alt="" draggable="false">
           <span class="lb-paint-home" style="left:${HOME_PCT[0].toFixed(1)}%;top:${HOME_PCT[1].toFixed(1)}%" title="Your Kingdom: Florida"><i>★</i><b>Your Kingdom</b></span>
         </div>`

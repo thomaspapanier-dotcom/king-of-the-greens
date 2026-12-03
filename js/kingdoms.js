@@ -15,7 +15,7 @@ export const STATES = {
   TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
 };
 
-// The six Realms of the American Empire. All 50 states are covered exactly once.
+// The six Realms of the Stars & Stripes Empire. All 50 states are covered exactly once.
 export const REALMS = [
   { id: 'ivy', name: 'Realm of the Ivy Crown', region: 'Northeast', suit: 'spades', states: ['CT', 'DE', 'ME', 'MD', 'MA', 'NH', 'NJ', 'NY', 'PA', 'RI', 'VT'] },
   { id: 'magnolia', name: 'Realm of the Magnolia Throne', region: 'Southeast', suit: 'hearts', states: ['AL', 'AR', 'FL', 'GA', 'KY', 'LA', 'MS', 'NC', 'SC', 'TN', 'VA', 'WV'] },
@@ -27,7 +27,7 @@ export const REALMS = [
 
 // ---------- the other Empires ----------
 const NAMES = {
-  // Great Britain (counties; Northern Ireland plays in the Irish Empire, like golf does)
+  // Great Britain (counties; Northern Ireland plays in the Shamrock Empire, like golf does)
   'GB-highland': 'Highland', 'GB-moray': 'Moray', 'GB-aberdeenshire': 'Aberdeenshire', 'GB-angus': 'Angus', 'GB-perthshire': 'Perthshire',
   'GB-fife': 'Fife', 'GB-stirlingshire': 'Stirlingshire', 'GB-east-lothian': 'East Lothian', 'GB-lothians': 'Edinburgh & the Lothians',
   'GB-clyde': 'Glasgow & the Clyde', 'GB-ayrshire': 'Ayrshire', 'GB-dumfries': 'Dumfries & Galloway', 'GB-borders': 'Scottish Borders',
@@ -114,7 +114,7 @@ const ks = (empire, s) => s.split(' ').map((k) => `${empire}-${k}`);
 
 // The Empires (countries) and their Realms.
 export const EMPIRES = {
-  US: { code: 'US', name: 'American Empire', country: 'United States', realms: REALMS },
+  US: { code: 'US', name: 'Stars & Stripes Empire', country: 'United States', realms: REALMS },
   GB: {
     code: 'GB', name: 'Empire of the Isles', country: 'Great Britain', realms: [
       R('gb-thistle', 'Realm of the Thistle', 'Scotland', 'spades', gb('highland moray aberdeenshire angus perthshire fife stirlingshire east-lothian lothians clyde ayrshire dumfries borders argyll isles')),
@@ -126,7 +126,7 @@ export const EMPIRES = {
     ],
   },
   IE: {
-    code: 'IE', name: 'Irish Empire', country: 'Ireland (the whole island)', realms: [
+    code: 'IE', name: 'Shamrock Empire', country: 'Ireland (the whole island)', realms: [
       R('ie-leinster', 'Realm of the Emerald Throne', 'Leinster', 'spades', ie('dublin wicklow wexford kilkenny carlow kildare meath louth westmeath longford offaly laois')),
       R('ie-munster', 'Realm of the Wild Atlantic', 'Munster', 'hearts', ie('cork kerry limerick clare tipperary waterford')),
       R('ie-connacht', 'Realm of the Stone Walls', 'Connacht', 'clubs', ie('galway mayo sligo leitrim roscommon')),
@@ -134,7 +134,7 @@ export const EMPIRES = {
     ],
   },
   CA: {
-    code: 'CA', name: 'Canadian Empire', country: 'Canada', realms: [
+    code: 'CA', name: 'Maple Leaf Empire', country: 'Canada', realms: [
       R('ca-atlantic', 'Realm of the Lighthouse Coast', 'Atlantic Canada', 'spades', ['CA-NL', 'CA-NS', 'CA-NB', 'CA-PE']),
       R('ca-maple', 'Realm of the Maple Throne', 'Quebec and Ontario', 'hearts', ['CA-QC', 'CA-ON']),
       R('ca-prairie', 'Realm of the Golden Prairie', 'The Prairies', 'clubs', ['CA-MB', 'CA-SK', 'CA-AB']),
@@ -142,7 +142,7 @@ export const EMPIRES = {
     ],
   },
   AU: {
-    code: 'AU', name: 'Australian Empire', country: 'Australia', realms: [
+    code: 'AU', name: 'Golden Wattle Empire', country: 'Australia', realms: [
       R('au-coral', 'Realm of the Coral Coast', 'Queensland, New South Wales and the ACT', 'spades', ['AU-QLD', 'AU-NSW', 'AU-ACT']),
       R('au-southern', 'Realm of the Southern Cross', 'Victoria, South Australia and Tasmania', 'hearts', ['AU-VIC', 'AU-SA', 'AU-TAS']),
       R('au-outback', 'Realm of the Red Centre', 'Western Australia and the Northern Territory', 'diamonds', ['AU-WA', 'AU-NT']),

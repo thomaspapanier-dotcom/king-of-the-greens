@@ -8,11 +8,11 @@ import { flagImage } from './flags.js';
 // `tag` nudges the name tag (in pixels) so neighbours like Great Britain and Ireland don't overlap.
 // The globe's outlines put Northern Ireland with the United Kingdom, so tapping it opens Great Britain's map.
 export const LIVE = {
-  'United States of America': { code: 'US', name: 'American Empire', center: [-98, 39] },
+  'United States of America': { code: 'US', name: 'Stars & Stripes Empire', center: [-98, 39] },
   'United Kingdom': { code: 'GB', name: 'Empire of the Isles', center: [-2.5, 54.5], tag: [46, -16] },
-  Ireland: { code: 'IE', name: 'Irish Empire', center: [-8, 53.3], tag: [-54, 20] },
-  Canada: { code: 'CA', name: 'Canadian Empire', center: [-100, 58] },
-  Australia: { code: 'AU', name: 'Australian Empire', center: [134, -25] },
+  Ireland: { code: 'IE', name: 'Shamrock Empire', center: [-8, 53.3], tag: [-54, 20] },
+  Canada: { code: 'CA', name: 'Maple Leaf Empire', center: [-100, 58] },
+  Australia: { code: 'AU', name: 'Golden Wattle Empire', center: [134, -25] },
   Japan: { code: 'JP', name: 'Cherry Blossom Empire', center: [138, 37] },
   Germany: { code: 'DE', name: 'Black Eagle Empire', center: [10.4, 51.2] },
   Sweden: { code: 'SE', name: 'Three Crowns Empire', center: [15.5, 62] },

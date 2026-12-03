@@ -1,8 +1,8 @@
 # Empire maps: painted, 3D-ish, with a castle in every Realm
 
-The American Empire has a painted Realm map (`kog-realm-map-kingdoms-v1.png`): a vintage illustrated map in a gold frame, each Realm in its own bold color, and one 3D miniature landmark standing in each Realm. Every other Empire gets the same treatment, with a **castle** in each Realm, themed on a real castle from that region.
+The Stars & Stripes Empire has a painted Realm map (`kog-realm-map-kingdoms-v1.png`): a vintage illustrated map in a gold frame, each Realm in its own bold color, and one 3D miniature landmark standing in each Realm. Every other Empire gets the same treatment, with a **castle** in each Realm, themed on a real castle from that region.
 
-**How a painting is made:** the reference map for the Empire (`KOG Images/Map references/map-reference-XX.png`, drawn by `tools/make_map_refs.py`) gives the exact country shape, Realm borders and Realm colors. The American painting gives the style. `tools/make_map_art.py` sends both, plus the Empire's prompt below, to the image API. Once a painting exists, it gets lined up with the Kingdom outlines so tapping Realms and Kingdoms works, the same way as the American map.
+**How a painting is made:** the reference map for the Empire (`KOG Images/Map references/map-reference-XX.png`, drawn by `tools/make_map_refs.py`) gives the exact country shape, Realm borders and Realm colors. The Stars & Stripes (US) painting gives the style. `tools/make_map_art.py` sends both, plus the Empire's prompt below, to the image API. Once a painting exists, it gets lined up with the Kingdom outlines so tapping Realms and Kingdoms works, the same way as the Stars & Stripes map.
 
 Each Realm's color on the reference must stay that color in the painting (green #2fae7a, pink #e0528a, gold #e6b12e, orange #ec7a32, purple #8b7cf6, blue #3a9be0): that's how the app tells the Realms apart.
 
@@ -25,7 +25,7 @@ EMPIRE OF THE ISLES (Great Britain). Six Realms, each with its castle:
 - BLUE, Realm of the Cliffs (South West England): St Michael's Mount, the castle on a tidal island off a rocky cove.
 ```
 
-**Irish Empire** `IE`
+**Shamrock Empire** `IE`
 ```
 IRISH EMPIRE (the whole island of Ireland). Four Realms, each with its castle:
 - GREEN, Realm of the Emerald Throne (Leinster): Kilkenny Castle with its round corner towers over a river and a parkland green.
@@ -34,7 +34,7 @@ IRISH EMPIRE (the whole island of Ireland). Four Realms, each with its castle:
 - ORANGE, Realm of the Causeway (Ulster): the clifftop ruins of Dunluce Castle above hexagonal basalt columns stepping into the sea.
 ```
 
-**Canadian Empire** `CA`
+**Maple Leaf Empire** `CA`
 ```
 CANADIAN EMPIRE. Four Realms, each with its castle:
 - GREEN, Realm of the Lighthouse Coast (Atlantic Canada): the star-shaped Halifax Citadel fort with a red-and-white lighthouse on the rocks.
@@ -43,7 +43,7 @@ CANADIAN EMPIRE. Four Realms, each with its castle:
 - ORANGE, Realm of the Northern Lights (British Columbia and the North): Hatley Castle among evergreens and snowy peaks under green northern lights.
 ```
 
-**Australian Empire** `AU`
+**Golden Wattle Empire** `AU`
 ```
 AUSTRALIAN EMPIRE. Three Realms, each with its castle:
 - GREEN, Realm of the Coral Coast (Queensland, New South Wales and the ACT): the Spanish-style castle of Paronella Park in the rainforest by a waterfall, a turquoise reef offshore.
