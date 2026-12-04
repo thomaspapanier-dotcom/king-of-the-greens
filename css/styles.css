@@ -1726,9 +1726,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
     background:
       linear-gradient(color-mix(in srgb, var(--bg) var(--bg-wash, 62%), transparent), color-mix(in srgb, var(--bg) var(--bg-wash, 62%), transparent)),
       var(--app-bg, url("../assets/app-background.webp")) center top / 100% auto no-repeat,
-      linear-gradient(#8c7473 0%, #6b611e 62%, #635b1f 70%, #4f4818 100%);
+      linear-gradient(#7e757f 0%, #605314 62%, #564d15 70%, #463f12 100%);
   }
-  .splash { background: linear-gradient(#8c7473 0%, #6b611e 62%, #635b1f 70%, #4f4818 100%); }
+  .splash { background: linear-gradient(#7e757f 0%, #605314 62%, #564d15 70%, #463f12 100%); }
   .splash img { object-fit: contain; object-position: center top; }
 }
 
