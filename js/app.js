@@ -2238,7 +2238,7 @@ function viewOnboard() {
   const ruler = ob.ruler || 'king';
   const Ruler = ruler === 'queen' ? 'Queen' : 'King';
   const back = (step) => `<button class="ob-back" data-action="ob" data-v="${step}">‹ Back</button>`;
-  const dots = ['join', 'verify', 'ruler', 'deck', 'house'].map((s) => `<i class="${s === ob.step ? 'on' : ''}"></i>`).join('');
+  const dots = ['join', 'verify', 'ruler', 'deck'].map((s) => `<i class="${s === ob.step ? 'on' : ''}"></i>`).join('');
   let body = '';
   if (ob.step === 'join') {
     const typed = ob.form || (ob.form = { first: getPref('kog.name.first', ''), last: getPref('kog.name.last', ''), nick: getPref('kog.name.nick', '') });
@@ -2270,26 +2270,39 @@ function viewOnboard() {
       <p class="ob-warn">⚠ You can’t undo this choice once you pick a Ruler.</p>`;
   } else if (ob.step === 'deck') {
     // One suit per deck (v1 Spades, v2 Hearts, v3 Clubs, v4 Diamonds), so the four cards show off the whole deck.
-    const pick = ([v, n], i) => `<button class="ob-deck" data-action="ob-deck" data-v="${v}"><img src="${cardFor(ruler, v, DECK_SUITS[i])}" alt="" draggable="false"><b>${Ruler} ${n}</b></button>`;
+    // Tapping one opens obSuitsSheet: the other three suits of that deck, and Continue with that suit as your House.
+    const pick = ([v, n], i) => `<button class="ob-deck" data-action="ob-deck" data-v="${v}" data-suit="${DECK_SUITS[i]}"><img src="${cardFor(ruler, v, DECK_SUITS[i])}" alt="" draggable="false"><b>${Ruler} ${n}</b><small>Tap to see other suits</small></button>`;
     body = `${back('ruler')}<h1>Choose your deck</h1>
       <p class="ob-sub">${TN.looksFor(ruler).length === 4 ? 'Four' : 'Three'} looks for your ${Ruler}s. It’s the same game whichever you pick.</p>
       <div class="ob-decks${TN.looksFor(ruler).length === 4 ? ' four' : ''}">${TN.looksFor(ruler).map(pick).join('')}</div>
       <p class="muted small ob-note">*You can change your deck at any time.</p>`;
-  } else {
-    const pick = (s) => `<button class="ob-house" data-action="ob-house" data-v="${s}"><img src="${cardFor(ruler, ob.deck, s)}" alt="" draggable="false"><b>${SUIT_NAME[s]}</b></button>`;
-    body = `${back('deck')}<h1>Choose a House</h1>
-      <p class="ob-sub">Every House plays the same. Your House is just for challenges.</p>
-      <div class="ob-houses">${['spades', 'hearts', 'clubs', 'diamonds'].map(pick).join('')}</div>`;
   }
+  const suits = ob.suits ? `<div class="ch-pop" data-action="ob-suits" data-v="back">
+    <section class="ch-sheet ob-suits" role="dialog" aria-label="Suits" data-action="ch-stay">${obSuitsSheet(ruler, ob)}</section></div>` : '';
   const confirm = ob.confirm ? `<div class="ch-pop" data-action="ob-confirm" data-v="no">
     <section class="ch-sheet ob-confirm" role="alertdialog" aria-label="Are you sure?" data-action="ch-stay">
-      <img src="${cardFor(ruler, ob.deck, DECK_SUITS[Math.max(0, TN.looksFor(ruler).findIndex(([v]) => v === ob.deck))])}" alt="" draggable="false">
+      <img src="${cardFor(ruler, ob.deck, ob.suit || 'hearts')}" alt="" draggable="false">
       <h2>Are you sure you want to be a ${Ruler}?</h2>
       <p>You can change your ${Ruler} deck any time, but you can’t switch to ${ruler === 'queen' ? 'a King' : 'a Queen'}.</p>
       <button class="btn primary wide" data-action="ob-confirm" data-v="yes">Yes, I’m a ${Ruler}</button>
       <button class="btn wide" data-action="ob-confirm" data-v="no">Go back</button>
     </section></div>` : '';
-  return `<main class="page ob-page"><div class="ob-dots" aria-hidden="true">${dots}</div><section class="card ob-card">${body}</section></main>${confirm}`;
+  return `<main class="page ob-page"><div class="ob-dots" aria-hidden="true">${dots}</div><section class="card ob-card">${body}</section></main>${suits}${confirm}`;
+}
+
+/** First open, after tapping a deck: that deck's card big, the other three suits small underneath (tap one to swap it
+ *  in), then Continue with that suit as your House, or Back to the four decks. */
+function obSuitsSheet(ruler, ob) {
+  const Ruler = ruler === 'queen' ? 'Queen' : 'King';
+  const look = (TN.looksFor(ruler).find(([v]) => v === ob.deck) || [])[1] || '';
+  const sym = (s) => `<i class="${s === 'hearts' || s === 'diamonds' ? 'red' : ''}">${{ spades: '♠', hearts: '♥', clubs: '♣', diamonds: '♦' }[s]}</i>`;
+  const small = (s) => `<button class="ob-suit" data-action="ob-suit" data-v="${s}" aria-label="See the ${Ruler} of ${SUIT_NAME[s]}"><img src="${cardFor(ruler, ob.deck, s)}" alt="" draggable="false"><span>${sym(s)} ${SUIT_NAME[s]}</span></button>`;
+  return `<h2>${Ruler} ${look} · ${sym(ob.suit)} ${SUIT_NAME[ob.suit]}</h2>
+    <p class="ob-suits-sub">Tap to see other suits. Your suit is your House: every House plays the same, it’s just for challenges.</p>
+    <img class="ob-suit-big" src="${cardFor(ruler, ob.deck, ob.suit)}" alt="${Ruler} of ${SUIT_NAME[ob.suit]}" draggable="false">
+    <div class="ob-suit-row">${DECK_SUITS.filter((s) => s !== ob.suit).map(small).join('')}</div>
+    <button class="btn primary wide" data-action="ob-suits" data-v="go">Continue with the House of ${SUIT_NAME[ob.suit]}</button>
+    <button class="btn wide" data-action="ob-suits" data-v="back">‹ Back</button>`;
 }
 
 // ---------- leaderboards ----------
@@ -3517,12 +3530,25 @@ const actions = {
   },
   'ob-deck': (d) => {
     ui.ob.deck = d.v;
-    ui.ob.confirm = true;
+    ui.ob.suit = d.suit || 'hearts';
+    ui.ob.suits = true;
+    render();
+  },
+  'ob-suit': (d) => {
+    ui.ob.suit = d.v;
+    const sheet = document.querySelector('.ob-suits');
+    if (sheet) sheet.innerHTML = obSuitsSheet(ui.ob.ruler || 'king', ui.ob); // swap in place, no re-opening the panel
+    else render();
+  },
+  'ob-suits': (d) => {
+    ui.ob.suits = false;
+    if (d.v === 'go') ui.ob.confirm = true;
     render();
   },
   'ob-confirm': (d) => {
     ui.ob.confirm = false;
-    if (d.v === 'yes') ui.ob.step = 'house';
+    if (d.v === 'yes') return actions['ob-house']({ v: ui.ob.suit || 'hearts' });
+    ui.ob.suits = true; // Go back: to the suits of that deck
     render();
   },
   'ob-house': (d) => {
@@ -3901,7 +3927,7 @@ document.addEventListener('touchend', () => {
   if (sheetDy > 90) {
     sheet.style.transition = 'transform 0.2s ease-in';
     sheet.style.transform = 'translateY(110%)';
-    setTimeout(() => { ui.chOpen = null; ui.playerOpen = null; ui.cardOpen = null; render(); }, 180);
+    setTimeout(() => { ui.chOpen = null; ui.playerOpen = null; ui.cardOpen = null; if (ui.ob) { ui.ob.suits = false; ui.ob.confirm = false; } render(); }, 180);
   } else {
     sheet.style.transition = 'transform 0.2s ease-out';
     sheet.style.transform = '';

@@ -1885,6 +1885,21 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-opencard p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 
 /* Queens have a fourth look (v4) */
+/* First open: tap a deck to see its other suits, then continue with one as your House (obSuitsSheet in js/app.js) */
+.ob-deck small { font-size: 12px; color: var(--muted); margin-top: -2px; }
+.ob-suits { justify-items: center; text-align: center; gap: 10px; }
+.ob-suits h2 { margin: 0; font: 800 22px/1.2 Georgia, serif; color: #f5d76e; }
+.ob-suits i { font-style: normal; }
+.ob-suits i.red { color: #e0464a; }
+.ob-suits-sub { margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.ob-suit-big { height: min(300px, 34dvh); aspect-ratio: 2 / 3; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); animation: ob-swap 0.28s ease-out; }
+@keyframes ob-swap { from { opacity: 0; transform: scale(0.94); } }
+.ob-suit-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.ob-suit { display: grid; justify-items: center; gap: 4px; padding: 6px; border-radius: 12px; border: 1px solid var(--line); background: rgba(12, 24, 17, 0.85); color: inherit; cursor: pointer; }
+.ob-suit img { width: 100%; max-width: 80px; aspect-ratio: 2 / 3; border-radius: 7px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); }
+.ob-suit span { font-size: 13px; font-weight: 700; }
+.ob-suits .btn { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .ob-suit-big { animation: none; } }
 .card-looks.four, .ver-opts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 /* First open: the four decks sit two by two, as big as the screen allows (like the Houses) */
 .ob-decks.four { grid-template-columns: 1fr 1fr; gap: 12px; }
