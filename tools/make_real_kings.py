@@ -76,15 +76,40 @@ def look_card_prompt(look):
             'Do not add or change any text. Don\'t change anything else.')
 
 
+# King v2 matches the Latina Queen v2 set: each King is a Latino man, made from his realistic v1 card with the
+# Queen v2 card of his suit attached for the skin tone and features.
+LATINO = {
+    'spades': 'salt-and-pepper silver hair with some dark strands still in it, and a matching trimmed salt-and-pepper beard and waxed mustache',
+    'hearts': 'thick black hair and black stubble',
+    'clubs': 'long, wavy gray-and-white hair and a big bushy gray-and-white beard',
+    'diamonds': 'black hair with a bleached platinum top and short faded sides, and a thin black mustache and short goatee',
+}
+
+
+def latino_prompt(suit):
+    return ('Image 1 is the playing card to recreate. Image 2 is the Queen of the same suit from the same deck.\n'
+            'Recreate image 1 exactly: the same composition, scene, background, lighting and colors, his outfit with its logos '
+            'and patterns, his pose, gesture and where he is looking, everything on his head (the crown, and any cap under it '
+            'or sunglasses on it), the card border, the corner letters and suit symbols, and the same realistic, detailed '
+            'illustrated linework and crosshatching. '
+            'Change only who he is: he is now a Latino (Hispanic) man of the same ethnicity as the Queen in image 2, with the '
+            'same warm medium brown skin tone as her (clearly brown, not a tanned white man), dark brown eyes, dark brows, and '
+            'his own distinct, real, natural Latino face (nothing exaggerated or caricatured), just as lifelike as image 1. '
+            f'Keep his age, expression and attitude, and the same hairstyle and beard style, now with {LATINO[suit]}. '
+            'Do not add or change any text. Don\'t change anything else.')
+
+
 def make_look_cards(look, suits):
     key = m.api_key()
     out = m.OUT / f'real-kings-{look}'
     out.mkdir(parents=True, exist_ok=True)
 
     def one(suit):
-        fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': look_card_prompt(look), 'size': '1024x1536', 'quality': 'high',
+        text = latino_prompt(suit) if look == 'v2' else look_card_prompt(look)
+        fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': text, 'size': '1024x1536', 'quality': 'high',
                   'output_format': 'png', 'n': '1'}
-        body, ctype = m.multipart(fields, [('image[]', OUT / f'card-{suit}.png')])
+        refs = [m.queen_card(suit, 'brown')] if look == 'v2' else []
+        body, ctype = m.multipart(fields, [('image[]', OUT / f'card-{suit}.png')] + [('image[]', r) for r in refs])
         req = urllib.request.Request(m.API, data=body, method='POST', headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
         with urllib.request.urlopen(req, timeout=600) as r:
             res = json.loads(r.read())
