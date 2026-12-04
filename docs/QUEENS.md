@@ -125,6 +125,32 @@ Recreate the attached Queen of Diamonds playing card exactly, in the same realis
 Recreate the attached Queen of Diamonds playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her red-and-white diamond-print outfit and fur-trim vest, oversized sunglasses, gold hoop earrings, statement sneakers, her sunflower, her crown, her diamond-studded putter, the phone on its gimbal, the resort course and sunset behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now a Black woman with deep brown skin, with natural, realistic features (nothing exaggerated or caricatured), and her hair is a long, glossy honey-blonde wig with big glamorous waves (a lace-front style), with her crown sitting on it naturally. Keep her expression and personality: glamorous, bold, the star of the show. Don't change anything else.
 ```
 
+## Queen v4 cards: East Asian (4 images)
+
+A fourth look for Queens only (the Kings keep three). Each Queen becomes a different East Asian woman with her own face and a hairstyle matched to her personality: a **sharp blunt bob** (Spades), a **sleek high ponytail** (Hearts), a **1960s bouffant** (Clubs) and **long glamorous waves with honey highlights** (Diamonds). Everything else about her card stays the same. A South Asian set (for the Lotus Empire) could follow later.
+
+Made with `tools/make_queen_v4.py` (or attach the card in ChatGPT with the prompt). It's worth showing these to a few Asian golfers before they go in.
+
+**1. Queen of Spades, v4**: attach `queen-spades.png`, save as `queen-spades-eastasian.png`
+```
+Recreate the attached Queen of Spades playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her tailored black-and-silver blazer, pleated skirt and pearl earrings, her black tulip, her crown, her putter, the lit-up stone clubhouse at dusk behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now an East Asian woman with a light-to-medium warm skin tone, with her own distinct face and natural, realistic features (nothing exaggerated or caricatured), and her hair is glossy jet-black hair cut in a sharp, blunt chin-length bob with a crisp side part, a single small silver spade pin above one ear, with her crown sitting on it naturally. Keep her expression and personality: calm, sharp, club-president confidence. Don't change anything else.
+```
+
+**2. Queen of Hearts, v4**: attach `queen-hearts-crowned.png`, save as `queen-hearts-eastasian.png`
+```
+Recreate the attached Queen of Hearts playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her red-white-and-black tour outfit, her visor with the red rose tucked in it, her crown, her putter, her crouched putt-reading pose, the tournament green and grandstands behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now an East Asian woman with a light-to-medium warm skin tone, with her own distinct face and natural, realistic features (nothing exaggerated or caricatured), and her hair is long, straight black hair pulled into a sleek high ponytail through the back of her visor, with a few wind-blown strands across her forehead, with her crown sitting on it naturally. Keep her expression and personality: fierce, focused, competitive. Don't change anything else.
+```
+
+**3. Queen of Clubs, v4**: attach `queen-clubs.png`, save as `queen-clubs-eastasian.png`
+```
+Recreate the attached Queen of Clubs playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her 1960s outfit (cat-eye sunglasses, silk headscarf, cardigan over her shoulders, plaid capri pants, saddle shoes), the daisy in her headscarf, her crown, her lemonade and vintage pull cart, the sunny old country club and picket fence behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now an East Asian woman with a light-to-medium warm skin tone, with her own distinct face and natural, realistic features (nothing exaggerated or caricatured), and her hair is a voluminous 1960s bouffant of soft black hair with flipped-up ends at the shoulders, under her silk headscarf, with her crown sitting on it naturally. Keep her expression and personality: friendly, charming, laughing. Don't change anything else.
+```
+
+**4. Queen of Diamonds, v4**: attach `queen-diamonds-blonde-crowned.png`, save as `queen-diamonds-eastasian.png`
+```
+Recreate the attached Queen of Diamonds playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her red-and-white diamond-print outfit and fur-trim vest, oversized sunglasses, gold hoop earrings, statement sneakers, her sunflower, her crown, her diamond-studded putter, the phone on its gimbal, the resort course and sunset behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now an East Asian woman with a light-to-medium warm skin tone, with her own distinct face and natural, realistic features (nothing exaggerated or caricatured), and her hair is long, glossy black hair with honey-caramel balayage, styled in big, bouncy glamorous waves, with her crown sitting on it naturally. Her face must be clearly different from the woman on the attached card, unmistakably East Asian, and her oversized sunglasses have slid down her nose a little so her eyes show above them, a playful look straight at the camera. Keep her expression and personality: glamorous, bold, the star of the show. Don't change anything else.
+```
+
 ## Later: Queen versions of the badges and banners
 
 Once the four Queens are final, every challenge gets a Queen badge and banner. Same challenge, same name, same scene and layout, with each King swapped for the Queen of the same suit (King of Spades → Queen of Spades, and so on). Attach the King version and send:
