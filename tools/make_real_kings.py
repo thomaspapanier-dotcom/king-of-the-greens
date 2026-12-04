@@ -4,6 +4,7 @@ Each request sends: 1) the picture to repaint, 2) Tommy's example of realistic K
 Results: "KOG Images/Generated/real-kings-v1/". Costs are logged to Generated/log.csv.
 Run:  python tools/make_real_kings.py test          the 4 cards and 2 banners
       python tools/make_real_kings.py banner-north,card-spades,...
+      python tools/make_real_kings.py v2 cards        King v2 (or v3) cards, made from the realistic v1 cards
 """
 import base64
 import csv
@@ -57,6 +58,47 @@ def card_prompt(suit):
             'Do not add or change any text. Don\'t change anything else.')
 
 
+# The other King looks are made from the realistic v1 cards: same man, same age, hair, beard and hat; new skin and face.
+TONE = {
+    'v2': ('brown', 'a warm medium brown skin tone'),
+    'v3': ('black', 'a deep, dark brown skin tone'),
+}
+
+
+def look_card_prompt(look):
+    return ('Recreate the attached playing card exactly: the same composition, scene, background, lighting and colors, his '
+            'outfit with its logos and patterns, his pose, gesture and where he is looking, everything on his head (the crown, '
+            'and any cap under it or sunglasses on it), the card border, the corner letters and suit symbols, and the same '
+            'realistic, detailed illustrated linework and crosshatching. '
+            f'Change only who he is: he is now a man with {TONE[look][1]}, with his own distinct, real, natural face (nothing '
+            'exaggerated or caricatured), just as lifelike as the man on the attached card. Keep his age, his expression and '
+            'attitude, the same hairstyle, hair color and length, and the same beard and mustache style and color. '
+            'Do not add or change any text. Don\'t change anything else.')
+
+
+def make_look_cards(look, suits):
+    key = m.api_key()
+    out = m.OUT / f'real-kings-{look}'
+    out.mkdir(parents=True, exist_ok=True)
+
+    def one(suit):
+        fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': look_card_prompt(look), 'size': '1024x1536', 'quality': 'high',
+                  'output_format': 'png', 'n': '1'}
+        body, ctype = m.multipart(fields, [('image[]', OUT / f'card-{suit}.png')])
+        req = urllib.request.Request(m.API, data=body, method='POST', headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
+        with urllib.request.urlopen(req, timeout=600) as r:
+            res = json.loads(r.read())
+        (out / f'card-{suit}.png').write_bytes(base64.b64decode(res['data'][0]['b64_json']))
+        c = m.cost(res.get('usage'))
+        with open(m.OUT / 'log.csv', 'a', newline='', encoding='utf8') as f:
+            csv.writer(f).writerow([time.strftime('%Y-%m-%d %H:%M:%S'), f'{out.name}/card-{suit}.png', 'ok', f'{c:.4f}', json.dumps(res.get('usage'))])
+        print(f'ok  {look} {suit}  ${c:.3f}', flush=True)
+        return c
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        print(f'Done, about ${sum(ex.map(one, suits)):.2f}.')
+
+
 def prompt(kind):
     keep = ('the card border, the corner letters and suit symbols, ' if kind == 'card' else '')
     crowd = ('' if kind == 'card' else 'Only the figures wearing a crown are Kings. Everyone without a crown stays exactly as in image 1. ')
@@ -99,7 +141,10 @@ def run(key, name):
 
 
 def main():
-    want = TEST if sys.argv[1:2] in (['test'], []) else sys.argv[1].split(',')
+    if sys.argv[1:2] and sys.argv[1] in TONE:  # e.g.  v2 cards   or   v2 spades,hearts
+        arg = sys.argv[2] if len(sys.argv) > 2 else 'cards'
+        return make_look_cards(sys.argv[1], m.SUITS if arg == 'cards' else arg.split(','))
+    want =TEST if sys.argv[1:2] in (['test'], []) else sys.argv[1].split(',')
     for n in want:
         if not source(n)[1].exists():
             sys.exit(f'Missing source for {n}: {source(n)[1]}')
