@@ -4,6 +4,7 @@ Each request sends: 1) the picture to repaint, 2) Tommy's example of realistic K
 Results: "KOG Images/Generated/real-kings-v1/". Costs are logged to Generated/log.csv.
 Run:  python tools/make_real_kings.py test          the 4 cards and 2 banners
       python tools/make_real_kings.py banner-north,card-spades,...
+      python tools/make_real_kings.py all             every King v1 banner and badge not made yet
       python tools/make_real_kings.py v2 cards        King v2 (or v3) cards, made from the realistic v1 cards
 """
 import base64
@@ -11,6 +12,7 @@ import csv
 import json
 import sys
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -153,6 +155,48 @@ def prompt(kind):
             'Keep each King\'s expression, attitude and where he is looking. Do not add or change any text. Don\'t change anything else.')
 
 
+def kings_sheet(look='v1'):
+    """The four realistic King cards of a look side by side (Spades, Hearts, Clubs, Diamonds): one reference picture."""
+    from PIL import Image
+    folder = m.OUT / f'real-kings-{look}'
+    path = m.REFS / f'real-kings-{look}.png'
+    cards = [folder / f'card-{s}.png' for s in m.SUITS]
+    if not path.exists() or path.stat().st_mtime < max(c.stat().st_mtime for c in cards):
+        sheet = Image.new('RGB', (4 * 512, 768), 'white')
+        for i, c in enumerate(cards):
+            sheet.paste(Image.open(c).convert('RGB').resize((512, 768), Image.LANCZOS), (i * 512, 0))
+        sheet.save(path)
+    return path
+
+
+def scene_prompt(kind, cid):
+    lineup = (f'In image 1 the Kings are, from left to right: {", ".join("the King of " + s for s in m.LINEUPS[cid])}. '
+              if cid in m.LINEUPS else '')
+    frame = ('Keep the transparent background and the badge shape exactly as in image 1. ' if kind == 'badge'
+             else 'Keep the same wide framing and size. ')
+    return ('Image 1 is the picture to recreate. Image 2 shows the four Kings as real, lifelike men, from left to right: '
+            'the King of Spades, the King of Hearts, the King of Clubs and the King of Diamonds.\n'
+            'Recreate image 1 exactly: the same composition, the same scene, background, lighting and colors, every object, '
+            'every outfit with its logos, patches and patterns, every pose and gesture, the crowns, and the same detailed '
+            'illustrated linework and crosshatching. ' + frame +
+            'Change only the Kings themselves: each King in image 1 becomes the same man as that King in image 2, with his '
+            'face, age, skin, hair and beard, drawn just as realistically as in image 2, with realistic hands and bodies. '
+            'Tell the Kings apart by the suit symbol on their crown or clothes, or by their outfit. ' + lineup +
+            'Each King keeps the expression, attitude and pose he has in image 1. Whatever a King wears on his head stays as in '
+            'image 1 (the crown always on top), except that whenever the King of Hearts wears a cap under his crown, it is a '
+            'black fitted cap facing forward. ' + m.NO_CROWN +
+            'Do not add or change any text. Don\'t change anything else.')
+
+
+def batch_names():
+    """The 106 challenge pictures that show a King (the same list as the King v2 set in js/tones.js)."""
+    import re
+    s = (m.ROOT / 'js/tones.js').read_text(encoding='utf8')
+    t = s[s.index('export const TONED'):s.index('export const QUEENED')]
+    body = re.search(r"brown: new Set\(\[(.*?)\]\)", t, re.S).group(1)
+    return [k.split('/', 1)[1] for k in re.findall(r"'([^']+)'", body) if k.startswith('challenges/')]
+
+
 def source(name):
     kind, cid = name.split('-', 1)
     if kind == 'card':
@@ -163,15 +207,31 @@ def source(name):
 def run(key, name):
     kind, src = source(name)
     size = {'banner': '1536x1024', 'badge': '1024x1024', 'card': '1024x1536'}[kind]
-    text = card_prompt(name.split('-', 1)[1]) if kind == 'card' else prompt(kind)
+    text = card_prompt(name.split('-', 1)[1]) if kind == 'card' else scene_prompt(kind, name.split('-', 1)[1])
     fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': text, 'size': size, 'quality': 'high', 'output_format': 'png', 'n': '1'}
     if kind == 'badge':
         fields['background'] = 'transparent'
-    refs = [STYLE] if kind == 'card' else [EXAMPLE, STYLE]
+    refs = [STYLE] if kind == 'card' else [kings_sheet('v1')]
     body, ctype = m.multipart(fields, [('image[]', src)] + [('image[]', r) for r in refs])
-    req = urllib.request.Request(m.API, data=body, method='POST', headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        res = json.loads(r.read())
+    for attempt in range(5):
+        req = urllib.request.Request(m.API, data=body, method='POST', headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                res = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode('utf8', 'replace')
+            if e.code in (429, 500, 502, 503, 504) and 'insufficient_quota' not in detail and attempt < 4:
+                time.sleep(10 * 2 ** attempt)
+                continue
+            print(f'FAIL {name}  HTTP {e.code}: {detail[:200]}', flush=True)
+            return 0.0
+        except Exception as e:  # noqa: BLE001
+            if attempt < 4:
+                time.sleep(15)
+                continue
+            print(f'FAIL {name}  {e}', flush=True)
+            return 0.0
     (OUT / f'{name}.png').write_bytes(base64.b64decode(res['data'][0]['b64_json']))
     c = m.cost(res.get('usage'))
     with open(m.OUT / 'log.csv', 'a', newline='', encoding='utf8') as f:
@@ -184,7 +244,10 @@ def main():
     if sys.argv[1:2] and sys.argv[1] in TONE:  # e.g.  v2 cards   or   v2 spades,hearts
         arg = sys.argv[2] if len(sys.argv) > 2 else 'cards'
         return make_look_cards(sys.argv[1], m.SUITS if arg == 'cards' else arg.split(','))
-    want =TEST if sys.argv[1:2] in (['test'], []) else sys.argv[1].split(',')
+    if sys.argv[1:2] == ['all']:  # every King v1 banner and badge not made yet
+        want = [n for n in batch_names() if not (OUT / f'{n}.png').exists()]
+    else:
+        want = TEST if sys.argv[1:2] in (['test'], []) else sys.argv[1].split(',')
     for n in want:
         if not source(n)[1].exists():
             sys.exit(f'Missing source for {n}: {source(n)[1]}')
