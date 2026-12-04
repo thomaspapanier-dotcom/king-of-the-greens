@@ -2383,8 +2383,12 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 
 /** The boosting warning, shown wherever you can switch House. */
 const BOOST_NOTE = `Once you’re Sworn, switching House means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting in your new House. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from challenges.`;
 /** Your Sworn status, with how far along you are. */
+let swornShownAt = 0;
 function swornBox() {
   const s = sworn();
+  // The golf ball rolls out to today's spot when the box first shows, not on every tap afterward.
+  const grow = Date.now() - swornShownAt > 3000;
+  swornShownAt = Date.now();
   const house = SUIT_NAME[getPref('kog.house', 'spades')];
   let head;
   let bar;
@@ -2415,10 +2419,13 @@ function swornBox() {
   }
   return `<section class="card sworn-box${s.sworn ? ' is-sworn' : ''}">
     <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${head}</b></div>
-    <div class="sworn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bar}"><span style="width:${bar}%"></span></div>
+    <div class="sworn-bar${grow ? ' grow' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bar}" style="--p:${bar / 100}"><span class="sworn-fill"></span><span class="sworn-ball" aria-hidden="true"></span></div>
     ${lines.filter(Boolean).map((l) => `<p class="small">${l}</p>`).join('')}
-    <p class="muted small">Play at least ${ACTIVE_MATCHES} ranked matches in every ${PERIOD_DAYS}-day period to stay Sworn. ${BOOST_NOTE} Cards, badges and banners you’ve earned stay earned, even if your days start over.</p>
-    <p class="muted small">Ranked isn’t open yet, so for now any finished match against someone else counts.</p>
+    <details class="sworn-why">
+      <summary>See why</summary>
+      <p class="muted small">Play at least ${ACTIVE_MATCHES} ranked matches in every ${PERIOD_DAYS}-day period to stay Sworn. ${BOOST_NOTE} Cards, badges and banners you’ve earned stay earned, even if your days start over.</p>
+      <p class="muted small">Ranked isn’t open yet, so for now any finished match against someone else counts.</p>
+    </details>
   </section>`;
 }
 /** Turn these cards face up; returns the ones that are new. */

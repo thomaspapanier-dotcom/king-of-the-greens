@@ -2059,8 +2059,27 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .sworn-box { margin-top: 10px; }
 .sworn-box p { margin: 6px 0 0; }
 .sworn-head { display: flex; align-items: center; gap: 8px; }
-.sworn-bar { height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; margin-top: 8px; }
-.sworn-bar span { display: block; height: 100%; background: linear-gradient(90deg, #a8841c, #f5d76e); border-radius: inherit; }
+/* The progress bar: a golf ball rolls along it, filling the track in white behind it */
+.sworn-bar { --ball: 18px; position: relative; height: var(--ball); margin: 10px 0 2px; }
+.sworn-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 99px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); }
+.sworn-fill { position: absolute; left: 0; top: 50%; height: 8px; transform: translateY(-50%); border-radius: 99px; background: #fff;
+  width: calc((100% - var(--ball)) * var(--p) + var(--ball) / 2); box-shadow: 0 0 6px rgba(255, 255, 255, 0.45); }
+.sworn-ball { position: absolute; top: 0; left: calc((100% - var(--ball)) * var(--p)); width: var(--ball); height: var(--ball); border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 22%, transparent 23%),
+    radial-gradient(circle, rgba(0, 0, 0, 0.13) 0 1px, transparent 1.4px) 0 0 / 4px 4px,
+    radial-gradient(circle at 38% 32%, #fff, #e4e4e4 62%, #b9b9b9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
+.sworn-bar.grow .sworn-fill { animation: sworn-fill 1.6s cubic-bezier(0.25, 0.7, 0.3, 1) both; }
+.sworn-bar.grow .sworn-ball { animation: sworn-roll 1.6s cubic-bezier(0.25, 0.7, 0.3, 1) both; }
+@keyframes sworn-fill { from { width: calc(var(--ball) / 2); } }
+@keyframes sworn-roll { from { left: 0; transform: rotate(-540deg); } to { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .sworn-bar.grow .sworn-fill, .sworn-bar.grow .sworn-ball { animation: none; } }
+/* "See why": the rules, folded away */
+.sworn-why { margin-top: 6px; }
+.sworn-why summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--muted); list-style: none; padding: 4px 0; }
+.sworn-why summary::-webkit-details-marker { display: none; }
+.sworn-why summary::after { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 0.2s; }
+.sworn-why[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
 .sworn-box.is-sworn { border-color: rgba(201, 162, 39, 0.6); background: rgba(201, 162, 39, 0.1); }
 .sworn-seal { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; flex: none; font-size: 13px; color: #fff3c4;
   background: radial-gradient(circle at 35% 30%, #d9493b, #8e1d14 70%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 220, 180, 0.25); }
