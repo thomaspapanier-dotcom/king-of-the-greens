@@ -2259,31 +2259,74 @@ const cardRows = () => ['king', 'queen'].flatMap((ruler) => TN.looksFor(ruler).m
 const allCardIds = () => new Set(cardRows().flatMap(({ ruler, look }) => SUITS.map((s) => cardId(ruler, s, look))));
 const myCardId = () => cardId(TN.currentRuler(), getPref('kog.house', 'spades'), TN.currentTone());
 // ---------- Sworn: loyalty to your House ----------
-// Picking a deck doesn't give you its card, or players would switch decks to collect them all. You become Sworn to
-// your House after 30 days in it, and your own card turns face up after 30 days with that same card. Switching House
-// starts both over; changing your look (or King or Queen) starts over only the count for your card. Cards you've
-// earned stay earned.
-const SWORN_DAYS = 30;
+// Picking a deck doesn't give you its card, or players would switch decks to collect them all.
+// - Days in your House count from the day you join it. You're Sworn once you have 15 days AND 3 ranked matches.
+// - Stay active: at least 3 ranked matches in every 120-day period (periods start the day your days start). A
+//   period that ends with fewer than 3 costs you Sworn, and your days start over from the end of that period.
+// - Switching House while Sworn: your days in the new House only start 90 days later (stops boosting).
+// - Your own card turns face up once you're Sworn and have held that card for 15 days (a new look restarts that).
+// Ranked isn't open yet, so until it is, finished matches against other players stand in for ranked matches.
+const SWORN_DAYS = 15;
+const ACTIVE_MATCHES = 3;
+const PERIOD_DAYS = 120;
+const SWITCH_WAIT_DAYS = 90;
 const DAY_MS = 864e5;
 const sinceOf = (key) => Number(getPref(key, '')) || 0;
-function sworn() {
-  const now = Date.now();
-  const houseDays = Math.floor((now - (sinceOf('kog.houseSince') || now)) / DAY_MS);
+/** When your matches were played: finished games with someone else in them, with you as a player. */
+function myMatchTimes() {
+  return db.games
+    .filter((g) => g.status === 'done' && g.players.length > 1 && R.people(g).some((p) => isMePerson(g, p)))
+    .map((g) => Date.parse(g.date))
+    .filter(Number.isFinite)
+    .sort((a, b) => a - b);
+}
+function sworn(now = Date.now()) {
+  const from = sinceOf('kog.countFrom') || sinceOf('kog.houseSince') || now;
   const cardDays = Math.floor((now - (sinceOf('kog.cardSince') || now)) / DAY_MS);
+  if (now < from) {
+    const waitLeft = Math.ceil((from - now) / DAY_MS);
+    return { waiting: true, waitLeft, sworn: false, days: 0, matches: 0, cardEarned: false };
+  }
+  const times = myMatchTimes().filter((t) => t >= from);
+  const count = (a, b) => times.filter((t) => t >= a && t < b).length;
+  const P = PERIOD_DAYS * DAY_MS;
+  // Walk the finished periods: one with too few matches starts your days over at its end.
+  let start = from;
+  let p = from;
+  let lapsed = false;
+  while (p + P <= now) {
+    if (count(p, p + P) < ACTIVE_MATCHES) {
+      start = p + P;
+      lapsed = true;
+    }
+    p += P;
+  }
+  const days = Math.floor((now - start) / DAY_MS);
+  const matches = count(start, now + 1);
+  const isSworn = days >= SWORN_DAYS && matches >= ACTIVE_MATCHES;
   return {
-    sworn: houseDays >= SWORN_DAYS,
-    houseDays,
-    houseLeft: Math.max(0, SWORN_DAYS - houseDays),
-    cardEarned: cardDays >= SWORN_DAYS,
+    waiting: false,
+    sworn: isSworn,
+    days,
+    lapsed,
+    matches, // since your days (last) started
+    periodMatches: count(p, now + 1),
+    periodDaysLeft: Math.ceil((p + P - now) / DAY_MS),
+    cardEarned: isSworn && cardDays >= SWORN_DAYS,
     cardLeft: Math.max(0, SWORN_DAYS - cardDays),
   };
 }
 /** Play as this card from now on. Only what really changed restarts its count. */
 function setMyCard(ruler, look, house) {
-  const now = String(Date.now());
+  const now = Date.now();
   const sameCard = ruler === getPref('kog.ruler', '') && look === getPref('kog.tone', '') && house === getPref('kog.house', '');
-  if (house !== getPref('kog.house', '') || !sinceOf('kog.houseSince')) setPref('kog.houseSince', now);
-  if (!sameCard || !sinceOf('kog.cardSince')) setPref('kog.cardSince', now);
+  if (house !== getPref('kog.house', '') || !sinceOf('kog.houseSince')) {
+    // Leaving a House you were Sworn to: the new House's days start after the wait.
+    const wait = sinceOf('kog.houseSince') && sworn(now).sworn ? SWITCH_WAIT_DAYS * DAY_MS : 0;
+    setPref('kog.houseSince', String(now));
+    setPref('kog.countFrom', String(now + wait));
+  }
+  if (!sameCard || !sinceOf('kog.cardSince')) setPref('kog.cardSince', String(now));
   setPref('kog.ruler', ruler);
   setPref('kog.tone', look);
   setPref('kog.house', house);
@@ -2293,6 +2336,7 @@ function startSworn() {
   if (!getPref('kog.onboarded', '') || sinceOf('kog.houseSince')) return;
   const now = String(Date.now());
   setPref('kog.houseSince', now);
+  setPref('kog.countFrom', now);
   setPref('kog.cardSince', now);
   try {
     const ids = JSON.parse(getPref('kog.cards', '[]'));
@@ -2305,7 +2349,7 @@ function collected() {
   let ids = [];
   try { ids = JSON.parse(getPref('kog.cards', '[]')); } catch { /* start over */ }
   const have = new Set((Array.isArray(ids) ? ids : []).filter((id) => allCardIds().has(id)));
-  // Your own card: once you've held it for 30 days. Saved, so it stays face up if you switch later.
+  // Your own card: once you're Sworn and have held it 15 days. Saved, so it stays face up if you switch later.
   if (getPref('kog.onboarded', '') && !have.has(myCardId()) && sworn().cardEarned) {
     have.add(myCardId());
     setPref('kog.cards', JSON.stringify([...have]));
@@ -2313,21 +2357,45 @@ function collected() {
   return have;
 }
 
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
+/** The boosting warning, shown wherever you can switch House. */
+const BOOST_NOTE = `Once you’re Sworn, switching House means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting in your new House. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from challenges.`;
 /** Your Sworn status, with how far along you are. */
 function swornBox() {
   const s = sworn();
   const house = SUIT_NAME[getPref('kog.house', 'spades')];
-  const pct = s.sworn ? 100 : Math.round((s.houseDays / SWORN_DAYS) * 100);
-  const card = s.cardEarned
-    ? 'Your card is face up in your Cards Collected.'
-    : s.sworn
-      ? `Your new look turns face up in your Cards Collected in ${s.cardLeft} day${s.cardLeft === 1 ? '' : 's'}.`
-      : `Stay ${s.houseLeft} more day${s.houseLeft === 1 ? '' : 's'} to become Sworn and turn your own card face up.`;
+  let head;
+  let bar;
+  let lines;
+  if (s.waiting) {
+    head = `House of ${house}: your days start in ${plural(s.waitLeft, 'day')}`;
+    bar = Math.round(((SWITCH_WAIT_DAYS - s.waitLeft) / SWITCH_WAIT_DAYS) * 100);
+    lines = [`You were Sworn to another House, so there’s a ${SWITCH_WAIT_DAYS}-day wait before your days count here.`];
+  } else if (s.sworn) {
+    head = `Sworn to the House of ${house}`;
+    bar = 100;
+    lines = [
+      `${plural(s.days, 'day')} in the House. ${s.cardEarned ? 'Your card is face up in your Cards Collected.' : `Your new look turns face up in ${plural(s.cardLeft, 'day')}.`}`,
+      s.periodMatches >= ACTIVE_MATCHES
+        ? `This ${PERIOD_DAYS}-day period: ${ACTIVE_MATCHES} of ${ACTIVE_MATCHES} matches played ✓. The next period starts in ${plural(s.periodDaysLeft, 'day')}.`
+        : `Stay Sworn: play ${plural(ACTIVE_MATCHES - s.periodMatches, 'more match')} in the next ${plural(s.periodDaysLeft, 'day')} (${s.periodMatches} of ${ACTIVE_MATCHES} so far this period).`,
+    ];
+  } else {
+    const needDays = Math.max(0, SWORN_DAYS - s.days);
+    const needMatches = Math.max(0, ACTIVE_MATCHES - s.matches);
+    head = `Becoming Sworn to ${house}`;
+    bar = Math.round(((Math.min(s.days, SWORN_DAYS) / SWORN_DAYS + Math.min(s.matches, ACTIVE_MATCHES) / ACTIVE_MATCHES) / 2) * 100);
+    lines = [
+      `${s.days >= SWORN_DAYS ? '✓' : '○'} ${Math.min(s.days, SWORN_DAYS)} of ${SWORN_DAYS} days in the House &nbsp; ${s.matches >= ACTIVE_MATCHES ? '✓' : '○'} ${Math.min(s.matches, ACTIVE_MATCHES)} of ${ACTIVE_MATCHES} matches`,
+      `${needDays || needMatches ? `${[needDays && plural(needDays, 'more day'), needMatches && plural(needMatches, 'more match')].filter(Boolean).join(' and ')} to become Sworn and turn your own card face up.` : ''}${s.lapsed ? ` Your days started over because a ${PERIOD_DAYS}-day period ended with fewer than ${ACTIVE_MATCHES} matches.` : ''}`,
+    ];
+  }
   return `<section class="card sworn-box${s.sworn ? ' is-sworn' : ''}">
-    <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${s.sworn ? `Sworn to the House of ${house}` : `Becoming Sworn to ${house}: day ${s.houseDays} of ${SWORN_DAYS}`}</b></div>
-    <div class="sworn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${SWORN_DAYS}" aria-valuenow="${Math.min(s.houseDays, SWORN_DAYS)}"><span style="width:${pct}%"></span></div>
-    <p class="small">${card}</p>
-    <p class="muted small">Switching House starts this over. Cards you’ve earned stay earned.</p>
+    <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${head}</b></div>
+    <div class="sworn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bar}"><span style="width:${bar}%"></span></div>
+    ${lines.filter(Boolean).map((l) => `<p class="small">${l}</p>`).join('')}
+    <p class="muted small">Play at least ${ACTIVE_MATCHES} ranked matches in every ${PERIOD_DAYS}-day period to stay Sworn. ${BOOST_NOTE} Cards you’ve earned stay earned.</p>
+    <p class="muted small">Ranked isn’t open yet, so for now any finished match against someone else counts.</p>
   </section>`;
 }
 /** Turn these cards face up; returns the ones that are new. */
@@ -2418,7 +2486,7 @@ function viewCards() {
   const open = ui.ccOpen && have.has(ui.ccOpen) ? ui.ccOpen.split('-') : null;
   return `${topbar('Cards Collected')}
   <main class="page cc-page">
-    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card turns face up once you’ve held it for ${SWORN_DAYS} days. Tap a face-down card to peek at it.</p>
+    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card turns face up once you’re Sworn to your House. Tap a face-down card to peek at it.</p>
     ${getPref('kog.onboarded', '') ? swornBox() : ''}
     <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
     <div class="section-head"><h2>Kings</h2></div>
@@ -2509,7 +2577,8 @@ function viewOnboard() {
       <img src="${cardFor(ruler, ob.deck, ob.suit || 'hearts')}" alt="" draggable="false">
       <h2>Are you sure you want to be a ${Ruler}?</h2>
       <p>You can change your ${Ruler} deck any time, but you can’t switch to ${ruler === 'queen' ? 'a King' : 'a Queen'}.</p>
-      <p class="small">Stay with your House for ${SWORN_DAYS} days to become <b>Sworn</b> and turn your own card face up in your Cards Collected.</p>
+      <p class="small">Spend ${SWORN_DAYS} days in your House and play ${ACTIVE_MATCHES} ranked matches to become <b>Sworn</b> and turn your own card face up.</p>
+      ${sworn().sworn && (ob.suit || 'hearts') !== getPref('kog.house', '') ? `<p class="small ob-warn"><b>You’re Sworn to the House of ${SUIT_NAME[getPref('kog.house', 'spades')]}.</b> Switching to ${SUIT_NAME[ob.suit || 'hearts']} means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting there. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from challenges.</p>` : ''}
       <button class="btn primary wide" data-action="ob-confirm" data-v="yes">Yes, I’m a ${Ruler}</button>
       <button class="btn wide" data-action="ob-confirm" data-v="no">Go back</button>
     </section></div>` : '';
@@ -2974,7 +3043,7 @@ function viewSettings() {
     <section class="card ruler-card">
       <span class="ruler-pic"><img src="${myCard()}" alt="" draggable="false">${sworn().sworn ? '<span class="sworn-seal" title="Sworn">✦</span>' : ''}</span>
       <div><b>${rulerWord()} · House of ${SUIT_NAME[getPref('kog.house', 'spades')]}</b>
-      <span class="muted small">Your Ruler and House are set when you join. Beta: you can start the setup over to try the other choices. Picking a different House starts your Sworn count over.</span>
+      <span class="muted small">Your Ruler and House are set when you join. Beta: you can start the setup over to try the other choices. Picking a different House starts your days over, and once you’re Sworn there’s a ${SWITCH_WAIT_DAYS}-day wait.</span>
       <button class="btn small-btn" data-action="ob-restart">Start setup over (beta)</button></div>
     </section>
     ${swornBox()}

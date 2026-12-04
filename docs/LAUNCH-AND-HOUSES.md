@@ -1,6 +1,6 @@
 # Launch offer, recruiting and Houses
 
-A plan for three things, written down so they're ready when we get to them. **Only Sworn is built so far** (on the phone, see below). Challenges are on hold until the game itself is right.
+A plan for three things, written down so they're ready when we get to them. **Only Sworn is built so far** (on the phone, see Houses below). Challenges are on hold until the game itself is right.
 
 1. **The Founding 500:** a free first year for the first 500 verified players.
 2. **Your Court:** badges and banners for bringing friends to K.O.G.
@@ -92,29 +92,32 @@ If changing House is free, these challenges can be faked. Your friend switches t
 
 ### The fix: four rules
 
-1. **Switching has a cooldown.** You can change House **once every 90 days**. (Alternative: once per season, if K.O.G. has seasons by then.) The app shows when your next switch is allowed.
-2. **"Sworn" status.** A player becomes **Sworn** to their House after **30 days** in it. Switching House starts the 30 days over. In the app, a Sworn player's card shows a small seal; it's a badge of pride as well as a rule.
+1. **A 90-day wait after switching.** Once you're Sworn, switching House means your days in the new House only start counting **90 days later**. The app explains why: this stops *boosting*, switching Houses so friends can earn another House's banners and badges from challenges. (Not Sworn yet? Switching just starts your days over.)
+2. **"Sworn" status.** You become **Sworn** to your House once you have **15 days** in it **and 3 ranked matches**. To stay Sworn, play **at least 3 ranked matches in every 120-day period** (periods start the day your days start). A period that ends with fewer than 3 costs you Sworn, and your days start over from the end of that period. A Sworn player's card shows a small red seal.
 3. **House challenges only count Sworn opponents.** "Beat a King of Hearts" counts only if that King of Hearts was Sworn when you played. A friend who keeps switching is never Sworn, so beating him never counts.
-4. **Each opponent counts once per challenge.** "Beat a King of every suit" needs four different people. Beating the same friend in four Houses doesn't work, even if he waits out every cooldown.
+4. **Each opponent counts once per challenge.** "Beat a King of every suit" needs four different people. Beating the same friend in four Houses doesn't work, even if he waits out every wait.
 
 Every ranked match also saves each player's House and Sworn status **as they were at the time**. Switching later never changes a past result, and it never takes away a badge already earned.
 
 These four rules are enough to make any House challenge safe, so we can be as creative with them as we like.
 
+**Example (why 120 days):** Tommy joins the House of Hearts on January 1. It's too cold to putt until spring. He plays 3 ranked matches between March 21 and April 17 (period 1, Jan 1 to Apr 30: met, and he's Sworn on April 17). Next he plays one match on July 6 and two on July 17 (period 2, May 1 to Aug 28: met). He plays 3 more before the season ends in October (period 3, Aug 29 to Dec 26: met). Four months gives cold-weather players room; three months might not.
+
 ### Built: Sworn and your own card (beta, on the phone)
 
 - **Picking a deck doesn't give you its card.** Otherwise players would switch decks to collect every card.
-- **Sworn after 30 days in your House.** Your card in Settings gets a red seal, and Settings and Cards Collected show the count ("day 12 of 30").
-- **Your own card turns face up after 30 days with that same card.** The first time, that's the day you become Sworn. Changing your look (or, in the beta, King or Queen) restarts the 30 days for your card but keeps you Sworn. Switching House restarts both.
+- **Sworn, the 120-day periods and the 90-day wait work as above.** Settings and Cards Collected show your days, your matches this period and how long until the next one, and the confirm screen warns a Sworn player before switching House.
+- **Ranked isn't open yet,** so until it is, finished matches against someone else (with you as a player) stand in for ranked matches.
+- **Your own card turns face up once you're Sworn and have held that card 15 days.** Changing your look (or, in the beta, King or Queen) restarts the 15 days for your card but keeps you Sworn.
 - **Earned stays earned.** A card that turned face up is saved, so switching later never takes it away.
 - Players from before this start at day 0, and their own card went back face down.
-- Not built yet: the 90-day switching cooldown, House challenges counting only Sworn opponents, and the loyalty badges below. They need accounts and ranked play, and the dates live on the phone until then.
+- Not built yet: House challenges counting only Sworn opponents, and the loyalty badges below. They need accounts and ranked play, and the dates live on the phone until then.
 
 ### House Loyalty badges
 
-A badge and banner for staying with your House. They count **match days**: days you played at least one ranked match in that House. Calendar days don't count. Otherwise a player could pick Hearts, never play, and collect Impossible a year later.
+A badge and banner for staying with your House. They count your **days in the House**, which only keep counting while you play at least 3 ranked matches in every 120-day period (the same rule as staying Sworn). So a player can't pick Hearts, never play, and collect Impossible a year later.
 
-| Match days in one House | Rarity | Suggested name |
+| Days in one House | Rarity | Suggested name |
 |---|---|---|
 | 30 | Common | **Sworn In** |
 | 60 | Rare | **True Colors** |
@@ -122,14 +125,12 @@ A badge and banner for staying with your House. They count **match days**: days 
 | 180 | Legendary | **Pillar of the House** |
 | 365 | Impossible | **Forever [House]** (e.g. **Forever Hearts**) |
 
-- **Switching House resets the count.** That's the reason to stay loyal, and it's what makes 365 match days genuinely close to impossible.
+- **Switching House resets the count** (with the 90-day wait if you were Sworn). That's the reason to stay loyal.
 - **Earned badges stay earned.** Reaching 60 days in Hearts and then switching keeps your Rare Hearts badge. Only the count toward the next one starts over.
 - **One set per House.** Each House has its own version (its suit, its King and Queen in the art), so a player who switches loses progress, not the art they already have.
 
 ### To decide
 
-- **Cooldown:** 90 days, or once per season?
-- **Sworn after 30 days:** or a number of ranked matches instead (say 10)? Days are simpler to explain; matches are harder to game.
 - **Picking a House:** at verification along with King or Queen, or later, the first time a player opens ranked?
 
 ---

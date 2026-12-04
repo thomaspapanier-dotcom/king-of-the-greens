@@ -2066,3 +2066,4 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   background: radial-gradient(circle at 35% 30%, #d9493b, #8e1d14 70%); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 220, 180, 0.25); }
 .ruler-pic { position: relative; display: block; flex: none; }
 .ruler-pic .sworn-seal { position: absolute; right: -6px; bottom: -6px; }
+.ob-warn { padding: 8px 10px; border-radius: 10px; background: rgba(201, 162, 39, 0.12); border: 1px solid rgba(201, 162, 39, 0.45); }
