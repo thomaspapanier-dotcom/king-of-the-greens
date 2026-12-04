@@ -111,24 +111,24 @@ These four rules are enough to make any House challenge safe, so we can be as cr
 - **Your own card turns face up once you're Sworn and have held that card 15 days.** Changing your look (or, in the beta, King or Queen) restarts the 15 days for your card but keeps you Sworn.
 - **Earned stays earned.** A card that turned face up is saved, so switching later never takes it away.
 - Players from before this start at day 0, and their own card went back face down.
-- **The five House Loyalty challenges are in the app** (Challenges → House Loyalty), named for your House ("Forever Hearts"). They're earned for real from your days, and saved: if a missed 120-day period starts your days over, your badges and banners stay. Each House has its own art (King versions only so far; made with `tools/make_loyalty_art.py`, brought in with `tools/add_loyalty_art.py`).
+- **The House Loyalty challenges are in the app** (Challenges → House Loyalty, your own House's five first): each House has five of its own, so 20 in all. They're earned for real from your days, and saved: if a missed 120-day period starts your days over, or you switch House, your badges and banners stay. Their art is being made in ChatGPT (prompts in [CHALLENGE-PROMPTS.md](CHALLENGE-PROMPTS.md)).
 - Not built yet: House challenges counting only Sworn opponents. It needs accounts and ranked play, and the dates live on the phone until then.
 
 ### House Loyalty badges
 
 A badge and banner for staying with your House. They count your **days in the House**, which only keep counting while you play at least 3 ranked matches in every 120-day period (the same rule as staying Sworn). So a player can't pick Hearts, never play, and collect Mythic a year later.
 
-| Days in one House | Rarity | Suggested name |
-|---|---|---|
-| 30 | Common | **Sworn In** |
-| 60 | Rare | **True Colors** |
-| 90 | Very Rare | **House Proud** |
-| 180 | Legendary | **Pillar of the House** |
-| 365 | Mythic | **Forever [House]** (e.g. **Forever Hearts**) |
+| Days in one House | Rarity | Spades | Hearts | Clubs | Diamonds |
+|---|---|---|---|---|---|
+| 30 | Common | Dress Code | Heartbeat | Island Time | Rough Cut |
+| 60 | Rare | Inner Circle | Bleed Red | Golden Hour | Iced Out |
+| 90 | Very Rare | Old Money | Heartbreaker | Four-Leaf | Made Under Pressure |
+| 180 | Legendary | Founder’s Portrait | Heart of the House | Endless Summer | Brilliant Cut |
+| 365 | Mythic | Legacy | Lionheart | Paradise Found | Priceless |
 
 - **Switching House resets the count** (with the 90-day wait if you were Sworn). That's the reason to stay loyal.
 - **Earned badges stay earned.** Reaching 60 days in Hearts and then switching keeps your Rare Hearts badge. Only the count toward the next one starts over.
-- **One set per House.** Each House has its own version (its suit, its King and Queen in the art), so a player who switches loses progress, not the art they already have.
+- **Each House has its own five,** with their own names and art in that House's world. A player who switches loses progress, not the badges they already have, and can start on the new House's five.
 
 ### To decide
 

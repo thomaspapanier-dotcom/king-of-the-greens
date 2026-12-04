@@ -55,8 +55,10 @@ add('')
 counts = {r: sum(1 for i in items if i['rarity'] == r) for r in ORDER}
 add(f'**Still to make:** {counts["common"]} Common, {counts["rare"]} Rare, {counts["very-rare"]} Very Rare, {counts["legendary"]} Legendary, {counts["impossible"]} Mythic ({len(items)} challenges, {2 * len(items)} images). {total - len(items)} of {total} challenges already have their art and aren’t listed here.')
 add('')
-add('**House Loyalty (5 challenges):** each one is made once per House, so 4 times. Wherever a prompt says {House}, use Spades, Hearts, Clubs or Diamonds (that House’s King), and add the House to the file name, for example `badge-sworn-in-hearts.png`.')
-add('')
+loyal = [i for i in items if i['section'] == 'House Loyalty']
+if loyal:
+    add(f'**House Loyalty first ({len(loyal)} challenges, {2 * len(loyal)} images):** every House has its own five, for 30, 60, 90, 180 and 365 days Sworn. They come first below, from Common up to Mythic, then the other challenges that still need art.')
+    add('')
 have = [i for i in all_items if i['id'] in done]
 add(f'**Already in the app ({len(have)}):** ' + ' · '.join(i['name'] for i in have))
 add('')
@@ -116,12 +118,25 @@ Reply "Ready" if you understand.''')
 add('```')
 add('')
 step = 2
-for r in ORDER:
-    group = [i for i in items if i['rarity'] == r]
+loyal_ids = {i['id'] for i in loyal}
+for part, title in ((loyal, 'House Loyalty'), ([i for i in items if i['id'] not in loyal_ids], 'Other challenges')):
+  if not part:
+    continue
+  add('---')
+  add('')
+  add(f'# {title} ({len(part)} challenges)')
+  add('')
+  if title == 'House Loyalty':
+    add('Each House’s five are its own: the King of that House is the star, and the art should feel like that House’s world (Spades: old-money country club; Hearts: intense tour athlete; Clubs: laid-back coast; Diamonds: city streetwear). No badge, medallion or circle in the banners: the app adds the badge.')
+    add('')
+  for r in ORDER:
+    group = [i for i in part if i['rarity'] == r]
+    if not group:
+        continue
     label, look = TIER[r]
     add('---')
     add('')
-    add(f'## {label} ({len(group)} challenges)')
+    add(f'## {title}: {label} ({len(group)} challenges)')
     add('')
     if r == 'impossible':
         add('One challenge per message. Ask ChatGPT to pitch the concept first, then make the badge, then the banner. These should feel worth grinding for.')
@@ -130,7 +145,7 @@ for r in ORDER:
     for start in range(0, len(group), PER_MSG[r]):
         chunk = group[start:start + PER_MSG[r]]
         k += 1
-        add(f'### Step {step}: {label} batch {k}')
+        add(f'### Step {step}: {title}, {label} batch {k}')
         step += 1
         add('')
         add('```')

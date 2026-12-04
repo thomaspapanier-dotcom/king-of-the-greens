@@ -498,28 +498,88 @@ export const CHALLENGES = [
     'Make 5,000 putts for par or better, across every game mode.',
     'A golden watering can pouring over a crowned golf ball that is sprouting into a flowering tree, engraved laurels on the rim.',
     'A lush royal garden where every flower bed is a perfect putting green, the King of Hearts in a gardener’s apron tending a giant golden-leafed tree that grows golf balls, the other Kings strolling through hedges trimmed into crowns and suits. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
-  // ---------- House Loyalty (days in your House; they only count while you play 3 ranked matches in every 120-day
-  // period). One set per House: {House} is the player's House, and the art is made once per House. ----------
-  c('sworn-in', 'House Loyalty', 'Ranked', 'common', 'hearts', 'Sworn In',
-    'Reach 30 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
-    'The King of {House} with one hand on his heart and the other raised, taking an oath before a small {House} banner; a silver rim.',
-    'Dawn on a quiet practice green: the King of {House} kneels on one knee as an older King taps his shoulder with a putter like a sword, a {House} flag stirring behind them and a few fellow players watching. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
-  c('true-colors', 'House Loyalty', 'Ranked', 'rare', 'hearts', 'True Colors',
-    'Reach 60 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
-    'A {House} suit symbol painted in bold strokes across a waving flag held by a crowned fist.',
-    'The King of {House} striding across a green with a huge {House} banner over his shoulder, the whole clubhouse terrace behind him dressed in {House} colors and cheering. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
-  c('house-proud', 'House Loyalty', 'Ranked', 'very-rare', 'hearts', 'House Proud',
-    'Reach 90 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
-    'A carved stone {House} crest with a crown on top and two crossed putters behind it, glowing softly.',
-    'A great hall of the House of {House}: tall windows, {House} tapestries and a long table of Kings and Queens raising glasses to the King of {House} at its head, a putter mounted above the fireplace. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
-  c('pillar', 'House Loyalty', 'Ranked', 'legendary', 'hearts', 'Pillar of the House',
-    'Reach 180 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
-    'A golden marble column with the {House} symbol carved into its capital and a crown resting on top.',
-    'A grand golden-hour courtyard held up by marble columns, each carved with the {House} symbol; the King of {House} stands as a statue-like figure at the base of the tallest one while players putt on the green below. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
-  c('forever', 'House Loyalty', 'Ranked', 'impossible', 'hearts', 'Forever {House}',
-    'Reach 365 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
-    'An eternal flame in the shape of the {House} symbol, burning inside a crown that floats in a ring of embers.',
-    'A timeless, otherworldly scene: the four seasons sweep across one green at once (snow, blossoms, summer sun, falling leaves) around the King of {House}, who stands unchanged at its center beneath a sky where the {House} symbol is drawn in stars. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  // ---------- House Loyalty: each House has its own five, earned by days in that House (they only count while you
+  // play at least 3 ranked matches in every 120-day period). ----------
+  c('dress-code', 'House Loyalty', 'Ranked', 'common', 'spades', 'Dress Code',
+    'Reach 30 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A neatly folded argyle sweater vest with a black spade on the chest and a putter laid across it.',
+    'Morning at a stately old country club: the King of Spades straightens his tie at the grand clubhouse doors while a doorman holds one open, spade flags hanging over the entrance and a perfectly striped green out front. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('inner-circle', 'House Loyalty', 'Ranked', 'rare', 'spades', 'Inner Circle',
+    'Reach 60 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A heavy brass key with a spade-shaped bow, resting on a navy velvet cushion.',
+    'Evening in a wood-paneled members’ lounge: a circle of older Spades Kings in blazers hands the King of Spades his own brass locker key, with leather armchairs, a crackling fire, old trophies and a tall window onto the 18th green at golden hour. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('old-money', 'House Loyalty', 'Ranked', 'very-rare', 'spades', 'Old Money',
+    'Reach 90 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A stack of antique gold coins stamped with spades, a small crown and a vintage putter leaning against it.',
+    'A candlelit black-tie gala on the clubhouse terrace: the King of Spades in a velvet dinner jacket putts on a lantern-lined green under the moon while elegant Kings and Queens watch with champagne coupes, a string quartet plays and a silver spade ice sculpture glitters. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('founders-portrait', 'House Loyalty', 'Ranked', 'legendary', 'spades', 'Founder’s Portrait',
+    'Reach 180 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'An ornate gilded picture frame holding the King of Spades’ profile, a spade crest above the frame.',
+    'A grand clubhouse hall where a towering oil portrait of the King of Spades is unveiled as a velvet curtain draws back; the King stands beneath it while members applaud, with chandeliers, marble floors, gilded portraits of past Spade Kings along the walls and tall windows onto a sunset course. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('legacy', 'House Loyalty', 'Ranked', 'impossible', 'spades', 'Legacy',
+    'Reach 365 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'An ancient black-and-silver spade carved like a monument, wrapped in ivy and starlight, a crown floating above it.',
+    'An otherworldly ancestral estate: the King of Spades walks a putting green that floats among the clouds, held by the roots of a colossal silver oak whose branches carry glowing portraits of crowned Spade Kings through the centuries, a moonlit castle clubhouse beyond and constellations shaped like spades overhead. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('heartbeat', 'House Loyalty', 'Ranked', 'common', 'hearts', 'Heartbeat',
+    'Reach 30 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A red heart with a heartbeat pulse line running through it and a golf ball at the line’s peak.',
+    'Early-morning practice: the King of Hearts in red-and-black training gear drills putts alone on a dewy green, a row of golf balls lined up, a heartbeat line glowing faintly across the dawn sky behind him. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('bleed-red', 'House Loyalty', 'Ranked', 'rare', 'hearts', 'Bleed Red',
+    'Reach 60 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A red heart-shaped drop falling onto a golf ball, two crossed putters behind it.',
+    'Under stadium lights in the rain: the King of Hearts drains a long putt with his fist clenched and rain flying off his cap, a crowd in red roaring behind the ropes and red banners whipping in the wind. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('heartbreaker', 'House Loyalty', 'Ranked', 'very-rare', 'hearts', 'Heartbreaker',
+    'Reach 90 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A cracked red heart with a golf ball punched through its center and a crown above it.',
+    'Twilight at a packed tournament grandstand: the King of Hearts walks off cool and calm after holing the winning putt while rival Kings stand stunned and heartbroken behind him, red-and-black confetti falling and spotlights sweeping the green. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('heart-of-house', 'House Loyalty', 'Ranked', 'legendary', 'hearts', 'Heart of the House',
+    'Reach 180 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A glowing ruby heart set in a golden crown, rays of light behind it.',
+    'Inside a grand red-and-gold hall built for the game: the King of Hearts coaches a circle of young Hearts players on an indoor green, a giant glowing ruby heart hanging above them, trophy cases and red velvet banners all around and golden light pouring through stained-glass windows with heart patterns. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('lionheart', 'House Loyalty', 'Ranked', 'impossible', 'hearts', 'Lionheart',
+    'Reach 365 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A roaring lion’s head whose fiery mane forms a heart, a crown on top.',
+    'An epic otherworldly scene: the King of Hearts lines up a putt on a volcanic green under a crimson sky while a giant spectral lion made of fire and stars stands guard behind him, rivers of molten gold below and heart-shaped embers swirling in a storm of light. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('island-time', 'House Loyalty', 'Ranked', 'common', 'clubs', 'Island Time',
+    'Reach 30 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A palm tree whose leaves form a club shape, a golf ball resting in the sand at its base.',
+    'A sunny beachside putting green: the King of Clubs lounges in a hammock strung between two palms beside the green, iced coffee in hand and sunglasses on his crown, waves rolling in and a club-print flag fluttering. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('golden-hour', 'House Loyalty', 'Ranked', 'rare', 'clubs', 'Golden Hour',
+    'Reach 60 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A setting sun with a club-shaped center sinking into the ocean, a putter laid across it.',
+    'Golden hour on a cliffside green above the ocean: the King of Clubs and friends putt barefoot as the sun sets, string lights overhead, a surfboard leaning on a golf cart, a beach bonfire below and pelicans gliding past. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('four-leaf', 'House Loyalty', 'Ranked', 'very-rare', 'clubs', 'Four-Leaf',
+    'Reach 90 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A shimmering green-and-gold four-leaf clover with a dewdrop golf ball on one leaf.',
+    'A lush tropical rainforest green after the rain: the King of Clubs holes a lucky long putt that rolls across a carpet of glowing four-leaf clovers, butterflies and parrots bursting into the air, waterfalls behind him and misty golden light. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('endless-summer', 'House Loyalty', 'Ranked', 'legendary', 'clubs', 'Endless Summer',
+    'Reach 180 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A golden sun with a club-shaped center, ringed by laurels and seashells.',
+    'A grand island resort at sunset: the King of Clubs hosts a lavish beach festival around an island green, Clubs players arriving by sailboat, tiki torches and lanterns glowing, a huge golden club sculpture on the shore and fireworks starting over the water. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('paradise-found', 'House Loyalty', 'Ranked', 'impossible', 'clubs', 'Paradise Found',
+    'Reach 365 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A floating tropical island shaped like a club, waterfalls spilling off its edges into the clouds, a crown above.',
+    'An otherworldly floating paradise: the King of Clubs reclines on a putting green atop an island floating in the sky, waterfalls pouring off into the clouds, giant sea turtles and manta rays swimming through the air, a sunset aurora and glowing waves far below. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('rough-cut', 'House Loyalty', 'Ranked', 'common', 'diamonds', 'Rough Cut',
+    'Reach 30 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A raw, uncut diamond crystal sitting on a golf tee.',
+    'A gritty city court: the King of Diamonds in a hoodie putts on a turf green laid over an old basketball court, skateboard at his feet, chain-link fence and graffiti diamonds on the brick walls (no words). LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('iced-out', 'House Loyalty', 'Ranked', 'rare', 'diamonds', 'Iced Out',
+    'Reach 60 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A heavy gold chain with a sparkling diamond-shaped pendant wrapped around a golf ball.',
+    'Neon night on a city rooftop: the King of Diamonds, dripping in ice, sinks a putt on a rooftop green above glittering skyscrapers, his crew hyped up behind him, chains catching camera flashes and a diamond-shaped neon sign glowing (no words). LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('under-pressure', 'House Loyalty', 'Ranked', 'very-rare', 'diamonds', 'Made Under Pressure',
+    'Reach 90 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A bright diamond forming inside a glowing crack in black rock, a golf ball beside it.',
+    'Deep inside a glittering diamond mine: the King of Diamonds putts on a green carved into the cave floor, giant crystals glowing in the rock walls, miners with headlamps cheering, rail carts full of gems and beams of light cutting through the dust. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('brilliant-cut', 'House Loyalty', 'Ranked', 'legendary', 'diamonds', 'Brilliant Cut',
+    'Reach 180 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A perfectly cut brilliant diamond throwing rays of light, set in a gold crown.',
+    'A jaw-dropping penthouse vault: the King of Diamonds putts across a green inside a gleaming vault lined with jewel cases, a giant brilliant-cut diamond on a pedestal throwing rainbow light everywhere, his crew in flashy fits and gold and glass on every surface. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('priceless', 'House Loyalty', 'Ranked', 'impossible', 'diamonds', 'Priceless',
+    'Reach 365 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A colossal radiant diamond set in molten gold, crowned, with tiny golf balls orbiting it like planets.',
+    'An otherworldly diamond city: the King of Diamonds skates down a road of glittering crystal toward a putting green on a floating diamond plateau, gemstone skyscrapers all around, a prismatic aurora overhead and giant diamonds orbiting in the sky like moons. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
 ];
 
 // Challenges whose badge and banner art is in assets/challenges (badge-<id>.webp, banner-<id>.webp).
@@ -535,21 +595,13 @@ const SOLO_ONLY = new Set(['built-for-this', 'full-house', 'damage-control', 'ke
 /** 'duo', 'solo' or 'any' */
 export const playOf = (ch) => (DUO_ONLY.has(ch.id) ? 'duo' : SOLO_ONLY.has(ch.id) || ch.mode === 'Compass Putt' ? 'solo' : 'any'); // Compass Putt isn't a duos game
 
-// House Loyalty: the days each one needs, and making the set read for the player's own House.
-export const LOYALTY_DAYS = { 'sworn-in': 30, 'true-colors': 60, 'house-proud': 90, pillar: 180, forever: 365 };
-/** House Loyalty art is painted once per House ("<id>-<house>"); filled in by tools/add_loyalty_art.py. */
-export const LOYALTY_ART = new Set(['sworn-in-spades', 'true-colors-spades', 'house-proud-spades', 'pillar-spades', 'forever-spades', 'sworn-in-hearts', 'true-colors-hearts', 'house-proud-hearts', 'pillar-hearts', 'forever-hearts', 'sworn-in-clubs', 'true-colors-clubs', 'house-proud-clubs', 'pillar-clubs', 'forever-clubs', 'sworn-in-diamonds', 'true-colors-diamonds', 'house-proud-diamonds', 'pillar-diamonds', 'forever-diamonds']);
-/** The art file name for a challenge: House Loyalty ones use your House's version. */
-export const artId = (ch) => (LOYALTY_DAYS[ch.id] ? `${ch.id}-${ch.suit}` : ch.id);
-export const hasArt = (ch) => (LOYALTY_DAYS[ch.id] ? LOYALTY_ART.has(artId(ch)) : ART.has(ch.id));
-const LOYALTY_TEXT = Object.fromEntries(CHALLENGES.filter((x) => LOYALTY_DAYS[x.id]).map((x) => [x.id, { ...x }]));
-/** Show the House Loyalty set for this House ('hearts' …): its suit, and the House name in its name and art notes. */
-export function setLoyaltyHouse(house) {
-  const name = house.charAt(0).toUpperCase() + house.slice(1);
-  for (const ch of CHALLENGES) {
-    const t = LOYALTY_TEXT[ch.id];
-    if (!t) continue;
-    ch.suit = house;
-    for (const k of ['name', 'how', 'badge', 'banner']) ch[k] = t[k].replaceAll('{House}', name);
-  }
-}
+// House Loyalty: each House's five challenges, in order of the days they need.
+export const LOYALTY_STEPS = [30, 60, 90, 180, 365];
+export const LOYALTY = {
+  spades: ['dress-code', 'inner-circle', 'old-money', 'founders-portrait', 'legacy'],
+  hearts: ['heartbeat', 'bleed-red', 'heartbreaker', 'heart-of-house', 'lionheart'],
+  clubs: ['island-time', 'golden-hour', 'four-leaf', 'endless-summer', 'paradise-found'],
+  diamonds: ['rough-cut', 'iced-out', 'under-pressure', 'brilliant-cut', 'priceless'],
+};
+/** [[id, days], ...] for one House ('hearts' …). */
+export const loyaltyFor = (house) => (LOYALTY[house] || []).map((id, i) => [id, LOYALTY_STEPS[i]]);

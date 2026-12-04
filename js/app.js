@@ -2357,26 +2357,30 @@ function collected() {
   return have;
 }
 
-/** House Loyalty challenges you've earned in your House. Earned stays earned, even after your days start over. */
+/** House Loyalty challenges you've earned, in every House you've been in. Earned stays earned, even after your days
+ *  start over or you switch House. */
+const OLD_LOYALTY = ['sworn-in', 'true-colors', 'house-proud', 'pillar', 'forever']; // the first set, shared by every House
 function loyaltyEarned() {
   let all = {};
   try { all = JSON.parse(getPref('kog.loyalty', '{}')) || {}; } catch { /* start over */ }
+  let changed = false;
+  for (const [h, ids] of Object.entries(all)) { // earned before each House had its own: keep them as that House's
+    const fixed = ids.map((id) => (OLD_LOYALTY.includes(id) ? CH.LOYALTY[h]?.[OLD_LOYALTY.indexOf(id)] : id)).filter(Boolean);
+    if (fixed.join() !== ids.join()) { all[h] = fixed; changed = true; }
+  }
   const house = getPref('kog.house', 'spades');
-  const have = new Set(all[house] || []);
+  const mine = new Set(all[house] || []);
   if (getPref('kog.onboarded', '')) {
     const s = sworn();
-    const fresh = Object.entries(CH.LOYALTY_DAYS).filter(([id, d]) => s.sworn && s.days >= d && !have.has(id)).map(([id]) => id);
-    if (fresh.length) {
-      fresh.forEach((id) => have.add(id));
-      all[house] = [...have];
-      setPref('kog.loyalty', JSON.stringify(all));
-    }
+    const fresh = CH.loyaltyFor(house).filter(([id, d]) => s.sworn && s.days >= d && !mine.has(id)).map(([id]) => id);
+    if (fresh.length) { fresh.forEach((id) => mine.add(id)); all[house] = [...mine]; changed = true; }
   }
-  return have;
+  if (changed) setPref('kog.loyalty', JSON.stringify(all));
+  return new Set(Object.values(all).flat());
 }
 /** The next House Loyalty challenge to reach, or null when you have them all. */
 function nextLoyalty(days) {
-  const next = Object.entries(CH.LOYALTY_DAYS).find(([id, d]) => d > days && !loyaltyEarned().has(id));
+  const next = CH.loyaltyFor(getPref('kog.house', 'spades')).find(([id, d]) => d > days && !loyaltyEarned().has(id));
   return next ? { ch: CH.CHALLENGES.find((x) => x.id === next[0]), days: next[1] } : null;
 }
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
@@ -2647,12 +2651,11 @@ function challengeTile(ch, on, cls = '') {
   const lock = on ? '' : `<span class="ch-lock">${ICON.lock}</span>`;
   // The challenge's name across its banner (left off the big full-banner view in the details).
   const title = cls.includes('big') ? '' : `<span class="ch-name ink-glow-${ch.rarity}">${esc(ch.name)}</span>`;
-  if (CH.hasArt(ch)) {
-    const id = CH.artId(ch);
+  if (CH.ART.has(ch.id)) {
     return `<span class="ch-art rar-${ch.rarity} ${on ? 'on' : 'locked'} ${cls}">
-    <img class="ch-bg" src="${TN.art(`assets/challenges/banner-${id}.webp`)}" alt="" loading="lazy" draggable="false">
-    <img class="ch-bn" src="${TN.art(`assets/challenges/banner-${id}.webp`)}" alt="" loading="lazy" draggable="false">
-    <img class="ch-bd" src="${TN.art(`assets/challenges/badge-${id}.webp`)}" alt="" loading="lazy" draggable="false">
+    <img class="ch-bg" src="${TN.art(`assets/challenges/banner-${ch.id}.webp`)}" alt="" loading="lazy" draggable="false">
+    <img class="ch-bn" src="${TN.art(`assets/challenges/banner-${ch.id}.webp`)}" alt="" loading="lazy" draggable="false">
+    <img class="ch-bd" src="${TN.art(`assets/challenges/badge-${ch.id}.webp`)}" alt="" loading="lazy" draggable="false">
     ${title}${lock}
   </span>`;
   }
@@ -2679,7 +2682,11 @@ function chGroups(view) {
   }
   const fits = (ch) => view === 'type' || CH.playOf(ch) === 'any' || CH.playOf(ch) === view;
   return [...CH.SECTIONS].sort((a, b) => a.localeCompare(b)).map((sec) => {
-    const list = CH.CHALLENGES.filter((ch) => ch.section === sec && fits(ch));
+    let list = CH.CHALLENGES.filter((ch) => ch.section === sec && fits(ch));
+    if (sec === 'House Loyalty') { // your own House's five first
+      const mine = getPref('kog.house', 'spades');
+      list = [...list.filter((ch) => ch.suit === mine), ...list.filter((ch) => ch.suit !== mine)];
+    }
     return { key: `${view}:${sec}`, title: `${esc(sec)} Challenges`, list, sub: `${list[0]?.mode === 'Ranked' ? 'Ranked · ' : ''}${list.length}` };
   }).filter((g) => g.list.length);
 }
@@ -2742,7 +2749,7 @@ function viewChallenges() {
     <section class="card ch-intro">
       <p>Every challenge earns a <b>badge</b> and a <b>banner</b>. Wear them together or mix and match. Almost all of them come from <b>ranked</b>, where both players confirm the score, so nobody can fake them.</p>
       <div class="ch-legend">${Object.keys(CH.RARITY).map(rarityInk).join('<span class="ch-dot">·</span>')}</div>
-      <div class="ch-progress"><b>${preview ? total : 0}</b> of ${total} unlocked</div>
+      <div class="ch-progress"><b>${preview ? total : CH.CHALLENGES.filter(isDone).length}</b> of ${total} unlocked</div>
       <label class="switch-row compact"><input type="checkbox" data-ch-preview="1" ${preview ? 'checked' : ''}><span><b>Preview them unlocked</b><span class="muted small">Light everything up to see the art. Real progress comes with accounts.</span></span></label>
     </section>
     <div class="seg-wide ch-views" role="group" aria-label="Show challenges by">${CH_VIEWS.map(([v, label]) => `<button class="seg-opt" data-action="ch-view" data-v="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}</div>
@@ -2761,7 +2768,7 @@ function artPicks() {
 function versionPicker(ch) {
   if (CH.NO_ROYALS.has(ch.id)) return '';
   const cur = TN.pickFor(ch.id);
-  const banner = `assets/challenges/banner-${CH.artId(ch)}.webp`;
+  const banner = `assets/challenges/banner-${ch.id}.webp`;
   const opt = ([v]) => {
     const ready = TN.hasVersion(banner, v);
     return `<button class="ver-opt" data-action="art-pick" data-v="${v}" data-id="${ch.id}" aria-pressed="${cur === v}" ${ready ? '' : 'disabled'}>
@@ -3236,7 +3243,6 @@ function render() {
   TN.setTone(getPref('kog.tone', 'white'));
   TN.setRuler(getPref('kog.ruler', 'king')); // King or Queen: picked when you first open the app
   startSworn();
-  CH.setLoyaltyHouse(getPref('kog.house', 'spades'));
   TN.setPicks(artPicks());
   if (!getPref('kog.onboarded', '') && ui.view === 'home') ui.view = 'onboard';
   const freshCards = collectFromFinished();
