@@ -3766,10 +3766,10 @@ document.addEventListener('click', (e) => {
   if (!el || el.disabled) return;
   const fn = actions[el.dataset.action];
   if (!fn) return;
-  // A menu box with a picture: the words fade away and the picture brightens for 1.5 s, then the menu opens.
+  // A menu box with a picture: the words fade away and the picture brightens for 2.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     el.classList.add('revealing');
-    reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 1500), pop: popArt(el) };
+    reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 2500), pop: popArt(el) };
     return;
   }
   fn(el.dataset, el);

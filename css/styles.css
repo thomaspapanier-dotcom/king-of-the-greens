@@ -2014,7 +2014,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .cc-card.down:active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { .cc-inner { transition: none; } }
 
-/* Tapping a menu box with a picture: its words fade away and the picture brightens for 1.5 s, so you can take in
+/* Tapping a menu box with a picture: its words fade away and the picture brightens for 2.5 s, so you can take in
    the art, then the menu opens (js/app.js; a second tap skips the pause). */
 .choice.revealing { transform: scale(1.02); transition: transform 0.4s ease; z-index: 2; }
 .choice.revealing > *:not(.mode-art) { opacity: 0; transition: opacity 0.3s ease; }
@@ -2029,6 +2029,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .art-pop { position: fixed; z-index: 91; overflow: hidden; pointer-events: none; background: #0b0b0b; box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transition: left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.55s ease, box-shadow 0.55s ease, opacity 0.3s ease; }
 .art-pop.open { border-radius: 18px !important; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 214, 90, 0.55); }
-.art-pop-img { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; transform-origin: center; transition: transform 1.6s ease-out, filter 0.5s ease; }
+.art-pop-img { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; transform-origin: center; transition: transform 2.6s ease-out, filter 0.5s ease; }
 .art-pop.open .art-pop-img { transform: scale(1.12); filter: brightness(1.12) saturate(1.1); }
 .art-shade.out, .art-pop.out { opacity: 0; }
