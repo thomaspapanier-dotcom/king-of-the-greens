@@ -2915,7 +2915,16 @@ function render() {
     (ui.playerOpen ? LF.playerSheetHtml(ui.playerOpen) : '');
   if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
+  homeWash();
 }
+
+// Home: the background picture shows bright at the top, then dims to the usual wash as you scroll down
+// (so the menu stays easy to read). Every other screen keeps the usual wash.
+function homeWash() {
+  const t = Math.min(1, Math.max(0, window.scrollY / 420));
+  document.documentElement.style.setProperty('--bg-wash', ui.view === 'home' ? `${Math.round(14 + t * 60)}%` : '');
+}
+window.addEventListener('scroll', homeWash, { passive: true });
 
 // ---------- actions ----------
 function addPlayer(name) {
@@ -3724,11 +3733,28 @@ document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-pe
 document.addEventListener('click', (e) => {
   unlockAudio(); // phones only allow sound after a tap
   if (peekJustClosed) return;
+  if (reveal) return finishReveal(); // a tap during the pause skips it
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const fn = actions[el.dataset.action];
-  if (fn) fn(el.dataset, el);
+  if (!fn) return;
+  // A menu box with a picture: the words fade away and the picture brightens for 1.5 s, then the menu opens.
+  if (el.matches('.art-choice, .choice.art-mode, .lb-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.classList.add('revealing');
+    reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 1500) };
+    return;
+  }
+  fn(el.dataset, el);
 });
+
+let reveal = null;
+function finishReveal() {
+  const r = reveal;
+  reveal = null;
+  clearTimeout(r.timer);
+  r.go();
+  r.el.classList.remove('revealing'); // in case the menu didn't redraw the screen
+}
 
 /** Shrink a chosen photo to a small square so it fits in the phone's storage. */
 async function photoToDataUrl(file, size = 160) {

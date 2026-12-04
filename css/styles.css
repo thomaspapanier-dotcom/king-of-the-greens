@@ -1720,17 +1720,17 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .remix-choice { position: relative; overflow: hidden; isolation: isolate; }
 .remix-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--art-remix) center 50% / cover no-repeat; opacity: 0.3; }
 
-/* Phones are narrower than the background picture: show its full width (so no King or Queen at the edge
-   gets cut off) and continue its sunset sky above and its grass below. */
+/* Phones are narrower than the background picture: show its full width from the top (so no King or Queen at
+   the edge gets cut off) and continue its grass below. */
 @media (max-aspect-ratio: 2/3) {
   #app::before {
     background:
       linear-gradient(color-mix(in srgb, var(--bg) var(--bg-wash, 62%), transparent), color-mix(in srgb, var(--bg) var(--bg-wash, 62%), transparent)),
-      var(--app-bg, url("../assets/app-background.webp")) center 32% / 100% auto no-repeat,
-      linear-gradient(#e2ab99 0%, #d49c8a 18%, #7d7a2c 70%, #6b6922 100%);
+      var(--app-bg, url("../assets/app-background.webp")) center top / 100% auto no-repeat,
+      linear-gradient(#955e59 0%, #7a6a2a 45%, #6a5c17 70%, #5a4e14 100%);
   }
-  .splash { background: linear-gradient(#e2ab99 0%, #d49c8a 18%, #7d7a2c 70%, #6b6922 100%); }
-  .splash img { object-fit: contain; object-position: center 32%; }
+  .splash { background: linear-gradient(#955e59 0%, #7a6a2a 45%, #6a5c17 70%, #5a4e14 100%); }
+  .splash img { object-fit: contain; object-position: center top; }
 }
 
 /* Challenges box: the neon logo slowly breathes (grows a little and glows brighter), so the eye goes to it */
@@ -1998,3 +1998,13 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .cc-lock b { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
 .cc-card.down:active { transform: scale(0.97); }
 @media (prefers-reduced-motion: reduce) { .cc-inner { transition: none; } }
+
+/* Tapping a menu box with a picture: its words fade away and the picture brightens for 1.5 s, so you can take in
+   the art, then the menu opens (js/app.js; a second tap skips the pause). */
+.choice.revealing { transform: scale(1.02); transition: transform 0.4s ease; z-index: 2; }
+.choice.revealing > *:not(.mode-art) { opacity: 0; transition: opacity 0.3s ease; }
+.choice.revealing.art-choice::before { opacity: 1; filter: brightness(1.1) saturate(1.1); border-radius: inherit; transition: opacity 0.35s ease, filter 0.35s ease; }
+.choice.revealing .mode-art { opacity: 1; filter: brightness(1.1) saturate(1.1); transition: opacity 0.35s ease, filter 0.35s ease; }
+.home .choice.wide-choice.lb-choice.revealing { background: url('../assets/leaderboards-banner.webp') center / cover no-repeat, #0b0b0b; filter: brightness(1.08) saturate(1.1); }
+.choice.art-choice::before, .mode-art { transition: opacity 0.35s ease, filter 0.35s ease; }
+.choice > * { transition: opacity 0.3s ease; }
