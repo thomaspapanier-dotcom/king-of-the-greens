@@ -3741,7 +3741,7 @@ document.addEventListener('click', (e) => {
   // A menu box with a picture: the words fade away and the picture brightens for 1.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     el.classList.add('revealing');
-    reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 1500) };
+    reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 1500), pop: popArt(el) };
     return;
   }
   fn(el.dataset, el);
@@ -3754,6 +3754,35 @@ function finishReveal() {
   clearTimeout(r.timer);
   r.go();
   r.el.classList.remove('revealing'); // in case the menu didn't redraw the screen
+  for (const n of r.pop) { n.classList.add('out'); setTimeout(() => n.remove(), 350); } // fades into the new screen
+}
+
+/** The tapped box's picture lifts out, grows to the width of the screen in the middle and slowly zooms in,
+ *  while the rest of the screen dims. Returns the added pieces, so finishReveal can fade them away. */
+function popArt(el) {
+  const art = el.matches('.art-choice') ? getComputedStyle(el, '::before') : getComputedStyle(el.querySelector('.mode-art') || el);
+  if (!art.backgroundImage || art.backgroundImage === 'none') return [];
+  const r = el.getBoundingClientRect();
+  const shade = document.createElement('div');
+  shade.className = 'art-shade';
+  const pop = document.createElement('div');
+  pop.className = 'art-pop';
+  const img = document.createElement('div');
+  img.className = 'art-pop-img';
+  img.style.backgroundImage = art.backgroundImage;
+  img.style.backgroundPosition = art.backgroundPosition;
+  pop.append(img);
+  Object.assign(pop.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: getComputedStyle(el).borderRadius });
+  document.body.append(shade, pop);
+  // Where it grows to: as wide as the screen allows (keeping the box's shape), in the middle.
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  let w = Math.min(vw - 24, 620), h = (w * r.height) / r.width;
+  if (h > vh * 0.7) { h = vh * 0.7; w = (h * r.width) / r.height; }
+  pop.getBoundingClientRect(); // start the move from the box
+  Object.assign(pop.style, { left: `${(vw - w) / 2}px`, top: `${(vh - h) / 2}px`, width: `${w}px`, height: `${h}px` });
+  pop.classList.add('open');
+  shade.classList.add('on');
+  return [shade, pop];
 }
 
 /** Shrink a chosen photo to a small square so it fits in the phone's storage. */
