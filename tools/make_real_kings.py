@@ -178,7 +178,6 @@ WHO_IS = {
     'par-500': 'The King is the King of Clubs.',
     'realm-raider': ('The King at the ship\'s wheel, in the green jacket with diamonds, is the King of Diamonds; the King on the left '
                      'is the King of Spades; the King with the telescope is the King of Clubs; the King up on the deck is the King of Hearts.'),
-    'triple-digits': 'The King is the King of Diamonds.',
     'untouchable': ('In image 1 the Kings are, from left to right: the King of Hearts (red tuxedo), the King of Diamonds (gold jacket), '
                     'the King of Spades (on the throne, navy blazer) and the King of Clubs (green and white cardigan).'),
     'long-live': ('In image 1 the Kings are, from left to right: the King of Clubs, the King of Hearts, the King of Spades and, in front, '
@@ -189,6 +188,15 @@ WHO_IS = {
     'birdie-100': 'The King is the King of Clubs.',
     'new-faces': 'The King is the King of Clubs.',
     'northeast': 'The King is the King of Spades.',
+    'triple-digits': 'The King is the King of Diamonds. The picture stays black and white, exactly as in image 1.',
+    'badge-west': 'The King is the King of Clubs.',
+    'field-trip': 'The King is the King of Clubs.',
+    'dynamic-duo': 'The King on the left is the King of Clubs; the King on the right is the King of Hearts.',
+    'four-of-a-kind': 'The King is the King of Diamonds.',
+    'iron-man': 'The King is the King of Spades.',
+    'long-way-home': 'The King is the King of Spades.',
+    'midwest': 'The King is the King of Clubs.',
+    'west-coast-region': 'The King is the King of Clubs.',
 }
 KEEP_CLOTHES = ('IMPORTANT: image 2 is only for each King\'s face, age, skin, hair and beard. Ignore the clothes in image 2 completely. '
                 'Every King wears exactly the same clothes as in image 1 (the same garments, colors, patterns, logos and accessories), '
@@ -198,7 +206,7 @@ KEEP_CLOTHES = ('IMPORTANT: image 2 is only for each King\'s face, age, skin, ha
 
 def scene_prompt(kind, cid):
     lineup = (f'In image 1 the Kings are, from left to right: {", ".join("the King of " + s for s in m.LINEUPS[cid])}. '
-              if cid in m.LINEUPS else '') + (WHO_IS[cid] + ' ' if cid in WHO_IS else '')
+              if cid in m.LINEUPS else '') + who_is(kind, cid)
     frame = ('Keep the transparent background and the badge shape exactly as in image 1. ' if kind == 'badge'
              else 'Keep the same wide framing and size. ')
     return ('Image 1 is the picture to recreate. Image 2 shows the four Kings as real, lifelike men, from left to right: '
@@ -215,11 +223,16 @@ def scene_prompt(kind, cid):
             'Do not add or change any text. Don\'t change anything else.')
 
 
+def who_is(kind, cid):
+    note = WHO_IS.get(f'{kind}-{cid}') or (WHO_IS.get(cid) if kind == 'banner' else None)
+    return note + ' ' if note else ''
+
+
 def look_scene_prompt(look, kind, cid):
     """King v2/v3/v4 banners and badges, made from the finished realistic v1 picture."""
     who, skin = MATCH[look][0], MATCH[look][1]
     lineup = (f'In image 1 the Kings are, from left to right: {", ".join("the King of " + s for s in m.LINEUPS[cid])}. '
-              if cid in m.LINEUPS else '') + (WHO_IS[cid] + ' ' if cid in WHO_IS else '')
+              if cid in m.LINEUPS else '') + who_is(kind, cid)
     frame = ('Keep the transparent background and the badge shape exactly as in image 1. ' if kind == 'badge'
              else 'Keep the same wide framing and size. ')
     return ('Image 1 is the picture to recreate. Image 2 shows the four Kings of this set as real, lifelike men, from left to '
@@ -229,7 +242,8 @@ def look_scene_prompt(look, kind, cid):
             'heads (crowns, caps, sunglasses), and the same realistic, detailed illustrated linework and crosshatching. ' + frame +
             'Change only who each King is: each King in image 1 becomes the same man as that King in image 2, with his face, '
             f'age, skin, hair and beard. Every King is {who} with a {skin} (clearly not a tanned white man), exactly as in image 2. '
-            'Tell the Kings apart by the suit symbol on their crown or clothes, or by their outfit. ' + lineup +
+            'Tell the Kings apart by the suit symbol on their crown or clothes, or by their outfit. Each man in image 1 already '
+            'looks like one of the four Kings in image 2 (by his age, hair and beard): he stays that same King. ' + lineup +
             m.NO_CROWN + KEEP_CLOTHES + 'Do not add or change any text. Don\'t change anything else.')
 
 
