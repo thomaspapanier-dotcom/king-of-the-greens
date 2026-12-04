@@ -169,9 +169,35 @@ def kings_sheet(look='v1'):
     return path
 
 
+# Who is who where the model guessed wrong on its own (checked by eye against the originals).
+WHO_IS = {
+    'clean-sheet': 'The King on the left, in the robe with spades, is the King of Spades; the King on the right is the King of Hearts.',
+    'defend-throne': 'The King is the King of Spades.',
+    'ice-cold': 'The King is the King of Clubs.',
+    'par-500': 'The King is the King of Clubs.',
+    'realm-raider': ('The King at the ship\'s wheel, in the green jacket with diamonds, is the King of Diamonds; the King on the left '
+                     'is the King of Spades; the King with the telescope is the King of Clubs; the King up on the deck is the King of Hearts.'),
+    'triple-digits': 'The King is the King of Diamonds.',
+    'untouchable': ('In image 1 the Kings are, from left to right: the King of Hearts (red tuxedo), the King of Diamonds (gold jacket), '
+                    'the King of Spades (on the throne, navy blazer) and the King of Clubs (green and white cardigan).'),
+    'long-live': ('In image 1 the Kings are, from left to right: the King of Clubs, the King of Hearts, the King of Spades and, in front, '
+                  'the King of Diamonds.'),
+    'hit-it-end-it': ('In image 1 the Kings are, from left to right: the King of Diamonds, the King of Hearts, the King of Spades '
+                      '(black jacket) and the King of Clubs.'),
+    'him': 'The King is the King of Diamonds.',
+    'birdie-100': 'The King is the King of Clubs.',
+    'new-faces': 'The King is the King of Clubs.',
+    'northeast': 'The King is the King of Spades.',
+}
+KEEP_CLOTHES = ('IMPORTANT: image 2 is only for each King\'s face, age, skin, hair and beard. Ignore the clothes in image 2 completely. '
+                'Every King wears exactly the same clothes as in image 1 (the same garments, colors, patterns, logos and accessories), '
+                'even when they are completely different from what he wears in image 2. Never swap a King\'s outfit for his outfit in '
+                'image 2. Make one single picture, not a grid or a collage. ')
+
+
 def scene_prompt(kind, cid):
     lineup = (f'In image 1 the Kings are, from left to right: {", ".join("the King of " + s for s in m.LINEUPS[cid])}. '
-              if cid in m.LINEUPS else '')
+              if cid in m.LINEUPS else '') + (WHO_IS[cid] + ' ' if cid in WHO_IS else '')
     frame = ('Keep the transparent background and the badge shape exactly as in image 1. ' if kind == 'badge'
              else 'Keep the same wide framing and size. ')
     return ('Image 1 is the picture to recreate. Image 2 shows the four Kings as real, lifelike men, from left to right: '
@@ -184,7 +210,7 @@ def scene_prompt(kind, cid):
             'Tell the Kings apart by the suit symbol on their crown or clothes, or by their outfit. ' + lineup +
             'Each King keeps the expression, attitude and pose he has in image 1. Whatever a King wears on his head stays as in '
             'image 1 (the crown always on top), except that whenever the King of Hearts wears a cap under his crown, it is a '
-            'black fitted cap facing forward. ' + m.NO_CROWN +
+            'black fitted cap facing forward. ' + m.NO_CROWN + KEEP_CLOTHES +
             'Do not add or change any text. Don\'t change anything else.')
 
 
