@@ -2023,12 +2023,13 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .home .choice.wide-choice.lb-choice.revealing { background: url('../assets/leaderboards-banner.webp') center / cover no-repeat, #0b0b0b; filter: brightness(1.08) saturate(1.1); }
 .choice.art-choice::before, .mode-art { transition: opacity 0.35s ease, filter 0.35s ease; }
 .choice > * { transition: opacity 0.3s ease; }
-/* …and the picture lifts out of its box, grows to the middle of the screen and slowly zooms in (popArt in js/app.js). */
+/* …and the picture lifts out of its box and grows to the middle of the screen, while its words crumble to dust (popArt in js/app.js). */
 .art-shade { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0); transition: background 0.45s ease, opacity 0.3s ease; pointer-events: none; }
 .art-shade.on { background: rgba(0, 0, 0, 0.62); }
-.art-pop { position: fixed; z-index: 91; overflow: hidden; pointer-events: none; background: #0b0b0b; box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+.art-pop { position: fixed; z-index: 91; pointer-events: none; background: #0b0b0b; box-shadow: 0 0 0 rgba(0, 0, 0, 0);
   transition: left 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.55s ease, box-shadow 0.55s ease, opacity 0.3s ease; }
 .art-pop.open { border-radius: 18px !important; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 214, 90, 0.55); }
-.art-pop-img { position: absolute; inset: 0; background-size: cover; background-repeat: no-repeat; transform-origin: center; transition: transform 2.6s ease-out, filter 0.5s ease; }
-.art-pop.open .art-pop-img { transform: scale(1.12); filter: brightness(1.12) saturate(1.1); }
+.art-pop-img { position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-repeat: no-repeat; transition: filter 0.5s ease; }
+.art-pop.open .art-pop-img { filter: brightness(1.12) saturate(1.1); }
+.art-pop-dust { position: absolute; pointer-events: none; }
 .art-shade.out, .art-pop.out { opacity: 0; }

@@ -3766,9 +3766,8 @@ document.addEventListener('click', (e) => {
   if (!el || el.disabled) return;
   const fn = actions[el.dataset.action];
   if (!fn) return;
-  // A menu box with a picture: the words fade away and the picture brightens for 2.5 s, then the menu opens.
+  // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    el.classList.add('revealing');
     reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 2500), pop: popArt(el) };
     return;
   }
@@ -3785,12 +3784,15 @@ function finishReveal() {
   for (const n of r.pop) { n.classList.add('out'); setTimeout(() => n.remove(), 350); } // fades into the new screen
 }
 
-/** The tapped box's picture lifts out, grows to the width of the screen in the middle and slowly zooms in,
- *  while the rest of the screen dims. Returns the added pieces, so finishReveal can fade them away. */
+/** The tapped box's picture lifts out and grows to the middle of the screen while the rest dims, and the box's words
+ *  (copied onto the picture) crumble away to dust, left to right. Returns the added pieces, so finishReveal can fade
+ *  them away. */
 function popArt(el) {
+  const r = el.getBoundingClientRect();
+  const dust = dustCanvas(el, r); // copy the words before the box starts to fade them
+  el.classList.add('revealing');
   const art = el.matches('.art-choice') ? getComputedStyle(el, '::before') : getComputedStyle(el.querySelector('.mode-art') || el);
   if (!art.backgroundImage || art.backgroundImage === 'none') return [];
-  const r = el.getBoundingClientRect();
   const shade = document.createElement('div');
   shade.className = 'art-shade';
   const pop = document.createElement('div');
@@ -3799,7 +3801,7 @@ function popArt(el) {
   img.className = 'art-pop-img';
   img.style.backgroundImage = art.backgroundImage;
   img.style.backgroundPosition = art.backgroundPosition;
-  pop.append(img);
+  pop.append(img, dust);
   Object.assign(pop.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: getComputedStyle(el).borderRadius });
   document.body.append(shade, pop);
   // Where it grows to: as wide as the screen allows (keeping the box's shape), in the middle.
@@ -3811,6 +3813,143 @@ function popArt(el) {
   pop.classList.add('open');
   shade.classList.add('on');
   return [shade, pop];
+}
+
+/** A canvas laid over the picture with the box's words, icons and tags drawn on it; after a moment they blow away as
+ *  dust (each speck drifts up and right and fades, sweeping from left to right). It stretches with the picture. */
+function dustCanvas(el, r) {
+  const S = 2; // canvas pixels per screen pixel
+  const M = 40; // room around the box for the dust to drift into
+  const W = Math.ceil((r.width + 2 * M) * S), H = Math.ceil((r.height + 2 * M) * S);
+  const cv = document.createElement('canvas');
+  cv.className = 'art-pop-dust';
+  cv.width = W;
+  cv.height = H;
+  Object.assign(cv.style, { left: `${(-M / r.width) * 100}%`, top: `${(-M / r.height) * 100}%`, width: `${((r.width + 2 * M) / r.width) * 100}%`, height: `${((r.height + 2 * M) / r.height) * 100}%` });
+  const ctx = cv.getContext('2d');
+  ctx.scale(S, S);
+  const at = (b) => [b.left - r.left + M, b.top - r.top + M];
+  const skip = (n) => n.closest('.mode-art, .mode-lock');
+  // Tags and icon tiles with a coloured background.
+  for (const n of el.querySelectorAll('*')) {
+    if (skip(n)) continue;
+    const cs = getComputedStyle(n);
+    if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none') continue;
+    const b = n.getBoundingClientRect();
+    if (!b.width) continue;
+    const [x, y] = at(b);
+    ctx.fillStyle = cs.backgroundColor;
+    ctx.beginPath();
+    ctx.roundRect(x, y, b.width, b.height, parseFloat(cs.borderTopLeftRadius) || 0);
+    ctx.fill();
+  }
+  // The words, one at a time where they sit on screen.
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  ctx.textBaseline = 'middle';
+  for (let t; (t = walk.nextNode());) {
+    const p = t.parentElement;
+    if (!p || skip(p)) continue;
+    const cs = getComputedStyle(p);
+    ctx.font = cs.font || `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    ctx.fillStyle = cs.color;
+    ctx.globalAlpha = parseFloat(cs.opacity) || 1;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+    ctx.shadowBlur = 3;
+    for (const m of t.data.matchAll(/\S+/g)) {
+      range.setStart(t, m.index);
+      range.setEnd(t, m.index + m[0].length);
+      const b = range.getClientRects()[0];
+      if (!b) continue;
+      const [x, y] = at(b);
+      ctx.fillText(m[0], x, y + b.height / 2);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  // The little icons (drawn from their SVG, which takes a moment to load).
+  const icons = [...el.querySelectorAll('svg')].filter((s) => !skip(s)).map((svg) => new Promise((done) => {
+    const b = svg.getBoundingClientRect();
+    const copy = svg.cloneNode(true);
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('width', b.width);
+    copy.setAttribute('height', b.height);
+    copy.style.color = getComputedStyle(svg).color;
+    const im = new Image();
+    im.onload = () => { const [x, y] = at(b); ctx.drawImage(im, x, y, b.width, b.height); done(); };
+    im.onerror = done;
+    im.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
+  }));
+  Promise.race([Promise.all(icons), new Promise((ok) => setTimeout(ok, 300))]).then(() => setTimeout(() => blowAway(cv, ctx, W, H), 120));
+  return cv;
+}
+
+function blowAway(cv, ctx, W, H) {
+  if (!cv.isConnected) return;
+  const src = ctx.getImageData(0, 0, W, H).data;
+  const B = 2; // each speck is a 2×2 block of the drawing, so before it flies it looks exactly like the words
+  const specks = [];
+  for (let y = 0; y < H; y += B) {
+    for (let x = 0; x < W; x += B) {
+      let any = false;
+      const px = new Uint8ClampedArray(B * B * 4);
+      for (let j = 0; j < B; j++) {
+        for (let i = 0; i < B; i++) {
+          if (x + i >= W || y + j >= H) continue;
+          const k = ((y + j) * W + x + i) * 4;
+          if (src[k + 3] > 6) any = true;
+          px.set(src.subarray(k, k + 4), (j * B + i) * 4);
+        }
+      }
+      if (!any) continue;
+      const life = 900 + Math.random() * 700;
+      specks.push({
+        x, y, px, life,
+        wait: (x / W) * 650 + Math.random() * 300, // sweeps from left to right
+        vx: ((30 + Math.random() * 70) * 2) / life,
+        vy: (-(20 + Math.random() * 70) * 2) / life,
+        wob: Math.random() * 6, ph: Math.random() * 6.28,
+      });
+    }
+  }
+  const out = ctx.createImageData(W, H);
+  const o = out.data;
+  const t0 = performance.now();
+  const frame = (now) => {
+    if (!cv.isConnected) return;
+    const t = now - t0;
+    o.fill(0);
+    let left = 0;
+    for (const s of specks) {
+      const e = t - s.wait;
+      if (e > s.life) continue;
+      left++;
+      let a = 1, X = s.x, Y = s.y;
+      if (e > 0) {
+        const k = e / s.life;
+        a = 1 - k * k;
+        X += s.vx * e + Math.sin(s.ph + e * 0.006) * s.wob;
+        Y += s.vy * e;
+      }
+      X = Math.round(X);
+      Y = Math.round(Y);
+      for (let j = 0; j < B; j++) {
+        for (let i = 0; i < B; i++) {
+          const xx = X + i, yy = Y + j;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const q = (j * B + i) * 4;
+          const al = s.px[q + 3] * a;
+          if (al < 1) continue;
+          const k = (yy * W + xx) * 4;
+          o[k] = s.px[q]; o[k + 1] = s.px[q + 1]; o[k + 2] = s.px[q + 2]; o[k + 3] = al;
+        }
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    if (left) requestAnimationFrame(frame);
+    else cv.remove();
+  };
+  requestAnimationFrame(frame);
 }
 
 /** Shrink a chosen photo to a small square so it fits in the phone's storage. */
