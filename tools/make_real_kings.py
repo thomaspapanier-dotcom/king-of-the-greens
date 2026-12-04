@@ -30,6 +30,33 @@ WHO = ('The four Kings keep their personalities: Spades is polished old money an
        'competitive, Clubs is laid-back and easygoing, and Diamonds has streetwear swagger. ')
 
 
+# Each King is his own man: different ages, faces, hair and beards, so they don't all look alike.
+LOOK = {
+    'spades': ('He is about 65, polished old money and a little smug: silver-white hair combed neatly back, a short, neatly '
+               'trimmed white beard and a groomed, waxed white mustache, fine aristocratic features and sharp light eyes.'),
+    'clubs': ('He is about 58, laid-back and easygoing: long, loose, wavy white beach hair down to his shoulders, a big bushy '
+              'white beard, deeply sun-tanned weathered skin and deep laugh lines.'),
+    'hearts': ('He is about 40: short dark brown hair just starting to gray at the temples, a short dark stubble beard, a strong '
+               'jaw, a furrowed brow and an intense, competitive focus.'),
+    'diamonds': ('He is about 28, the youngest King, with streetwear swagger: a young, smooth face, bleached platinum-blond hair '
+                 'that is short on the sides, a thin mustache and a neat short goatee, and a confident, cocky look.'),
+}
+
+
+def card_prompt(suit):
+    return ('Image 1 is the playing card to recreate. Image 2 is a Queen card from the same deck, showing the realistic, '
+            'lifelike illustrated style to match.\n'
+            'Recreate image 1 exactly: the same composition and framing, the same scene, background, lighting and colors, '
+            'every object, his outfit with its logos, patches and patterns, his pose, gesture and where he is looking, '
+            'the card border, the corner letters and suit symbols, and the same detailed illustrated linework and crosshatching. '
+            'Everything on his head stays exactly as in image 1: the crown, and any backwards cap worn under the crown or '
+            'anything resting on the crown. '
+            'Change only the King himself: redraw him as a real, lifelike white man instead of a stylized playing-card face, '
+            'as lifelike as the Queen in image 2, with a real individual face, real hair and beard with natural texture, '
+            f'and realistic hands and body. {LOOK[suit]} '
+            'Do not add or change any text. Don\'t change anything else.')
+
+
 def prompt(kind):
     keep = ('the card border, the corner letters and suit symbols, ' if kind == 'card' else '')
     crowd = ('' if kind == 'card' else 'Only the figures wearing a crown are Kings. Everyone without a crown stays exactly as in image 1. ')
@@ -54,10 +81,12 @@ def source(name):
 def run(key, name):
     kind, src = source(name)
     size = {'banner': '1536x1024', 'badge': '1024x1024', 'card': '1024x1536'}[kind]
-    fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': prompt(kind), 'size': size, 'quality': 'high', 'output_format': 'png', 'n': '1'}
+    text = card_prompt(name.split('-', 1)[1]) if kind == 'card' else prompt(kind)
+    fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': text, 'size': size, 'quality': 'high', 'output_format': 'png', 'n': '1'}
     if kind == 'badge':
         fields['background'] = 'transparent'
-    body, ctype = m.multipart(fields, [('image[]', src), ('image[]', EXAMPLE), ('image[]', STYLE)])
+    refs = [STYLE] if kind == 'card' else [EXAMPLE, STYLE]
+    body, ctype = m.multipart(fields, [('image[]', src)] + [('image[]', r) for r in refs])
     req = urllib.request.Request(m.API, data=body, method='POST', headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
     with urllib.request.urlopen(req, timeout=600) as r:
         res = json.loads(r.read())
