@@ -18,7 +18,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **West Coast, Best Coast** · Common: Make a Long putt from the West tee in Compass Putt.
 - **East Coast, Beast Coast** · Common: Make a Long putt from the East tee in Compass Putt.
 - **The Deep South** · Common: Make a Long putt from the South tee in Compass Putt.
-- **Never Lost** · Rare: Earn all four Compass Putt challenges: North, East, South and West.
+- **Never Lost** · Rare: Earn all four Compass Putt conquests: North, East, South and West.
 
 ### Firsts
 

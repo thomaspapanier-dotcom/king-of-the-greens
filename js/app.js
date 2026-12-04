@@ -517,9 +517,9 @@ function viewHome() {
           <span class="choice-title">How to play</span>
           <span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span>
         </button>
-        <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Challenges">
+        <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Conquests">
           <img class="challenges-art" src="assets/neon-suits.webp" alt="" draggable="false">
-          <span class="sq-label">Challenges</span>
+          <span class="sq-label">Conquests</span>
           <span class="sq-count">${loyaltyEarned().size} of ${CH.CHALLENGES.length} unlocked</span>
         </button>
         ${cardsHomeBox()}
@@ -1847,7 +1847,7 @@ function viewMe() {
       <span><small>Wins</small><b>28</b></span>
       <span><small>Last 10</small><b><i class="w">6</i>-<i class="l">4</i></b></span>
     </div>
-    <p class="muted small">Ranked numbers are an example until ranked play goes live. Change your banner on Challenges and your name in <button class="link" data-action="nav" data-view="settings">Settings</button>.</p>
+    <p class="muted small">Ranked numbers are an example until ranked play goes live. Change your banner on Conquests and your name in <button class="link" data-action="nav" data-view="settings">Settings</button>.</p>
     <div class="section-head"><h2>Your stats</h2><span class="muted small">from games on this phone</span></div>
     ${me ? playerStatsHtml(me) : `<section class="card"><p>Your stats show up here once you play. Add yourself as a player named <b>${esc(dn2.main)}</b> when you start a game (or match the name in Settings), and every finished game counts.</p></section>`}
   </main>`;
@@ -2432,7 +2432,7 @@ function nextLoyalty(days) {
 }
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
 /** The boosting warning, shown wherever you can switch House. */
-const BOOST_NOTE = `Once you’re Sworn, switching House means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting in your new House. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from challenges.`;
+const BOOST_NOTE = `Once you’re Sworn, switching House means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting in your new House. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from conquests.`;
 /** Your Sworn status, with how far along you are. */
 let swornShownAt = 0;
 function swornBox() {
@@ -2460,7 +2460,7 @@ function swornBox() {
     bar = 100;
     lines = [
       `${plural(s.days, 'day')} in the House. ${s.cardEarned ? 'Your card is face up in your Cards Collected.' : `Your new look turns face up in ${plural(s.cardLeft, 'day')}.`}`,
-      (() => { const n = nextLoyalty(s.days); return n ? `Next House Loyalty challenge: <b>${esc(n.ch.name)}</b> (${CH.RARITY[n.ch.rarity].label}) at ${n.days} days, ${plural(n.days - s.days, 'day')} to go.` : 'You’ve earned every House Loyalty challenge for this House.'; })(),
+      (() => { const n = nextLoyalty(s.days); return n ? `Next House Loyalty conquest: <b>${esc(n.ch.name)}</b> (${CH.RARITY[n.ch.rarity].label}) at ${n.days} days, ${plural(n.days - s.days, 'day')} to go.` : 'You’ve earned every House Loyalty conquest for this House.'; })(),
       s.periodMatches >= ACTIVE_MATCHES
         ? `This ${PERIOD_DAYS}-day period: ${ACTIVE_MATCHES} of ${ACTIVE_MATCHES} matches played ✓. The next period starts in ${plural(s.periodDaysLeft, 'day')}.`
         : `Stay Sworn: play ${plural(ACTIVE_MATCHES - s.periodMatches, 'more match')} in the next ${plural(s.periodDaysLeft, 'day')} (${s.periodMatches} of ${ACTIVE_MATCHES} so far this period).`,
@@ -2745,7 +2745,7 @@ function viewHouse() {
     return `${topbar('House Loyalty')}
   <main class="page house-page">
     <h2 class="house-title">Choose your House</h2>
-    <p class="muted">Every House plays the same game. Your House is your suit: it’s on your card, and it decides which House Loyalty challenges you can earn. Tap one to read its legend.</p>
+    <p class="muted">Every House plays the same game. Your House is your suit: it’s on your card, and it decides which House Loyalty conquests you can earn. Tap one to read its legend.</p>
     <div class="house-opts">${DECK_SUITS.map(option).join('')}</div>
     <p class="muted small">${BOOST_NOTE}</p>
   </main>${confirm}`;
@@ -2757,10 +2757,10 @@ function viewHouse() {
       <div><b>${Ruler} of ${SUIT_NAME[h]}</b><p class="legend">${legendOf(h)}</p></div>
     </section>
     ${swornBox()}
-    <div class="section-head"><h2>House Loyalty challenges</h2></div>
+    <div class="section-head"><h2>House Loyalty conquests</h2></div>
     <p class="muted small">Five of them for the House of ${SUIT_NAME[h]}, earned by your days in the House. Earned ones stay yours, even if you switch.</p>
     <div class="house-chs">${tiles}</div>
-    <button class="btn wide" data-action="nav" data-view="challenges">All challenges</button>
+    <button class="btn wide" data-action="nav" data-view="challenges">All conquests</button>
     <div class="section-head"><h2>Switch House</h2></div>
     <p class="muted small">${s.sworn ? `You’re Sworn, so switching means a ${SWITCH_WAIT_DAYS}-day wait before your days count in your new House.` : 'You’re not Sworn yet, so switching just starts your days over.'}</p>
     <div class="house-opts three">${others.map(option).join('')}</div>
@@ -2800,7 +2800,7 @@ function chGroups(view) {
   if (view === 'rarity') {
     return Object.entries(CH.RARITY).map(([r, info]) => {
       const list = CH.CHALLENGES.filter((ch) => ch.rarity === r).sort(byName);
-      return { key: `rarity:${r}`, title: `<span style="color:${info.color}">${info.label}</span> Challenges`, list, sub: `${list.length}` };
+      return { key: `rarity:${r}`, title: `<span style="color:${info.color}">${info.label}</span> Conquests`, list, sub: `${list.length}` };
     });
   }
   const fits = (ch) => view === 'type' || CH.playOf(ch) === 'any' || CH.playOf(ch) === view;
@@ -2810,7 +2810,7 @@ function chGroups(view) {
       const mine = myHouse();
       list = [...list.filter((ch) => ch.suit === mine), ...list.filter((ch) => ch.suit !== mine)];
     }
-    return { key: `${view}:${sec}`, title: `${esc(sec)} Challenges`, list, sub: `${list[0]?.mode === 'Ranked' ? 'Ranked · ' : ''}${list.length}` };
+    return { key: `${view}:${sec}`, title: `${esc(sec)} Conquests`, list, sub: `${list[0]?.mode === 'Ranked' ? 'Ranked · ' : ''}${list.length}` };
   }).filter((g) => g.list.length);
 }
 
@@ -2825,8 +2825,8 @@ function viewChallenges() {
   const view = getPref('kog.chView', 'type');
   const opened = chOpened();
   const viewNote = {
-    solo: 'Challenges you can earn playing on your own: solo ranked matches (1 v 1 or 1v1v1) and Compass Putt.',
-    duo: 'Challenges you can earn in ranked duos (2 v 2), including the ones only duos can get.',
+    solo: 'Conquests you can earn playing on your own: solo ranked matches (1 v 1 or 1v1v1) and Compass Putt.',
+    duo: 'Conquests you can earn in ranked duos (2 v 2), including the ones only duos can get.',
   }[view];
   const sections = chGroups(view).map(({ key, title, list, sub }) => {
     const shut = !opened.includes(key);
@@ -2834,7 +2834,7 @@ function viewChallenges() {
       <h2>${title}</h2>
       <span class="ch-head-right"><span class="muted small">${sub}</span><span class="ch-chev" aria-hidden="true">${ICON.chevron}</span></span>
     </button>
-    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked challenge'}">${challengeTile(ch, isDone(ch))}</button>`).join('')}</div>`;
+    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}</button>`).join('')}</div>`;
   }).join('');
   const open = ui.chOpen ? CH.CHALLENGES.find((x) => x.id === ui.chOpen) : null;
   const sheet = open ? `<div class="ch-pop" data-action="ch-close">
@@ -2863,20 +2863,21 @@ function viewChallenges() {
       <button class="btn primary wide" data-action="ch-close">Close</button>
     </section>
   </div>` : '';
-  return `${topbar('Challenges')}
+  return `${topbar('Conquests')}
   <main class="page challenges-page">
     <section class="ch-stage ${intro ? 'intro' : 'done'}" aria-label="The four Kings">
       ${intro ? '<div class="ch-neon" aria-hidden="true"><img class="nl" src="assets/neon-left.webp" alt="" draggable="false"><img class="nr" src="assets/neon-right.webp" alt="" draggable="false"></div>' : ''}
-      <div class="ch-cards">${['spades', 'hearts', 'clubs', 'diamonds'].map((k) => `<button class="ch-card" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)}"><img src="${TN.art(`assets/cards/king-${k}.webp`)}" alt="" draggable="false"></button>`).join('')}</div>
+      <div class="ch-cards">${['spades', 'hearts', 'clubs', 'diamonds'].map((k) => `<button class="ch-card" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck"><img src="${TN.art(`assets/cards/king-${k}.webp`)}" alt="" draggable="false"></button>`).join('')}</div>
+      <p class="ch-deck-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>
     </section>
     <div class="ch-body ${intro ? 'intro' : ''}">
     <section class="card ch-intro">
-      <p>Every challenge earns a <b>badge</b> and a <b>banner</b>. Wear them together or mix and match. Almost all of them come from <b>ranked</b>, where both players confirm the score, so nobody can fake them.</p>
+      <p>Every conquest earns a <b>badge</b> and a <b>banner</b>. Wear them together or mix and match. Almost all of them come from <b>ranked</b>, where both players confirm the score, so nobody can fake them.</p>
       <div class="ch-legend">${Object.keys(CH.RARITY).map(rarityInk).join('<span class="ch-dot">·</span>')}</div>
       <div class="ch-progress"><b>${preview ? total : CH.CHALLENGES.filter(isDone).length}</b> of ${total} unlocked</div>
       <label class="switch-row compact"><input type="checkbox" data-ch-preview="1" ${preview ? 'checked' : ''}><span><b>Preview them unlocked</b><span class="muted small">Light everything up to see the art. Real progress comes with accounts.</span></span></label>
     </section>
-    <div class="seg-wide ch-views" role="group" aria-label="Show challenges by">${CH_VIEWS.map(([v, label]) => `<button class="seg-opt" data-action="ch-view" data-v="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}</div>
+    <div class="seg-wide ch-views" role="group" aria-label="Show conquests by">${CH_VIEWS.map(([v, label]) => `<button class="seg-opt" data-action="ch-view" data-v="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}</div>
     ${viewNote ? `<p class="muted small ch-view-note">${viewNote}</p>` : ''}
     ${sections}
     </div>

@@ -41,7 +41,7 @@ export const CHALLENGES = [
     'The King of Hearts rising out of flames, smoke curling around his crown like horns.',
     'The suited Kings rising from a fiery, smoky underworld onto a scorched practice green.'),
   c('compass-rose', 'Compass Putt', 'Compass Putt', 'rare', 'spades', 'Never Lost',
-    'Earn all four Compass Putt challenges: North, East, South and West.',
+    'Earn all four Compass Putt conquests: North, East, South and West.',
     'A golden compass rose with a crown at North and the four suits at the four points.',
     'An old treasure map of a golf course with a dotted putt line and a suited King at each compass point.'),
 
