@@ -1498,7 +1498,7 @@ function scPlayerCard(g, person) {
   const rank = RK.RANKS.find((r) => r.name === c.rank);
   return `<div class="sc-card${c.me ? ' me' : ''}">
     <img class="sc-card-bn" src="${TN.art(`assets/challenges/banner-${c.art}.webp`)}" alt="" draggable="false">
-    <span class="sc-card-plate"><img class="sc-card-badge" src="${TN.art(`assets/challenges/badge-${c.art}.webp`)}" alt="" draggable="false">${rankBadge(rank, 30)}<span class="sc-card-name">${esc(person.name)}${c.me ? ' <em class="you">you</em>' : ''}</span>${WR.winBall(WR.levelFor(c.pct, 100), 24)}</span>
+    <span class="sc-card-plate"><img class="sc-card-badge" src="${TN.art(`assets/challenges/badge-${c.art}.webp`)}" alt="" draggable="false">${rankBadge(rank, 30)}<span class="sc-card-name">${esc(person.name)}${c.me ? ' <em class="you">you</em>' : ''}</span>${WR.winBall(WR.levelFor(c.pct, 100), 24, '', c.me ? WR.mySuit() : WR.sampleSuit(person.name))}</span>
   </div>`;
 }
 
@@ -1812,7 +1812,7 @@ function viewMe() {
         <img class="me-badge" src="${TN.art('assets/challenges/badge-west.webp')}" alt="" draggable="false">
         ${rankBadge(gold2, 46)}
         <span class="me-name"><b>${esc(dn2.main)}</b>${dn2.sub ? `<small>${esc(dn2.sub)}</small>` : ''}<span>Gold II · Florida Kingdom</span></span>
-        <span class="me-win">${WR.winBall(WR.levelFor(59, 100), 40)}<small>59% wins</small></span>
+        <span class="me-win">${WR.myBall(WR.levelFor(59, 100), 40)}<small>59% wins</small></span>
       </div>
     </section>
     <div class="me-ranked">
@@ -2153,7 +2153,7 @@ function viewRanked() {
     <div class="section-head"><h2>The ladder</h2><span class="muted small">MMR to reach each rank</span></div>
     <div class="rk-ladder">${ladder}</div>
 
-    <button class="btn wide wb-button" data-action="nav" data-view="winballs">${WR.winBall(WR.LEVELS[7], 30)} Win % Breakdown</button>
+    <button class="btn wide wb-button" data-action="nav" data-view="winballs">${WR.myBall(WR.LEVELS[7], 30)} Win % Breakdown</button>
     <div class="section-head"><h2>How ranked works</h2></div>
     <ul class="rk-rules">
       <li><b>Placements:</b> everyone starts the season Unranked. Your first ${RK.PLACEMENT_MATCHES} ranked matches move your rating a lot, then your badge appears.</li>
@@ -2170,10 +2170,10 @@ function viewRanked() {
 
 // ---------- nameplate: [badge] [rank] gamertag [win % ball], all on a banner ----------
 /** A signed-in player's nameplate. The rank resets each season; the win % ball never does. */
-function nameplate(pf, cls = '', { badge = cls === 'big' ? 30 : 18, ball = '0.85em' } = {}) {
+function nameplate(pf, cls = '', { badge = cls === 'big' ? 30 : 18, ball = '0.85em', suit = '' } = {}) {
   const rank = pf.ranked_rank_index != null ? RK.RANKS[pf.ranked_rank_index] : null;
   const level = WR.levelFor(pf.ranked_wins || 0, pf.ranked_games || 0);
-  return `<span class="nameplate np ${bannerClass(pf.banner)} ${cls}">${badgeHtml(pf.badge, Math.round(badge * 1.02))}${rankBadge(rank, badge)}<b>${esc(pf.gamertag)}</b>${WR.winCrown(level, ball)}${pf.id_verified ? '<span class="check" title="Verified">✓</span>' : ''}</span>`;
+  return `<span class="nameplate np ${bannerClass(pf.banner)} ${cls}">${badgeHtml(pf.badge, Math.round(badge * 1.02))}${rankBadge(rank, badge)}<b>${esc(pf.gamertag)}</b>${WR.winBall(level, ball, '', pf.house || suit)}${pf.id_verified ? '<span class="check" title="Verified">✓</span>' : ''}</span>`;
 }
 
 /** Games played against other people (any mode) and how many this person won. */
@@ -2208,7 +2208,7 @@ function winSection(overall, ranked) {
   return `<div class="section-head"><h2>Win %</h2><button class="link" data-action="nav" data-view="winballs">How the golf balls are earned</button></div>
   <div class="win-grid">
     <div class="pct-tile win-tile">
-      ${WR.winCrown(level, 46)}
+      ${WR.myBall(level, 46)}
       <div class="pct-label">Ranked</div>
       <div class="pct-val">${pct(ranked.wins, ranked.games)}</div>
       <div class="pct-sub">${rankedNote}</div>
@@ -2223,15 +2223,15 @@ function winSection(overall, ranked) {
 
 function viewWinBalls() {
   const rows = WR.LEVELS.map((l) => `<li>
-      ${WR.winCrown(l, 44)}
+      ${WR.myBall(l, 44)}
       <span class="board-name">${l.name}</span>
       <span class="wb-min">${l.min === null ? `first ${WR.MIN_RANKED_GAMES} matches` : `${l.min}%+`}</span>
     </li>`).join('');
   const example = { gamertag: 'Tommy P.', ranked_rank_index: RK.RANKS.find((r) => r.name === 'Gold II').index, ranked_wins: 61, ranked_games: 100, badge: 'kog', banner: 'felt' };
   return `${topbar('Win % Breakdown', 'ranked')}
   <main class="page">
-    <p>The golf ball at the end of your nameplate shows your <b>ranked win %</b> across every season. Ranks reset every 4 months; the ball never does. It’s a flex that sticks.</p>
-    <section class="card np-example"><div class="eyebrow">How it looks</div>${nameplate(example, 'big', { badge: 34, ball: '1.2em' })}<p class="muted small">Badge, Gold II rank, name and an orange ball for winning 61% of ranked matches, all on a banner.</p></section>
+    <p>The golf ball at the end of your nameplate shows your <b>ranked win %</b> across every season. Ranks reset every 4 months; the ball never does. It’s a flex that sticks, and it wears your House’s suit.</p>
+    <section class="card np-example"><div class="eyebrow">How it looks</div>${nameplate(example, 'big', { badge: 34, ball: '1.2em', suit: WR.mySuit() || 'spades' })}<p class="muted small">Badge, Gold II rank, name and an orange ball for winning 61% of ranked matches, all on a banner.</p></section>
     <ol class="board plain wb-table">${rows}</ol>
     <ul class="rk-rules">
       <li>Only <b>ranked</b> matches count. Your overall win % shows on your profile but doesn’t earn a color.</li>
@@ -2921,7 +2921,7 @@ function profileBox() {
         <img class="pb-badge" src="${TN.art('assets/challenges/badge-west.webp')}" alt="" draggable="false">
         ${rankBadge(gold2, 40)}
         <span class="pb-name"><b class="pb-tag">${esc(dn.main)}</b>${dn.sub ? `<small class="pb-sub">${esc(dn.sub)}</small>` : ''}</span>
-        ${WR.winBall(WR.levelFor(59, 100), 34)}
+        ${WR.myBall(WR.levelFor(59, 100), 34)}
       </span>
     </div>
     <p class="pb-note">Tap your card for your profile and stats · choose how your name shows in <button class="link" data-action="nav" data-view="settings">Settings</button></p>`;
@@ -2929,12 +2929,12 @@ function profileBox() {
   let inner;
   let sub;
   if (pf) {
-    inner = `${pf.avatar_url ? `<img class="pb-avatar" src="${esc(pf.avatar_url)}" alt="">` : ''}${nameplate(pf, 'big', { badge: 30, ball: '1.05em' })}`;
+    inner = `${pf.avatar_url ? `<img class="pb-avatar" src="${esc(pf.avatar_url)}" alt="">` : ''}${nameplate(pf, 'big', { badge: 30, ball: '1.05em', suit: WR.mySuit() })}`;
     sub = 'Your profile and stats';
   } else {
     // Signed out (or accounts not switched on yet): show the empty slots so it's clear what goes here.
     const label = !A.accountsAvailable() ? 'Your gamertag' : A.currentUser() ? 'Pick your gamertag' : 'Sign in';
-    inner = `<span class="nameplate np ${bannerClass()} big">${badgeHtml('kog', 32)}${rankBadge(null, 30)}<b>${label}</b>${WR.winCrown(WR.LEVELS[0], '1.05em')}</span>`;
+    inner = `<span class="nameplate np ${bannerClass()} big">${badgeHtml('kog', 32)}${rankBadge(null, 30)}<b>${label}</b>${WR.myBall(WR.LEVELS[0], '1.05em')}</span>`;
     sub = A.accountsAvailable() ? 'Your profile and stats' : 'Accounts turn on with the KOG server';
   }
   return `<div class="profile-box">
@@ -3011,7 +3011,7 @@ function viewAccount() {
     <section class="profile-head">
       ${pf.avatar_url ? `<img class="avatar photo xl" src="${esc(pf.avatar_url)}" alt="">` : `<span class="avatar xl">${esc(pf.gamertag.slice(0, 1).toUpperCase())}</span>`}
       <div>
-        <div class="acct-tag">${nameplate(pf, 'big')}</div>
+        <div class="acct-tag">${nameplate(pf, 'big', { suit: WR.mySuit() })}</div>
         <div class="muted small">${pf.phone_verified ? '✓ Phone-verified' : 'Not phone-verified yet'}</div>
         <div class="profile-actions" style="margin-top:8px">
           <label class="btn small-btn">${pf.avatar_url ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" class="visually-hidden" data-account-photo="1"></label>

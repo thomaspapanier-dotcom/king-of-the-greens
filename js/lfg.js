@@ -17,6 +17,7 @@ export const rankByName = (name) => RK.RANKS.find((r) => r.name === name);
 // (Tommy Papanier) or a nickname with their first name small underneath (TJ2Cozy / Tommy).
 // `tag` is how the name reads in sentences; `sub` is the small first name under a nickname.
 // `art` is the challenge whose badge and banner they're wearing.
+const suitOf = (p) => (p.me ? WR.mySuit() : WR.sampleSuit(p.tag));
 const P = (tag, sub, rank, pct, art, kingdom) => ({ tag, sub, rank: rankByName(rank), pct, art, kingdom });
 export const ME = { tag: 'TJ2Cozy', sub: 'Tommy', rank: RK.rankFor(1447), pct: 52, me: true, art: 'west', kingdom: 'FL' }; // same example as the Current rank panel
 export const PEOPLE = {
@@ -72,7 +73,7 @@ export function playerSheetHtml(id) {
       <div class="pl-id">
         ${rankBadge(p.rank, 44)}
         <div class="pl-who">${nameHtml(p)}<span>${esc(p.rank.name)}${p.kingdom ? ` · ${esc(KINGDOM_NAME(p.kingdom))}` : ''}</span></div>
-        <div class="pl-win">${WR.winBall(level, 40)}<small>${p.pct}% wins</small></div>
+        <div class="pl-win">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct}% wins</small></div>
       </div>
       ${ch ? `<p class="muted small pl-wearing">Wearing the <b>${esc(ch.name)}</b> badge and banner.</p>` : ''}
       <button class="btn primary wide" data-action="ch-close">Close</button>
@@ -95,7 +96,7 @@ const bannerStyle = (p) => (p.art ? ` style="background-image:linear-gradient(90
 export function plate(p, { badge = 20, ball = 15, check = false } = {}) {
   const level = WR.levelFor(p.pct, 100);
   const tap = p.id ? ` data-action="player-open" data-v="${p.id}" role="button" tabindex="0" aria-label="Open ${esc(p.tag)}’s player card"` : '';
-  return `<span class="lf-plate np ${bannerCls(p)}${p.me ? ' me' : ''}"${bannerStyle(p)}${tap}>${badgeImg(p, badge)}${rankBadge(p.rank, badge)}${nameHtml(p)}${WR.winBall(level, ball + 2)}${check ? '<span class="check" title="Verified">✓</span>' : ''}</span>`;
+  return `<span class="lf-plate np ${bannerCls(p)}${p.me ? ' me' : ''}"${bannerStyle(p)}${tap}>${badgeImg(p, badge)}${rankBadge(p.rank, badge)}${nameHtml(p)}${WR.winBall(level, ball + 2, '', suitOf(p))}${check ? '<span class="check" title="Verified">✓</span>' : ''}</span>`;
 }
 
 // ---------- courses near the user (example distances) ----------
@@ -327,7 +328,7 @@ function annotatedPlate(p) {
       ${part(badgeImg(p, 26), 'Badge', true)}
       ${part(rankBadge(p.rank, 20), 'Rank', false)}
       ${part(nameHtml(p), 'Name', true)}
-      ${part(WR.winBall(level, 20), 'Win %', false)}
+      ${part(WR.winBall(level, 20, '', suitOf(p)), 'Win %', false)}
     </span>
     <div class="an-bracket"><span>Banner (the background)</span></div>
   </div>`;
