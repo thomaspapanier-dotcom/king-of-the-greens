@@ -2647,11 +2647,12 @@ function challengeTile(ch, on, cls = '') {
   const lock = on ? '' : `<span class="ch-lock">${ICON.lock}</span>`;
   // The challenge's name across its banner (left off the big full-banner view in the details).
   const title = cls.includes('big') ? '' : `<span class="ch-name ink-glow-${ch.rarity}">${esc(ch.name)}</span>`;
-  if (CH.ART.has(ch.id)) {
+  if (CH.hasArt(ch)) {
+    const id = CH.artId(ch);
     return `<span class="ch-art rar-${ch.rarity} ${on ? 'on' : 'locked'} ${cls}">
-    <img class="ch-bg" src="${TN.art(`assets/challenges/banner-${ch.id}.webp`)}" alt="" loading="lazy" draggable="false">
-    <img class="ch-bn" src="${TN.art(`assets/challenges/banner-${ch.id}.webp`)}" alt="" loading="lazy" draggable="false">
-    <img class="ch-bd" src="${TN.art(`assets/challenges/badge-${ch.id}.webp`)}" alt="" loading="lazy" draggable="false">
+    <img class="ch-bg" src="${TN.art(`assets/challenges/banner-${id}.webp`)}" alt="" loading="lazy" draggable="false">
+    <img class="ch-bn" src="${TN.art(`assets/challenges/banner-${id}.webp`)}" alt="" loading="lazy" draggable="false">
+    <img class="ch-bd" src="${TN.art(`assets/challenges/badge-${id}.webp`)}" alt="" loading="lazy" draggable="false">
     ${title}${lock}
   </span>`;
   }
@@ -2760,7 +2761,7 @@ function artPicks() {
 function versionPicker(ch) {
   if (CH.NO_ROYALS.has(ch.id)) return '';
   const cur = TN.pickFor(ch.id);
-  const banner = `assets/challenges/banner-${ch.id}.webp`;
+  const banner = `assets/challenges/banner-${CH.artId(ch)}.webp`;
   const opt = ([v]) => {
     const ready = TN.hasVersion(banner, v);
     return `<button class="ver-opt" data-action="art-pick" data-v="${v}" data-id="${ch.id}" aria-pressed="${cur === v}" ${ready ? '' : 'disabled'}>

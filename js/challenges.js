@@ -537,6 +537,11 @@ export const playOf = (ch) => (DUO_ONLY.has(ch.id) ? 'duo' : SOLO_ONLY.has(ch.id
 
 // House Loyalty: the days each one needs, and making the set read for the player's own House.
 export const LOYALTY_DAYS = { 'sworn-in': 30, 'true-colors': 60, 'house-proud': 90, pillar: 180, forever: 365 };
+/** House Loyalty art is painted once per House ("<id>-<house>"); filled in by tools/add_loyalty_art.py. */
+export const LOYALTY_ART = new Set(['sworn-in-spades', 'true-colors-spades', 'house-proud-spades', 'pillar-spades', 'forever-spades', 'sworn-in-hearts', 'true-colors-hearts', 'house-proud-hearts', 'pillar-hearts', 'forever-hearts', 'sworn-in-clubs', 'true-colors-clubs', 'house-proud-clubs', 'pillar-clubs', 'forever-clubs', 'sworn-in-diamonds', 'true-colors-diamonds', 'house-proud-diamonds', 'pillar-diamonds', 'forever-diamonds']);
+/** The art file name for a challenge: House Loyalty ones use your House's version. */
+export const artId = (ch) => (LOYALTY_DAYS[ch.id] ? `${ch.id}-${ch.suit}` : ch.id);
+export const hasArt = (ch) => (LOYALTY_DAYS[ch.id] ? LOYALTY_ART.has(artId(ch)) : ART.has(ch.id));
 const LOYALTY_TEXT = Object.fromEntries(CHALLENGES.filter((x) => LOYALTY_DAYS[x.id]).map((x) => [x.id, { ...x }]));
 /** Show the House Loyalty set for this House ('hearts' …): its suit, and the House name in its name and art notes. */
 export function setLoyaltyHouse(house) {

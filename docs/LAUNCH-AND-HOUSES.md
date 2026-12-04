@@ -111,7 +111,7 @@ These four rules are enough to make any House challenge safe, so we can be as cr
 - **Your own card turns face up once you're Sworn and have held that card 15 days.** Changing your look (or, in the beta, King or Queen) restarts the 15 days for your card but keeps you Sworn.
 - **Earned stays earned.** A card that turned face up is saved, so switching later never takes it away.
 - Players from before this start at day 0, and their own card went back face down.
-- **The five House Loyalty challenges are in the app** (Challenges → House Loyalty), named for your House ("Forever Hearts"). They're earned for real from your days, and saved: if a missed 120-day period starts your days over, your badges and banners stay. Their art is still to make (one set per House; prompts in [CHALLENGE-PROMPTS.md](CHALLENGE-PROMPTS.md)).
+- **The five House Loyalty challenges are in the app** (Challenges → House Loyalty), named for your House ("Forever Hearts"). They're earned for real from your days, and saved: if a missed 120-day period starts your days over, your badges and banners stay. Each House has its own art (King versions only so far; made with `tools/make_loyalty_art.py`, brought in with `tools/add_loyalty_art.py`).
 - Not built yet: House challenges counting only Sworn opponents. It needs accounts and ranked play, and the dates live on the phone until then.
 
 ### House Loyalty badges
