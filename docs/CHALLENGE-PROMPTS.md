@@ -345,7 +345,7 @@ Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel 
 For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
 
 1. Keep It Tidy (Rare), file names: `badge-keep-it-tidy.png` and `banner-keep-it-tidy.png`
-   - Earned by: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 3 bogeys.
+   - Earned by: Finish a solo ranked match with fewer than 3 bogeys in a 1 v 1, or fewer than 5 in a 1v1v1.
    - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
    - Badge: A crowned golf ball being polished with a white cloth until it sparkles.
    - Banner: The King of Spades in a crisp sweater on a perfectly manicured green at golden hour, wiping his ball clean with a handkerchief, every blade of grass trimmed to perfection.

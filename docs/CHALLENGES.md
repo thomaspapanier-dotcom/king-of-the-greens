@@ -27,34 +27,34 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ### Eagles
 
-- **The Bird with Big Wings** · Rare: Make an eagle putt (sink an eagle ball on the first putt) in a ranked match.
-- **Birds of Prey** · Legendary: Make 2 eagle putts in the same ranked match.
-- **King of the Skies** · Mythic: Sink all three eagle balls on the first putt in one ranked match.
+- **The Bird with Big Wings** · Rare: Make an eagle putt (sink an eagle ball on the first putt) in a ranked match. In duos, either of you counts.
+- **Birds of Prey** · Legendary: Make 2 eagle putts in the same ranked match (duos: 3 between you and your partner).
+- **King of the Skies** · Mythic: Sink every eagle ball on the first putt in one ranked match: all 3 (duos: all 4 of your team’s).
 
 ### Money Rounds
 
-- **Flawless Shawty** · Very Rare: One-putt all 9 balls in the Short round (Round 1) of a ranked match.
-- **Dead Center** · Very Rare: Sink 7 of the 9 balls on the first putt in the Medium round (Round 2) of a ranked match.
-- **Long Live the King** · Mythic: Sink 6 of the 9 balls on the first putt in the Long round (Round 3) of a ranked match.
+- **Flawless Shawty** · Very Rare: One-putt every ball in the Short round (Round 1) of a ranked match: all 6 in a 1 v 1, all 9 in a 1v1v1, all 8 of your team’s in duos.
+- **Dead Center** · Very Rare: Sink almost every ball on the first putt in the Medium round (Round 2) of a ranked match: 5 of 6 in a 1 v 1, 7 of 9 in a 1v1v1, 6 of your team’s 8 in duos.
+- **Long Live the King** · Mythic: Sink most of the balls on the first putt in the Long round (Round 3) of a ranked match: 5 of 6 in a 1 v 1, 6 of 9 in a 1v1v1, 6 of your team’s 8 in duos.
 - **Royal Flush** · Mythic: One-putt every ball in a K.O.G. Remix round of a ranked match: all three sets, Short, Medium and Long.
-- **Triple Threat** · Very Rare: One-putt all 3 balls of a Long set (both birdie balls and the par ball, from 10–15 ft).
+- **Triple Threat** · Very Rare: One-putt every ball of a Long set (10–15 ft): both birdie balls and the par ball (duos: all 4 of your team’s).
 
 ### Scoring
 
-- **Even Steven** · Common: Finish a ranked match at E or better.
-- **Under the Radar** · Common: Finish a ranked match at −2 or better.
-- **Seeing Red** · Rare: Finish a ranked match at −4 or better.
-- **Lights Out** · Very Rare: Finish a ranked match at −6 or better.
-- **Untouchable** · Mythic: Finish a ranked match at −9 or better.
-- **Damage Control** · Common: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 4 bogeys.
-- **Spotless** · Very Rare: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 2 bogeys.
+- **Even Steven** · Common: Finish a solo ranked match (1 v 1 or 1v1v1) at E or better.
+- **Under the Radar** · Common: Finish a ranked match at −2 or better (duos: −5).
+- **Seeing Red** · Rare: Finish a ranked match at −5 or better (1v1v1: −6, duos: −9).
+- **Lights Out** · Very Rare: Finish a ranked match at −8 or better (1v1v1: −10, duos: −12).
+- **Untouchable** · Mythic: Finish a ranked match at −11 or better (1v1v1: −13, duos: −16).
+- **Damage Control** · Common: Finish a solo ranked match with fewer than 4 bogeys in a 1 v 1, or fewer than 6 in a 1v1v1.
+- **Spotless** · Very Rare: Finish a solo ranked match with fewer than 2 bogeys in a 1 v 1, or fewer than 4 in a 1v1v1.
 - **Clean Sheet** · Legendary: Finish a solo ranked match (1 v 1 or 1v1v1) without a single bogey.
 
 ### Beatdowns
 
 - **“I Might Be Him”** · Common: Win a ranked match by 2 or more strokes.
-- **Himothy** · Rare: Win a ranked match by 4 or more strokes.
-- **Him.** · Very Rare: Win a ranked match by 5 or more strokes.
+- **Himothy** · Rare: Win a ranked match by 4 or more strokes (1 v 1: 3 or more).
+- **Him.** · Very Rare: Win a ranked match by 5 or more strokes (1 v 1: 4 or more).
 - **Calculated.** · Common: Win a ranked match by exactly 1 stroke.
 
 ### Upsets
@@ -65,9 +65,9 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ### Long Range
 
-- **From Way Downtown** · Common: Make 2 Long putts (in on the first putt from the Long marker) in the same ranked match.
-- **Sharpshooter** · Rare: Make 3 Long putts in the same ranked match.
-- **Deadly Sniper** · Very Rare: Make 4 or more Long putts in the same ranked match.
+- **From Way Downtown** · Common: Make 2 Long putts (in on the first putt from the Long marker) in the same ranked match. In duos, your team’s count together.
+- **Sharpshooter** · Rare: Make 3 Long putts in the same ranked match. In duos, your team’s count together.
+- **Deadly Sniper** · Very Rare: Make 4 or more Long putts in the same ranked match. In duos, your team’s count together.
 - **Iso** · Common: Make the par ball on a Long putt (10–15 ft) on the first putt in a ranked match.
 
 ### Clutch
@@ -173,7 +173,7 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 ### Scoring
 
 #### Keep It Tidy · Rare
-- **How to complete (Ranked):** Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 3 bogeys.
+- **How to complete (Ranked):** Finish a solo ranked match with fewer than 3 bogeys in a 1 v 1, or fewer than 5 in a 1v1v1.
 - **Badge:** A crowned golf ball being polished with a white cloth until it sparkles.
 - **Banner:** The King of Spades in a crisp sweater on a perfectly manicured green at golden hour, wiping his ball clean with a handkerchief, every blade of grass trimmed to perfection.
 - **Files:** `badge-keep-it-tidy.png`, `banner-keep-it-tidy.png`
