@@ -2145,7 +2145,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 }
 .home .choice.sq-choice .challenges-art { max-height: 58%; margin: auto 0 0; }
 .home .challenges-choice .sq-label {
-  margin: 4px 0 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 23px; letter-spacing: 0.3px;
+  margin: 4px 0 0; font-family: "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; font-style: normal; font-weight: 700; font-size: 25px; letter-spacing: 0;
   color: #fff1f2;
   text-shadow: 0 0 1px #fff, 0 0 3px #ffd6da, 0 0 7px #ff3348, 0 0 14px #ff2a3a, 0 0 26px rgba(255, 42, 58, 0.75), 0 0 40px rgba(255, 42, 58, 0.4);
   animation: neon-flicker 7s linear infinite;
@@ -2160,3 +2160,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   92%, 94.2% { opacity: 0.55; text-shadow: 0 0 1px #fff, 0 0 4px #ff3348; }
 }
 @media (prefers-reduced-motion: reduce) { .home .challenges-choice .sq-label { animation: none; } }
+
+/* Home: the neon suits hold still (no breathing), lit by a steady glow from their tubes */
+.home .challenges-art { animation: none; transform: none;
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 7px rgba(255, 40, 40, 0.65)) drop-shadow(0 0 16px rgba(255, 40, 40, 0.4)); }
