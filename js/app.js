@@ -2258,13 +2258,77 @@ const cardName = (ruler, suit) => `${ruler === 'queen' ? 'Queen' : 'King'} of ${
 const cardRows = () => ['king', 'queen'].flatMap((ruler) => TN.looksFor(ruler).map(([look]) => ({ ruler, look })));
 const allCardIds = () => new Set(cardRows().flatMap(({ ruler, look }) => SUITS.map((s) => cardId(ruler, s, look))));
 const myCardId = () => cardId(TN.currentRuler(), getPref('kog.house', 'spades'), TN.currentTone());
+// ---------- Sworn: loyalty to your House ----------
+// Picking a deck doesn't give you its card, or players would switch decks to collect them all. You become Sworn to
+// your House after 30 days in it, and your own card turns face up after 30 days with that same card. Switching House
+// starts both over; changing your look (or King or Queen) starts over only the count for your card. Cards you've
+// earned stay earned.
+const SWORN_DAYS = 30;
+const DAY_MS = 864e5;
+const sinceOf = (key) => Number(getPref(key, '')) || 0;
+function sworn() {
+  const now = Date.now();
+  const houseDays = Math.floor((now - (sinceOf('kog.houseSince') || now)) / DAY_MS);
+  const cardDays = Math.floor((now - (sinceOf('kog.cardSince') || now)) / DAY_MS);
+  return {
+    sworn: houseDays >= SWORN_DAYS,
+    houseDays,
+    houseLeft: Math.max(0, SWORN_DAYS - houseDays),
+    cardEarned: cardDays >= SWORN_DAYS,
+    cardLeft: Math.max(0, SWORN_DAYS - cardDays),
+  };
+}
+/** Play as this card from now on. Only what really changed restarts its count. */
+function setMyCard(ruler, look, house) {
+  const now = String(Date.now());
+  const sameCard = ruler === getPref('kog.ruler', '') && look === getPref('kog.tone', '') && house === getPref('kog.house', '');
+  if (house !== getPref('kog.house', '') || !sinceOf('kog.houseSince')) setPref('kog.houseSince', now);
+  if (!sameCard || !sinceOf('kog.cardSince')) setPref('kog.cardSince', now);
+  setPref('kog.ruler', ruler);
+  setPref('kog.tone', look);
+  setPref('kog.house', house);
+}
+/** Players from before Sworn: start their count today, and turn their own card back over (it was free until now). */
+function startSworn() {
+  if (!getPref('kog.onboarded', '') || sinceOf('kog.houseSince')) return;
+  const now = String(Date.now());
+  setPref('kog.houseSince', now);
+  setPref('kog.cardSince', now);
+  try {
+    const ids = JSON.parse(getPref('kog.cards', '[]'));
+    if (Array.isArray(ids)) setPref('kog.cards', JSON.stringify(ids.filter((id) => id !== myCardId())));
+  } catch { /* nothing saved */ }
+}
+
 /** The cards you've turned face up. */
 function collected() {
   let ids = [];
   try { ids = JSON.parse(getPref('kog.cards', '[]')); } catch { /* start over */ }
   const have = new Set((Array.isArray(ids) ? ids : []).filter((id) => allCardIds().has(id)));
-  if (getPref('kog.onboarded', '')) have.add(myCardId());
+  // Your own card: once you've held it for 30 days. Saved, so it stays face up if you switch later.
+  if (getPref('kog.onboarded', '') && !have.has(myCardId()) && sworn().cardEarned) {
+    have.add(myCardId());
+    setPref('kog.cards', JSON.stringify([...have]));
+  }
   return have;
+}
+
+/** Your Sworn status, with how far along you are. */
+function swornBox() {
+  const s = sworn();
+  const house = SUIT_NAME[getPref('kog.house', 'spades')];
+  const pct = s.sworn ? 100 : Math.round((s.houseDays / SWORN_DAYS) * 100);
+  const card = s.cardEarned
+    ? 'Your card is face up in your Cards Collected.'
+    : s.sworn
+      ? `Your new look turns face up in your Cards Collected in ${s.cardLeft} day${s.cardLeft === 1 ? '' : 's'}.`
+      : `Stay ${s.houseLeft} more day${s.houseLeft === 1 ? '' : 's'} to become Sworn and turn your own card face up.`;
+  return `<section class="card sworn-box${s.sworn ? ' is-sworn' : ''}">
+    <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${s.sworn ? `Sworn to the House of ${house}` : `Becoming Sworn to ${house}: day ${s.houseDays} of ${SWORN_DAYS}`}</b></div>
+    <div class="sworn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${SWORN_DAYS}" aria-valuenow="${Math.min(s.houseDays, SWORN_DAYS)}"><span style="width:${pct}%"></span></div>
+    <p class="small">${card}</p>
+    <p class="muted small">Switching House starts this over. Cards you’ve earned stay earned.</p>
+  </section>`;
 }
 /** Turn these cards face up; returns the ones that are new. */
 function collectCards(ids) {
@@ -2354,7 +2418,8 @@ function viewCards() {
   const open = ui.ccOpen && have.has(ui.ccOpen) ? ui.ccOpen.split('-') : null;
   return `${topbar('Cards Collected')}
   <main class="page cc-page">
-    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card counts from the start. Tap a face-down card to peek at it.</p>
+    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card turns face up once you’ve held it for ${SWORN_DAYS} days. Tap a face-down card to peek at it.</p>
+    ${getPref('kog.onboarded', '') ? swornBox() : ''}
     <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
     <div class="section-head"><h2>Kings</h2></div>
     ${rows.filter((r) => r.ruler === 'king').map(row).join('')}
@@ -2444,6 +2509,7 @@ function viewOnboard() {
       <img src="${cardFor(ruler, ob.deck, ob.suit || 'hearts')}" alt="" draggable="false">
       <h2>Are you sure you want to be a ${Ruler}?</h2>
       <p>You can change your ${Ruler} deck any time, but you can’t switch to ${ruler === 'queen' ? 'a King' : 'a Queen'}.</p>
+      <p class="small">Stay with your House for ${SWORN_DAYS} days to become <b>Sworn</b> and turn your own card face up in your Cards Collected.</p>
       <button class="btn primary wide" data-action="ob-confirm" data-v="yes">Yes, I’m a ${Ruler}</button>
       <button class="btn wide" data-action="ob-confirm" data-v="no">Go back</button>
     </section></div>` : '';
@@ -2896,7 +2962,7 @@ function kingLookSettings() {
   return `<div class="section-head"><h2>How your ${rulerWord()}s look</h2></div>
     <section class="card look-card">
       <div class="seg-wide look-opts" role="group" aria-label="How your ${rulerWord()}s look">${TN.looksFor().map(opt).join('')}</div>
-      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Each look is a different man; his outfit, pose and scene stay the same.'} ${TN.lookReady(t) ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
+      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Each look is a different man; his outfit, pose and scene stay the same.'} Changing your look starts the ${SWORN_DAYS} days for your own card over (you stay Sworn to your House). ${TN.lookReady(t) ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
     </section>`;
 }
 
@@ -2906,11 +2972,12 @@ function viewSettings() {
     ${nameSettings()}
     ${kingLookSettings()}
     <section class="card ruler-card">
-      <img src="${myCard()}" alt="" draggable="false">
+      <span class="ruler-pic"><img src="${myCard()}" alt="" draggable="false">${sworn().sworn ? '<span class="sworn-seal" title="Sworn">✦</span>' : ''}</span>
       <div><b>${rulerWord()} · House of ${SUIT_NAME[getPref('kog.house', 'spades')]}</b>
-      <span class="muted small">Your Ruler and House are set when you join. Beta: you can start the setup over to try the other choices.</span>
+      <span class="muted small">Your Ruler and House are set when you join. Beta: you can start the setup over to try the other choices. Picking a different House starts your Sworn count over.</span>
       <button class="btn small-btn" data-action="ob-restart">Start setup over (beta)</button></div>
     </section>
+    ${swornBox()}
     <div class="section-head"><h2>Account</h2></div>
     <button class="btn wide" data-action="nav" data-view="account">${A.currentUser() ? (ui.profile ? `@${esc(ui.profile.gamertag)}` : 'Finish setting up your account') : 'Sign in'}</button>
     <div class="section-head"><h2>Sound</h2></div>
@@ -3067,6 +3134,7 @@ function ask(opts) {
 function render() {
   TN.setTone(getPref('kog.tone', 'white'));
   TN.setRuler(getPref('kog.ruler', 'king')); // King or Queen: picked when you first open the app
+  startSworn();
   TN.setPicks(artPicks());
   if (!getPref('kog.onboarded', '') && ui.view === 'home') ui.view = 'onboard';
   const freshCards = collectFromFinished();
@@ -3707,7 +3775,7 @@ const actions = {
     render();
   },
   'king-tone': (d) => {
-    setPref('kog.tone', d.v);
+    setMyCard(getPref('kog.ruler', 'king'), d.v, getPref('kog.house', 'spades'));
     ui.chIntroDone = true;
     render();
   },
@@ -3783,9 +3851,7 @@ const actions = {
     render();
   },
   'ob-house': (d) => {
-    setPref('kog.ruler', ui.ob.ruler);
-    setPref('kog.tone', ui.ob.deck);
-    setPref('kog.house', d.v);
+    setMyCard(ui.ob.ruler, ui.ob.deck, d.v);
     setPref('kog.onboarded', '1');
     ui.ob = null;
     ui.view = 'home';

@@ -1,6 +1,6 @@
 # Launch offer, recruiting and Houses
 
-A plan for three things, written down so they're ready when we get to them. **None of this is built yet.** Challenges are on hold until the game itself is right.
+A plan for three things, written down so they're ready when we get to them. **Only Sworn is built so far** (on the phone, see below). Challenges are on hold until the game itself is right.
 
 1. **The Founding 500:** a free first year for the first 500 verified players.
 2. **Your Court:** badges and banners for bringing friends to K.O.G.
@@ -100,6 +100,15 @@ If changing House is free, these challenges can be faked. Your friend switches t
 Every ranked match also saves each player's House and Sworn status **as they were at the time**. Switching later never changes a past result, and it never takes away a badge already earned.
 
 These four rules are enough to make any House challenge safe, so we can be as creative with them as we like.
+
+### Built: Sworn and your own card (beta, on the phone)
+
+- **Picking a deck doesn't give you its card.** Otherwise players would switch decks to collect every card.
+- **Sworn after 30 days in your House.** Your card in Settings gets a red seal, and Settings and Cards Collected show the count ("day 12 of 30").
+- **Your own card turns face up after 30 days with that same card.** The first time, that's the day you become Sworn. Changing your look (or, in the beta, King or Queen) restarts the 30 days for your card but keeps you Sworn. Switching House restarts both.
+- **Earned stays earned.** A card that turned face up is saved, so switching later never takes it away.
+- Players from before this start at day 0, and their own card went back face down.
+- Not built yet: the 90-day switching cooldown, House challenges counting only Sworn opponents, and the loyalty badges below. They need accounts and ranked play, and the dates live on the phone until then.
 
 ### House Loyalty badges
 
