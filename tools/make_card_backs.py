@@ -7,7 +7,8 @@ The whole back turns 180 degrees onto itself like a real deck.
 Hidden in the design, for anyone who looks closely:
   - the background texture is made of tiny golf balls and tees;
   - the medallion's ring is micro-lettering: KING OF THE GREENS, PUTT FOR THE CROWN;
-  - N, E, S and W sit in the ring (Compass Putt), and "18" flies on the crest's flag;
+  - N, E, S and W sit in the ring (Compass Putt), and "18" flies on the flag at the very center;
+  - the crests are bunker-shaped, framing a putting green with its fringe and the rough;
   - putters, tees, a crown, a flagstick and the four suits are worked into the scrollwork;
   - a "marked deck": on each card's own back, the top-left and bottom-right corner flourishes hide its suit
     and a K or Q. The plain backs (card-back-black.svg, card-back-red.svg) have a decoy rosette there instead.
@@ -251,21 +252,100 @@ def mark(a, x, y, rot, suit, letter):
     a.add('</g>')
 
 
+def closed(points):
+    """A smooth closed curve through the points."""
+    p = points + points[:3]
+    out = []
+    for i in range(1, len(points) + 1):
+        p0, p1, p2, p3 = p[i - 1], p[i], p[i + 1], p[i + 2]
+        if not out:
+            out.append(f'M{n(p1[0])} {n(p1[1])}')
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        out.append(f'C{n(c1[0])} {n(c1[1])} {n(c2[0])} {n(c2[1])} {n(p2[0])} {n(p2[1])}')
+    return ''.join(out) + 'Z'
+
+
+def inside(pt, poly):
+    x, y = pt
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i - 1], poly[i]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def scaled(points, cx, cy, k):
+    return [(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in points]
+
+
+# The crest is shaped like a bunker; inside it, rough around a fringe around a putting green.
+BUNKER = [(246, 78), (268, 80), (290, 88), (304, 104), (308, 124), (302, 141), (307, 159), (296, 178), (274, 190), (252, 188),
+          (236, 192), (214, 184), (200, 166), (195, 146), (200, 128), (196, 110), (206, 92), (224, 82)]
+GREEN = [(250, 112), (266, 114), (278, 124), (280, 138), (272, 152), (256, 158), (240, 156), (226, 148), (222, 134), (230, 120)]
+GC = (251, 136)
+
+
 def crest(a):
-    """Top crest on the center line: a cartouche with a flagstick flying 18, a cup and a ball."""
-    a.add(f'<path d="M250 76C222 76 200 96 200 124C200 156 226 178 250 196C274 178 300 156 300 124C300 96 278 76 250 76Z" '
-          f'fill="{a.base}" stroke="{INK}" stroke-width="2.6"/>')
-    a.add(f'<path d="M250 85C228 85 209 101 209 124C209 151 231 170 250 185C269 170 291 151 291 124C291 101 272 85 250 85Z" '
-          f'fill="none" stroke="{INK}" stroke-width=".9"/>')
-    a.add(f'<ellipse cx="250" cy="164" rx="16" ry="4" fill="{INK}"/><ellipse cx="250" cy="164" rx="10" ry="2.2" fill="{a.base}"/>')
-    a.add(f'<path d="M248 164V98" stroke="{INK}" stroke-width="2.2"/>')
-    a.add(f'<path d="M249 99C258 96 266 104 278 100V120C266 124 258 116 249 119Z" fill="{INK}"/>')
-    a.add(f'<text x="263.5" y="114" font-family="Georgia, serif" font-size="11" font-weight="700" fill="{a.base}" text-anchor="middle">18</text>')
-    a.ball(270, 160, 4.6)
+    """Top crest on the center line: a bunker-shaped cartouche framing a putting green, its fringe and the rough."""
+    import random
+    rnd = random.Random(18)
+    outer = closed(BUNKER)
+    inner_pts = scaled(BUNKER, 251, 136, .92)
+    fringe_pts = scaled(GREEN, *GC, 1.3)
+    a.add(f'<path d="{outer}" fill="{a.base}" stroke="{INK}" stroke-width="2.6"/>')
+    a.add(f'<path d="{closed(inner_pts)}" fill="none" stroke="{INK}" stroke-width=".9"/>')
+    # The rough: little three-blade tufts of grass everywhere between the frame and the fringe.
+    rough_in = scaled(BUNKER, 251, 136, .86)
+    fringe_out = scaled(GREEN, *GC, 1.42)
+    placed = []
+    for _ in range(6000):
+        if len(placed) >= 70:
+            break
+        x, y = rnd.uniform(194, 308), rnd.uniform(80, 192)
+        if not inside((x, y), rough_in) or inside((x, y), fringe_out):
+            continue
+        if any((x - px) ** 2 + (y - py) ** 2 < 42 for px, py in placed):
+            continue
+        placed.append((x, y))
+        lean = rnd.uniform(-10, 10)
+        s = rnd.uniform(.75, 1.1)
+        blades = []
+        for ang, L in ((-38, 3.2), (-18, 4.6), (0, 5.8), (17, 4.8), (36, 3.4)):
+            r = math.radians(ang + lean)
+            tx, ty = x + math.sin(r) * L * s, y - math.cos(r) * L * s
+            mx, my = x + math.sin(r) * L * s * .3, y - math.cos(r) * L * s * .7  # bow each blade outward a little
+            blades.append(f'M{n(x)} {n(y)}Q{n(mx)} {n(my)} {n(tx)} {n(ty)}')
+        a.add(f'<path d="{''.join(blades)}" fill="none" stroke="{INK}" stroke-width=".7" stroke-linecap="round"/>')
+        a.add(f'<path d="M{n(x - 2.6)} {n(y + .3)}H{n(x + 2.6)}" stroke="{INK}" stroke-width=".5" stroke-opacity=".6"/>')
+    for _ in range(140):  # loose seed heads and grit between the tufts
+        x, y = rnd.uniform(194, 308), rnd.uniform(80, 192)
+        if inside((x, y), rough_in) and not inside((x, y), fringe_out):
+            a.add(f'<circle cx="{n(x)}" cy="{n(y)}" r=".55" fill="{INK}" fill-opacity=".7"/>')
+    # The fringe: a band of short, even cut marks all the way round the green.
+    a.add(f'<path d="{closed(fringe_pts)}" fill="none" stroke="{INK}" stroke-width="1.1"/>')
+    ring = scaled(GREEN, *GC, 1.15)
+    for i in range(len(GREEN)):
+        (x1, y1), (x2, y2) = ring[i], ring[(i + 1) % len(GREEN)]
+        for k in range(5):
+            u = k / 5
+            x, y = x1 + (x2 - x1) * u, y1 + (y2 - y1) * u
+            dx, dy = x - GC[0], y - GC[1]
+            d = math.hypot(dx, dy)
+            a.add(f'<path d="M{n(x - dx / d * 1.8)} {n(y - dy / d * 1.8)}L{n(x + dx / d * 1.8)} {n(y + dy / d * 1.8)}" stroke="{INK}" stroke-width=".7" stroke-opacity=".8"/>')
+    # The green: mowing stripes, a cup and a ball rolling toward it.
+    a.add(f'<clipPath id="greenclip"><path d="{closed(GREEN)}"/></clipPath>')
+    stripes = ''.join(f'<path d="M{x} 100l40 70" stroke="{INK}" stroke-width="3.4" stroke-opacity=".16"/>' for x in range(170, 300, 7))
+    a.add(f'<g clip-path="url(#greenclip)">{stripes}</g>')
+    a.add(f'<path d="{closed(GREEN)}" fill="none" stroke="{INK}" stroke-width="1.6"/>')
+    a.add(f'<ellipse cx="256" cy="134" rx="6.5" ry="2.6" fill="{INK}"/><ellipse cx="256" cy="134.4" rx="4.4" ry="1.5" fill="{a.base}"/>')
+    a.add(f'<path d="M236 146Q244 142 250 137" fill="none" stroke="{INK}" stroke-width=".7" stroke-dasharray="1 1.8"/>')
+    a.ball(234, 147, 3.6)
     for side in (-1, 1):
-        a.line(f'M{n(250 + side * 50)} 126C{n(250 + side * 66)} 112 {n(250 + side * 70)} 92 {n(250 + side * 58)} 80', 2.2)
-        a.spiral(250 + side * 64, 92, 10, math.pi * (0.2 if side > 0 else 0.8), turns=1.15, cw=-side, w=1.8)
-        a.leaf(250 + side * 50, 150, 20, 90 - side * 60)
+        a.line(f'M{n(250 + side * 56)} 124C{n(250 + side * 70)} 110 {n(250 + side * 72)} 90 {n(250 + side * 60)} 78', 2.2)
+        a.spiral(250 + side * 66, 90, 10, math.pi * (0.2 if side > 0 else 0.8), turns=1.15, cw=-side, w=1.8)
+        a.leaf(250 + side * 50, 166, 20, 90 - side * 60)
     a.crown(250, 64, .8)
 
 
@@ -319,11 +399,15 @@ def medallion(a):
         px, py = CX + (rx - 34) * math.cos(t), CY + (ry - 34) * math.sin(t)
         a.spiral(px, py, 7, t + 1.2, turns=1.05, cw=1, w=1.4)
         a.spiral(px, py, 7, t - 1.2 + math.pi, turns=1.05, cw=-1, w=1.4)
-    # Center: a golf ball wearing a crown.
-    a.add(f'<circle cx="{CX}" cy="{CY}" r="29" fill="{a.base}" stroke="{INK}" stroke-width="2"/>')
-    a.add(f'<circle cx="{CX}" cy="{CY}" r="33" fill="none" stroke="{INK}" stroke-width=".8" stroke-dasharray="1.5 2.2"/>')
-    a.ball(CX, CY + 5, 15)
-    a.crown(CX, CY - 15, .72)
+    # Center: the pin. A flagstick in the cup, a pennant flying 18, a crown for a finial and a ball by the hole.
+    a.add(f'<circle cx="{CX}" cy="{CY}" r="33" fill="{a.base}" stroke="{INK}" stroke-width="2"/>')
+    a.add(f'<circle cx="{CX}" cy="{CY}" r="37" fill="none" stroke="{INK}" stroke-width=".8" stroke-dasharray="1.5 2.2"/>')
+    a.add(f'<ellipse cx="{CX}" cy="{CY + 20}" rx="13" ry="3.6" fill="{INK}"/><ellipse cx="{CX}" cy="{CY + 20.5}" rx="9" ry="2.2" fill="{a.base}"/>')
+    a.add(f'<path d="M{CX - 3} {CY + 20}V{CY - 19}" stroke="{INK}" stroke-width="2.2"/>')
+    a.add(f'<path d="M{CX - 2} {CY - 18}C{CX + 6} {CY - 21} {CX + 13} {CY - 13} {CX + 23} {CY - 17}V{CY - 1}C{CX + 13} {CY + 3} {CX + 6} {CY - 5} {CX - 2} {CY - 2}Z" fill="{INK}"/>')
+    a.add(f'<text x="{CX + 11}" y="{CY - 6}" font-family="Georgia, serif" font-size="10" font-weight="700" fill="{a.base}" text-anchor="middle">18</text>')
+    a.crown(CX - 3, CY - 25, .36)
+    a.ball(CX + 17, CY + 16, 4.4)
 
 
 def side_tees(a):
