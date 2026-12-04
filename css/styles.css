@@ -1886,9 +1886,11 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-opencard p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
 
 /* Queens have a fourth look (v4) */
-.ob-decks.four, .card-looks.four, .ver-opts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.ob-decks.four .ob-deck { padding: 6px; }
-.ob-decks.four .ob-deck b { font-size: 12.5px; }
+.card-looks.four, .ver-opts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+/* First open: the four decks sit two by two, as big as the screen allows (like the Houses) */
+.ob-decks.four { grid-template-columns: 1fr 1fr; gap: 12px; }
+.ob-deck b, .ob-house b { font-size: 16px; }
+.ob-deck.on { box-shadow: 0 0 0 2px #f5d76e inset, 0 0 16px rgba(245, 215, 110, 0.45); }
 
 /* Home: the in-person box can be hidden with the X in its corner. It folds away and everything below slides up. */
 .irl-card { position: relative; }
