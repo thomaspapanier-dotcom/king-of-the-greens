@@ -62,6 +62,7 @@ def card_prompt(suit):
 TONE = {
     'v2': ('brown', 'a warm medium brown skin tone'),
     'v3': ('black', 'a deep, dark brown skin tone'),
+    'v4': ('eastasian', 'an East Asian skin tone'),
 }
 
 
@@ -90,6 +91,12 @@ MATCH = {
         'hearts': 'a short black fade and a short black stubble beard',
         'clubs': 'long gray-and-white locs down to his shoulders and a big bushy gray-and-white beard',
         'diamonds': 'short bleached platinum-blond twists with faded sides, and a thin black mustache and short goatee',
+    }),
+    'v4': ('an East Asian man', 'light-to-medium warm East Asian skin tone', 'dark brown eyes, and his own distinct, real, natural East Asian face', {
+        'spades': 'silver-white hair combed neatly back, a short, neatly trimmed white beard and a groomed, waxed white mustache',
+        'hearts': 'thick, straight black hair and a short black stubble beard',
+        'clubs': 'long, loose gray-and-white hair down to his shoulders and a big bushy gray-and-white beard',
+        'diamonds': 'bleached platinum-blond hair that is short on the sides, and a thin black mustache and short goatee',
     }),
 }
 
