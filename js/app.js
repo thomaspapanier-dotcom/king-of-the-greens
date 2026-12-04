@@ -2083,6 +2083,7 @@ function viewWinBalls() {
 // ---------- first open: account, Ruler, deck and House ----------
 // Beta: nothing is locked in. Settings → "Start setup over" runs it again.
 const SUIT_NAME = { spades: 'Spades', hearts: 'Hearts', clubs: 'Clubs', diamonds: 'Diamonds' };
+const DECK_SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
 const cardFor = (ruler, deck, suit) => TN.art(`assets/cards/king-${suit}.webp`, deck, ruler);
 /** Your card (Ruler + deck + House), shown in Settings. */
 const myCard = () => cardFor(TN.currentRuler(), TN.currentTone(), getPref('kog.house', 'spades'));
@@ -2268,7 +2269,8 @@ function viewOnboard() {
       <div class="ob-rulers">${pick('king', 'King')}${pick('queen', 'Queen')}</div>
       <p class="ob-warn">⚠ You can’t undo this choice once you pick a Ruler.</p>`;
   } else if (ob.step === 'deck') {
-    const pick = ([v, n]) => `<button class="ob-deck${ob.deck === v ? ' on' : ''}" data-action="ob-deck" data-v="${v}"><img src="${cardFor(ruler, v, 'hearts')}" alt="" draggable="false"><b>${Ruler} ${n}</b></button>`;
+    // One suit per deck (v1 Spades, v2 Hearts, v3 Clubs, v4 Diamonds), so the four cards show off the whole deck.
+    const pick = ([v, n], i) => `<button class="ob-deck" data-action="ob-deck" data-v="${v}"><img src="${cardFor(ruler, v, DECK_SUITS[i])}" alt="" draggable="false"><b>${Ruler} ${n}</b></button>`;
     body = `${back('ruler')}<h1>Choose your deck</h1>
       <p class="ob-sub">${TN.looksFor(ruler).length === 4 ? 'Four' : 'Three'} looks for your ${Ruler}s. It’s the same game whichever you pick.</p>
       <div class="ob-decks${TN.looksFor(ruler).length === 4 ? ' four' : ''}">${TN.looksFor(ruler).map(pick).join('')}</div>
@@ -2281,7 +2283,7 @@ function viewOnboard() {
   }
   const confirm = ob.confirm ? `<div class="ch-pop" data-action="ob-confirm" data-v="no">
     <section class="ch-sheet ob-confirm" role="alertdialog" aria-label="Are you sure?" data-action="ch-stay">
-      <img src="${cardFor(ruler, ob.deck, 'hearts')}" alt="" draggable="false">
+      <img src="${cardFor(ruler, ob.deck, DECK_SUITS[Math.max(0, TN.looksFor(ruler).findIndex(([v]) => v === ob.deck))])}" alt="" draggable="false">
       <h2>Are you sure you want to be a ${Ruler}?</h2>
       <p>You can change your ${Ruler} deck any time, but you can’t switch to ${ruler === 'queen' ? 'a King' : 'a Queen'}.</p>
       <button class="btn primary wide" data-action="ob-confirm" data-v="yes">Yes, I’m a ${Ruler}</button>

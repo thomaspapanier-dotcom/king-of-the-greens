@@ -1662,7 +1662,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ob-ruler img, .ob-deck img, .ob-house img { width: 100%; aspect-ratio: 2 / 3; border-radius: 9px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); }
 .ob-ruler b { font: 800 22px/1 Georgia, serif; color: #f5d76e; }
 .ob-deck b, .ob-house b { font-size: 14px; }
-.ob-deck.on { border-color: #f5d76e; box-shadow: 0 0 0 2px #f5d76e inset; }
 .ob-confirm { justify-items: center; text-align: center; }
 .ob-confirm img { width: 120px; aspect-ratio: 2 / 3; border-radius: 10px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); }
 .ob-confirm h2 { margin: 0; font: 800 22px/1.2 Georgia, serif; color: #f5d76e; }
@@ -1890,7 +1889,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 /* First open: the four decks sit two by two, as big as the screen allows (like the Houses) */
 .ob-decks.four { grid-template-columns: 1fr 1fr; gap: 12px; }
 .ob-deck b, .ob-house b { font-size: 16px; }
-.ob-deck.on { box-shadow: 0 0 0 2px #f5d76e inset, 0 0 16px rgba(245, 215, 110, 0.45); }
 
 /* Home: the in-person box can be hidden with the X in its corner. It folds away and everything below slides up. */
 .irl-card { position: relative; }
