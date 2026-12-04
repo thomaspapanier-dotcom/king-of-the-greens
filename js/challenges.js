@@ -10,7 +10,7 @@ export const RARITY = {
   rare: { label: 'Rare', color: '#4dabf7' },
   'very-rare': { label: 'Very Rare', color: '#b197fc' },
   legendary: { label: 'Legendary', color: '#f5c542' },
-  impossible: { label: 'Impossible', color: '#ff4d4d' },
+  impossible: { label: 'Mythic', color: '#ff4d4d' }, // the top rarity (its key stays 'impossible')
 };
 
 const c = (id, section, mode, rarity, suit, name, how, badge, banner) => ({ id, section, mode, rarity, suit, name, how, badge, banner });
@@ -498,6 +498,28 @@ export const CHALLENGES = [
     'Make 5,000 putts for par or better, across every game mode.',
     'A golden watering can pouring over a crowned golf ball that is sprouting into a flowering tree, engraved laurels on the rim.',
     'A lush royal garden where every flower bed is a perfect putting green, the King of Hearts in a gardener’s apron tending a giant golden-leafed tree that grows golf balls, the other Kings strolling through hedges trimmed into crowns and suits. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  // ---------- House Loyalty (days in your House; they only count while you play 3 ranked matches in every 120-day
+  // period). One set per House: {House} is the player's House, and the art is made once per House. ----------
+  c('sworn-in', 'House Loyalty', 'Ranked', 'common', 'hearts', 'Sworn In',
+    'Reach 30 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'The King of {House} with one hand on his heart and the other raised, taking an oath before a small {House} banner; a silver rim.',
+    'Dawn on a quiet practice green: the King of {House} kneels on one knee as an older King taps his shoulder with a putter like a sword, a {House} flag stirring behind them and a few fellow players watching. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('true-colors', 'House Loyalty', 'Ranked', 'rare', 'hearts', 'True Colors',
+    'Reach 60 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A {House} suit symbol painted in bold strokes across a waving flag held by a crowned fist.',
+    'The King of {House} striding across a green with a huge {House} banner over his shoulder, the whole clubhouse terrace behind him dressed in {House} colors and cheering. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('house-proud', 'House Loyalty', 'Ranked', 'very-rare', 'hearts', 'House Proud',
+    'Reach 90 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A carved stone {House} crest with a crown on top and two crossed putters behind it, glowing softly.',
+    'A great hall of the House of {House}: tall windows, {House} tapestries and a long table of Kings and Queens raising glasses to the King of {House} at its head, a putter mounted above the fireplace. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('pillar', 'House Loyalty', 'Ranked', 'legendary', 'hearts', 'Pillar of the House',
+    'Reach 180 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'A golden marble column with the {House} symbol carved into its capital and a crown resting on top.',
+    'A grand golden-hour courtyard held up by marble columns, each carved with the {House} symbol; the King of {House} stands as a statue-like figure at the base of the tallest one while players putt on the green below. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  c('forever', 'House Loyalty', 'Ranked', 'impossible', 'hearts', 'Forever {House}',
+    'Reach 365 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.',
+    'An eternal flame in the shape of the {House} symbol, burning inside a crown that floats in a ring of embers.',
+    'A timeless, otherworldly scene: the four seasons sweep across one green at once (snow, blossoms, summer sun, falling leaves) around the King of {House}, who stands unchanged at its center beneath a sky where the {House} symbol is drawn in stars. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
 ];
 
 // Challenges whose badge and banner art is in assets/challenges (badge-<id>.webp, banner-<id>.webp).
@@ -512,3 +534,17 @@ const DUO_ONLY = new Set(['two-better', 'dynamic-duo', 'pickup-game', 'shoulder-
 const SOLO_ONLY = new Set(['built-for-this', 'full-house', 'damage-control', 'keep-it-tidy', 'spotless', 'clean-sheet']);
 /** 'duo', 'solo' or 'any' */
 export const playOf = (ch) => (DUO_ONLY.has(ch.id) ? 'duo' : SOLO_ONLY.has(ch.id) || ch.mode === 'Compass Putt' ? 'solo' : 'any'); // Compass Putt isn't a duos game
+
+// House Loyalty: the days each one needs, and making the set read for the player's own House.
+export const LOYALTY_DAYS = { 'sworn-in': 30, 'true-colors': 60, 'house-proud': 90, pillar: 180, forever: 365 };
+const LOYALTY_TEXT = Object.fromEntries(CHALLENGES.filter((x) => LOYALTY_DAYS[x.id]).map((x) => [x.id, { ...x }]));
+/** Show the House Loyalty set for this House ('hearts' …): its suit, and the House name in its name and art notes. */
+export function setLoyaltyHouse(house) {
+  const name = house.charAt(0).toUpperCase() + house.slice(1);
+  for (const ch of CHALLENGES) {
+    const t = LOYALTY_TEXT[ch.id];
+    if (!t) continue;
+    ch.suit = house;
+    for (const k of ['name', 'how', 'badge', 'banner']) ch[k] = t[k].replaceAll('{House}', name);
+  }
+}

@@ -27,8 +27,8 @@ TIER = {
     'common': ('Common', 'Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.'),
     'rare': ('Rare', 'More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.'),
     'very-rare': ('Very Rare', 'Intricate. Badge: amethyst-purple rim set with small gemstones and a soft purple glow, layered details. Banner: dramatic cinematic lighting, two or more Kings, lots of hidden details.'),
-    'legendary': ('Legendary', 'Lavish, one notch below Impossible. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.'),
-    'impossible': ('Impossible', 'The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.'),
+    'legendary': ('Legendary', 'Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.'),
+    'impossible': ('Mythic', 'The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.'),
 }
 ORDER = ['common', 'rare', 'very-rare', 'legendary', 'impossible']
 PER_MSG = {'common': 4, 'rare': 3, 'very-rare': 2, 'legendary': 1, 'impossible': 1}
@@ -53,7 +53,9 @@ add('Each challenge gets a **badge** (square) and a **banner** (wide). Send thes
 add('the setup message first, then one batch at a time. Easy ones go fast; the higher the rarity, the more time ChatGPT should take.')
 add('')
 counts = {r: sum(1 for i in items if i['rarity'] == r) for r in ORDER}
-add(f'**Still to make:** {counts["common"]} Common, {counts["rare"]} Rare, {counts["very-rare"]} Very Rare, {counts["legendary"]} Legendary, {counts["impossible"]} Impossible ({len(items)} challenges, {2 * len(items)} images). {total - len(items)} of {total} challenges already have their art and aren’t listed here.')
+add(f'**Still to make:** {counts["common"]} Common, {counts["rare"]} Rare, {counts["very-rare"]} Very Rare, {counts["legendary"]} Legendary, {counts["impossible"]} Mythic ({len(items)} challenges, {2 * len(items)} images). {total - len(items)} of {total} challenges already have their art and aren’t listed here.')
+add('')
+add('**House Loyalty (5 challenges):** each one is made once per House, so 4 times. Wherever a prompt says {House}, use Spades, Hearts, Clubs or Diamonds (that House’s King), and add the House to the file name, for example `badge-sworn-in-hearts.png`.')
 add('')
 have = [i for i in all_items if i['id'] in done]
 add(f'**Already in the app ({len(have)}):** ' + ' · '.join(i['name'] for i in have))
@@ -69,7 +71,7 @@ add('')
 add('**New rarity: Legendary.** If your ChatGPT chat already has the setup message, paste this once before the next batch:')
 add('')
 add('```')
-add('RARITY UPDATE: There is a new rarity between Very Rare and Impossible. LEGENDARY: lavish, one notch below Impossible. ' + TIER['legendary'][1][len('Lavish, one notch below Impossible. '):] + ' IMPOSSIBLE is now the very top and should be the most exotic, detailed art in the game: ' + TIER['impossible'][1][len('The most exotic, detailed art in the game. '):])
+add('RARITY UPDATE: There is a new rarity between Very Rare and Mythic. LEGENDARY: lavish, one notch below Mythic. ' + TIER['legendary'][1][len('Lavish, one notch below Mythic. '):] + ' MYTHIC is now the very top and should be the most exotic, detailed art in the game: ' + TIER['impossible'][1][len('The most exotic, detailed art in the game. '):])
 add('```')
 add('')
 add('**Tips**')
@@ -105,8 +107,8 @@ RARITY sets how detailed and luxurious the art is. The badge rim tells you the r
 - Common: simple and clean, brushed-silver rim.
 - Rare: more detail, sapphire-blue enamel rim with gold accents.
 - Very Rare: intricate, amethyst-purple rim with gemstones and a soft glow.
-- Legendary: lavish, a notch below Impossible. Polished gold rim with engraved laurels, a few cut gems and a warm golden glow; grand, cinematic banners.
-- Impossible: the most exotic and detailed art in the game. Crimson-and-molten-gold rim, filigree, rubies, floating embers and a living aura; otherworldly banners, each unlike anything else.
+- Legendary: lavish, a notch below Mythic. Polished gold rim with engraved laurels, a few cut gems and a warm golden glow; grand, cinematic banners.
+- Mythic: the most exotic and detailed art in the game. Crimson-and-molten-gold rim, filigree, rubies, floating embers and a living aura; otherworldly banners, each unlike anything else.
 
 HOW WE'LL WORK: I'll send challenges in batches. For each challenge, make the badge first, then the banner, one image per reply. Wait for me to say "next" before moving on. Take more time and care the rarer the challenge is.
 
@@ -135,9 +137,9 @@ for r in ORDER:
         if r == 'legendary':
             add(f'LEGENDARY challenge. Rarity look: {look}')
             add('')
-            add('Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Impossible ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.')
+            add('Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Mythic ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.')
         elif r == 'impossible':
-            add(f'IMPOSSIBLE challenge. Rarity look: {look}')
+            add(f'MYTHIC challenge. Rarity look: {look}')
             add('')
             add('Before drawing anything, pitch me your concept for the badge and the banner in a few sentences and wait for my OK. Then make the badge, wait for "next", then the banner. Take your time; push the detail, materials and lighting as far as you can, and make it unlike any badge or banner so far. Dress the Kings in brand-new, suit-themed outfits fit for a legendary moment.')
         else:

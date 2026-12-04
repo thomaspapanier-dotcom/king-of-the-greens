@@ -3,9 +3,9 @@
 Every challenge earns a **badge** and a **banner**. Players can wear them together or mix and match.
 Almost all of them come from **ranked**, where both players confirm the score. Only a few come from Compass Putt.
 
-Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Impossible** (red).
+Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Mythic** (red).
 
-**104 of 112 challenges have their art.** 8 still need a badge and banner.
+**104 of 117 challenges have their art.** 13 still need a badge and banner.
 
 ---
 
@@ -29,14 +29,14 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 - **The Bird with Big Wings** · Rare: Make an eagle putt (sink an eagle ball on the first putt) in a ranked match.
 - **Birds of Prey** · Legendary: Make 2 eagle putts in the same ranked match.
-- **King of the Skies** · Impossible: Sink all three eagle balls on the first putt in one ranked match.
+- **King of the Skies** · Mythic: Sink all three eagle balls on the first putt in one ranked match.
 
 ### Money Rounds
 
 - **Flawless Shawty** · Very Rare: One-putt all 9 balls in the Short round (Round 1) of a ranked match.
 - **Dead Center** · Very Rare: Sink 7 of the 9 balls on the first putt in the Medium round (Round 2) of a ranked match.
-- **Long Live the King** · Impossible: Sink 6 of the 9 balls on the first putt in the Long round (Round 3) of a ranked match.
-- **Royal Flush** · Impossible: One-putt every ball in a K.O.G. Remix round of a ranked match: all three sets, Short, Medium and Long.
+- **Long Live the King** · Mythic: Sink 6 of the 9 balls on the first putt in the Long round (Round 3) of a ranked match.
+- **Royal Flush** · Mythic: One-putt every ball in a K.O.G. Remix round of a ranked match: all three sets, Short, Medium and Long.
 - **Triple Threat** · Very Rare: One-putt all 3 balls of a Long set (both birdie balls and the par ball, from 10–15 ft).
 
 ### Scoring
@@ -45,7 +45,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Under the Radar** · Common: Finish a ranked match at −2 or better.
 - **Seeing Red** · Rare: Finish a ranked match at −4 or better.
 - **Lights Out** · Very Rare: Finish a ranked match at −6 or better.
-- **Untouchable** · Impossible: Finish a ranked match at −9 or better.
+- **Untouchable** · Mythic: Finish a ranked match at −9 or better.
 - **Damage Control** · Common: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 4 bogeys.
 - **Spotless** · Very Rare: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 2 bogeys.
 - **Clean Sheet** · Legendary: Finish a solo ranked match (1 v 1 or 1v1v1) without a single bogey.
@@ -60,7 +60,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 ### Upsets
 
 - **Underdog** · Very Rare: Beat a ranked opponent rated 500–999 Elo higher than you.
-- **Giant Slayer** · Impossible: Beat a ranked opponent rated 1,000+ Elo higher than you.
+- **Giant Slayer** · Mythic: Beat a ranked opponent rated 1,000+ Elo higher than you.
 - **Faking.** · Common: Lose a ranked match to a player rated 100 or more Elo below you.
 
 ### Long Range
@@ -121,7 +121,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Triple Digits** · Legendary: Play ranked matches against 100 different opponents.
 - **Iron Man** · Rare: Play 100 ranked matches.
 - **Dawn Patrol** · Common: Finish a ranked match before 8 AM.
-- **Crown Jewel** · Impossible: Earn the magenta win % golf ball by winning 65% or more of your ranked matches.
+- **Crown Jewel** · Mythic: Earn the magenta win % golf ball by winning 65% or more of your ranked matches.
 - **Worthy Opponent** · Common: Beat 5 different opponents in ranked who have each won at least one ranked match.
 - **Run the Gauntlet** · Very Rare: Beat 15 different opponents in ranked who have each won at least one ranked match.
 - **Throne Breaker** · Legendary: Beat 25 different opponents in ranked who have each won at least one ranked match.
@@ -147,7 +147,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Realm Raider** · Very Rare: Win 10 ranked matches outside your home Realm.
 - **The Conqueror** · Very Rare: Win ranked matches in 15 different Kingdoms.
 - **High King** · Legendary: Win a ranked match in 35 different Kingdoms.
-- **Fifty Crowns** · Impossible: Win a ranked match in all 50 Kingdoms.
+- **Fifty Crowns** · Mythic: Win a ranked match in all 50 Kingdoms.
 - **Field Trip** · Common: Win 5 ranked matches at courses in your own Kingdom other than your Home Court.
 
 ### Milestones
@@ -166,7 +166,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ---
 
-## Still missing (8)
+## Still missing (13)
 
 These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 
@@ -178,7 +178,7 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Banner:** The King of Spades in a crisp sweater on a perfectly manicured green at golden hour, wiping his ball clean with a handkerchief, every blade of grass trimmed to perfection.
 - **Files:** `badge-keep-it-tidy.png`, `banner-keep-it-tidy.png`
 
-#### Immaculate · Impossible
+#### Immaculate · Mythic
 - **How to complete (Ranked):** Finish a ranked duos match without a single bogey on your team.
 - **Badge:** Two crowns fused into one flawless diamond-white crown, floating over a putting green in a halo of light.
 - **Banner:** An otherworldly cathedral of light built over a putting green in the clouds: the King of Spades and the King of Clubs, partners, stand back to back as golf balls float into the cup on beams of light, angelic statues of putters lining the aisles, a perfect scorecard glowing in the sky above them. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
@@ -208,7 +208,7 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Banner:** The King of Spades walking off the green past a wall of rivals’ framed portraits, each one marked with a small gold check.
 - **Files:** `badge-battle-tested.png`, `banner-battle-tested.png`
 
-#### King of Kings · Impossible
+#### King of Kings · Mythic
 - **How to complete (Ranked):** Beat 50 different opponents in ranked who have each won at least one ranked match.
 - **Badge:** A towering crown made of fifty smaller crowns, floating above a molten-gold putting green with embers rising.
 - **Banner:** An impossible floating citadel above the clouds where fifty fallen challengers kneel on terraced greens spiraling up to a single throne, the King of Hearts seated at the top in blazing light, the other three Kings standing guard, a comet streaking across a violet sky. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
@@ -231,4 +231,37 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Badge:** A crowned magnifying glass over a single blade of putting-green grass.
 - **Banner:** The King of Clubs on his knees studying the grain of the green with a magnifying glass and a notebook of pressed grass samples.
 - **Files:** `badge-botanist.png`, `banner-botanist.png`
+
+
+### House Loyalty
+
+#### Sworn In · Common
+- **How to complete (Ranked):** Reach 30 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Badge:** The King of {House} with one hand on his heart and the other raised, taking an oath before a small {House} banner; a silver rim.
+- **Banner:** Dawn on a quiet practice green: the King of {House} kneels on one knee as an older King taps his shoulder with a putter like a sword, a {House} flag stirring behind them and a few fellow players watching. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-sworn-in.png`, `banner-sworn-in.png`
+
+#### True Colors · Rare
+- **How to complete (Ranked):** Reach 60 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Badge:** A {House} suit symbol painted in bold strokes across a waving flag held by a crowned fist.
+- **Banner:** The King of {House} striding across a green with a huge {House} banner over his shoulder, the whole clubhouse terrace behind him dressed in {House} colors and cheering. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-true-colors.png`, `banner-true-colors.png`
+
+#### House Proud · Very Rare
+- **How to complete (Ranked):** Reach 90 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Badge:** A carved stone {House} crest with a crown on top and two crossed putters behind it, glowing softly.
+- **Banner:** A great hall of the House of {House}: tall windows, {House} tapestries and a long table of Kings and Queens raising glasses to the King of {House} at its head, a putter mounted above the fireplace. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-house-proud.png`, `banner-house-proud.png`
+
+#### Pillar of the House · Legendary
+- **How to complete (Ranked):** Reach 180 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Badge:** A golden marble column with the {House} symbol carved into its capital and a crown resting on top.
+- **Banner:** A grand golden-hour courtyard held up by marble columns, each carved with the {House} symbol; the King of {House} stands as a statue-like figure at the base of the tallest one while players putt on the green below. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-pillar.png`, `banner-pillar.png`
+
+#### Forever {House} · Mythic
+- **How to complete (Ranked):** Reach 365 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Badge:** An eternal flame in the shape of the {House} symbol, burning inside a crown that floats in a ring of embers.
+- **Banner:** A timeless, otherworldly scene: the four seasons sweep across one green at once (snow, blossoms, summer sun, falling leaves) around the King of {House}, who stands unchanged at its center beneath a sky where the {House} symbol is drawn in stars. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-forever.png`, `banner-forever.png`
 

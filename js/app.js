@@ -2357,6 +2357,28 @@ function collected() {
   return have;
 }
 
+/** House Loyalty challenges you've earned in your House. Earned stays earned, even after your days start over. */
+function loyaltyEarned() {
+  let all = {};
+  try { all = JSON.parse(getPref('kog.loyalty', '{}')) || {}; } catch { /* start over */ }
+  const house = getPref('kog.house', 'spades');
+  const have = new Set(all[house] || []);
+  if (getPref('kog.onboarded', '')) {
+    const s = sworn();
+    const fresh = Object.entries(CH.LOYALTY_DAYS).filter(([id, d]) => s.sworn && s.days >= d && !have.has(id)).map(([id]) => id);
+    if (fresh.length) {
+      fresh.forEach((id) => have.add(id));
+      all[house] = [...have];
+      setPref('kog.loyalty', JSON.stringify(all));
+    }
+  }
+  return have;
+}
+/** The next House Loyalty challenge to reach, or null when you have them all. */
+function nextLoyalty(days) {
+  const next = Object.entries(CH.LOYALTY_DAYS).find(([id, d]) => d > days && !loyaltyEarned().has(id));
+  return next ? { ch: CH.CHALLENGES.find((x) => x.id === next[0]), days: next[1] } : null;
+}
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
 /** The boosting warning, shown wherever you can switch House. */
 const BOOST_NOTE = `Once you’re Sworn, switching House means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting in your new House. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from challenges.`;
@@ -2376,6 +2398,7 @@ function swornBox() {
     bar = 100;
     lines = [
       `${plural(s.days, 'day')} in the House. ${s.cardEarned ? 'Your card is face up in your Cards Collected.' : `Your new look turns face up in ${plural(s.cardLeft, 'day')}.`}`,
+      (() => { const n = nextLoyalty(s.days); return n ? `Next House Loyalty challenge: <b>${esc(n.ch.name)}</b> (${CH.RARITY[n.ch.rarity].label}) at ${n.days} days, ${plural(n.days - s.days, 'day')} to go.` : 'You’ve earned every House Loyalty challenge for this House.'; })(),
       s.periodMatches >= ACTIVE_MATCHES
         ? `This ${PERIOD_DAYS}-day period: ${ACTIVE_MATCHES} of ${ACTIVE_MATCHES} matches played ✓. The next period starts in ${plural(s.periodDaysLeft, 'day')}.`
         : `Stay Sworn: play ${plural(ACTIVE_MATCHES - s.periodMatches, 'more match')} in the next ${plural(s.periodDaysLeft, 'day')} (${s.periodMatches} of ${ACTIVE_MATCHES} so far this period).`,
@@ -2394,7 +2417,7 @@ function swornBox() {
     <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${head}</b></div>
     <div class="sworn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bar}"><span style="width:${bar}%"></span></div>
     ${lines.filter(Boolean).map((l) => `<p class="small">${l}</p>`).join('')}
-    <p class="muted small">Play at least ${ACTIVE_MATCHES} ranked matches in every ${PERIOD_DAYS}-day period to stay Sworn. ${BOOST_NOTE} Cards you’ve earned stay earned.</p>
+    <p class="muted small">Play at least ${ACTIVE_MATCHES} ranked matches in every ${PERIOD_DAYS}-day period to stay Sworn. ${BOOST_NOTE} Cards, badges and banners you’ve earned stay earned, even if your days start over.</p>
     <p class="muted small">Ranked isn’t open yet, so for now any finished match against someone else counts.</p>
   </section>`;
 }
@@ -2658,7 +2681,8 @@ function viewChallenges() {
   const intro = !ui.chIntroDone;
   if (intro && !ui.chIntroTimer) ui.chIntroTimer = setTimeout(() => { ui.chIntroDone = true; ui.chIntroTimer = null; }, 2900);
   const preview = Boolean(ui.chPreview);
-  const isDone = () => preview; // real progress arrives with accounts and ranked play
+  const loyal = loyaltyEarned();
+  const isDone = (ch) => preview || loyal.has(ch.id); // House Loyalty is real now; the rest arrives with accounts and ranked play
   const total = CH.CHALLENGES.length;
   const view = getPref('kog.chView', 'type');
   const opened = chOpened();
@@ -3204,6 +3228,7 @@ function render() {
   TN.setTone(getPref('kog.tone', 'white'));
   TN.setRuler(getPref('kog.ruler', 'king')); // King or Queen: picked when you first open the app
   startSworn();
+  CH.setLoyaltyHouse(getPref('kog.house', 'spades'));
   TN.setPicks(artPicks());
   if (!getPref('kog.onboarded', '') && ui.view === 'home') ui.view = 'onboard';
   const freshCards = collectFromFinished();

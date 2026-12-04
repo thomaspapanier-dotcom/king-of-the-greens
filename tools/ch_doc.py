@@ -7,7 +7,7 @@ s = (root / 'js/challenges.js').read_text(encoding='utf8')
 body = s[s.index('export const CHALLENGES = ['):s.index('export const SECTIONS')]
 blocks = re.findall(r"\n  c\((.*?)\),(?=\n)", body, re.S)
 strs = re.compile(r"'((?:[^'\\]|\\.)*)'")
-lab = {'common': 'Common', 'rare': 'Rare', 'very-rare': 'Very Rare', 'legendary': 'Legendary', 'impossible': 'Impossible'}
+lab = {'common': 'Common', 'rare': 'Rare', 'very-rare': 'Very Rare', 'legendary': 'Legendary', 'impossible': 'Mythic'}
 items = []
 for b in blocks:
     f = [x.replace("\\'", "'") for x in strs.findall(b)]
@@ -19,7 +19,7 @@ need = [i for i in items if i['id'] not in done]
 out = ['# KOG Challenges', '',
        'Every challenge earns a **badge** and a **banner**. Players can wear them together or mix and match.',
        'Almost all of them come from **ranked**, where both players confirm the score. Only a few come from Compass Putt.',
-       '', 'Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Impossible** (red).', '',
+       '', 'Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Mythic** (red).', '',
        f'**{len(have)} of {len(items)} challenges have their art.** {len(need)} still need a badge and banner.', '']
 
 

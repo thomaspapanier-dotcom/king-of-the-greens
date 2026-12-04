@@ -3,11 +3,13 @@
 Each challenge gets a **badge** (square) and a **banner** (wide). Send these to ChatGPT in order:
 the setup message first, then one batch at a time. Easy ones go fast; the higher the rarity, the more time ChatGPT should take.
 
-**Still to make:** 0 Common, 6 Rare, 0 Very Rare, 0 Legendary, 2 Impossible (8 challenges, 16 images). 105 of 113 challenges already have their art and aren’t listed here.
+**Still to make:** 1 Common, 7 Rare, 1 Very Rare, 1 Legendary, 3 Mythic (13 challenges, 26 images). 104 of 117 challenges already have their art and aren’t listed here.
 
-**Already in the app (105):** The North Remembers · West Coast, Best Coast · East Coast, Beast Coast · The Deep South · Never Lost · Blackjack · Built for This · Off the Record · The Bird with Big Wings · Birds of Prey · King of the Skies · Flawless Shawty · Dead Center · Long Live the King · Royal Flush · Triple Threat · Even Steven · Under the Radar · Seeing Red · Lights Out · Untouchable · Damage Control · Spotless · Clean Sheet · “I Might Be Him” · Himothy · Him. · Calculated. · Underdog · Giant Slayer · Faking. · From Way Downtown · Sharpshooter · Deadly Sniper · Iso · Not So Fast · Wire to Wire · Regicide · Comeback King · Ice Cold · Smooth Operator · Back from the Dead · Sudden Death · King Clutch · Two Is Better · Dynamic Duo · Full House · Pickup Game · Shoulder the Burden · I’ll Lead the Way · Follow Me to Victory · Goose & Maverick · We’re Gonna Win Forever · Scavenger · You Hit It, I’ll End It · Fresh Blood · Silver Lining · Heart of Gold · Platinum Plated · Diamond Hands · Putt Master · Hat Trick · Heater · Dynasty · Four of a Kind · Stranger Danger · New Faces · Social Butterfly · Royal Court · Triple Digits · Iron Man · Dawn Patrol · Crown Jewel · Worthy Opponent · Run the Gauntlet · Throne Breaker · Away Game · Fellow Traveler · A Long Way from Home · Foreign Soil · Ivy League · Southern Hospitality · Heartland · Desert Heat · Altitude Adjustment · Pacific Time · Coast to Coast · Defend the Throne · Kingdom Hopper · Realm Raider · The Conqueror · High King · Fifty Crowns · Field Trip · Birdwatcher · Flock Together · Bird Sanctuary · Par for the Course · Steady Eddie · Tap-In Machine · Middle Child · Long Distance Relationship · Eagle Scout · Greensreader · Master Gardener
+**House Loyalty (5 challenges):** each one is made once per House, so 4 times. Wherever a prompt says {House}, use Spades, Hearts, Clubs or Diamonds (that House’s King), and add the House to the file name, for example `badge-sworn-in-hearts.png`.
 
-**Still missing (8):** everything below, easiest first.
+**Already in the app (104):** The North Remembers · West Coast, Best Coast · East Coast, Beast Coast · The Deep South · Never Lost · Built for This · Off the Record · The Bird with Big Wings · Birds of Prey · King of the Skies · Flawless Shawty · Dead Center · Long Live the King · Royal Flush · Triple Threat · Even Steven · Under the Radar · Seeing Red · Lights Out · Untouchable · Damage Control · Spotless · Clean Sheet · “I Might Be Him” · Himothy · Him. · Calculated. · Underdog · Giant Slayer · Faking. · From Way Downtown · Sharpshooter · Deadly Sniper · Iso · Not So Fast · Wire to Wire · Regicide · Comeback King · Ice Cold · Smooth Operator · Back from the Dead · Sudden Death · King Clutch · Two Is Better · Dynamic Duo · Full House · Pickup Game · Shoulder the Burden · I’ll Lead the Way · Follow Me to Victory · Goose & Maverick · We’re Gonna Win Forever · Scavenger · You Hit It, I’ll End It · Fresh Blood · Silver Lining · Heart of Gold · Platinum Plated · Diamond Hands · Putt Master · Hat Trick · Heater · Dynasty · Four of a Kind · Stranger Danger · New Faces · Social Butterfly · Royal Court · Triple Digits · Iron Man · Dawn Patrol · Crown Jewel · Worthy Opponent · Run the Gauntlet · Throne Breaker · Away Game · Fellow Traveler · A Long Way from Home · Foreign Soil · Ivy League · Southern Hospitality · Heartland · Desert Heat · Altitude Adjustment · Pacific Time · Coast to Coast · Defend the Throne · Kingdom Hopper · Realm Raider · The Conqueror · High King · Fifty Crowns · Field Trip · Birdwatcher · Flock Together · Bird Sanctuary · Par for the Course · Steady Eddie · Tap-In Machine · Middle Child · Long Distance Relationship · Eagle Scout · Greensreader · Master Gardener
+
+**Still missing (13):** everything below, easiest first.
 
 **Halfway point: switch up the fits.** Most of the art so far has the Kings in the same four shirts. Paste this into your ChatGPT chat once, before the next batch:
 
@@ -18,7 +20,7 @@ OUTFITS: Switch up the Kings' fits from image to image. Keep each King's face, c
 **New rarity: Legendary.** If your ChatGPT chat already has the setup message, paste this once before the next batch:
 
 ```
-RARITY UPDATE: There is a new rarity between Very Rare and Impossible. LEGENDARY: lavish, one notch below Impossible. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover. IMPOSSIBLE is now the very top and should be the most exotic, detailed art in the game: Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
+RARITY UPDATE: There is a new rarity between Very Rare and Mythic. LEGENDARY: lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover. MYTHIC is now the very top and should be the most exotic, detailed art in the game: Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
 ```
 
 **Tips**
@@ -54,8 +56,8 @@ RARITY sets how detailed and luxurious the art is. The badge rim tells you the r
 - Common: simple and clean, brushed-silver rim.
 - Rare: more detail, sapphire-blue enamel rim with gold accents.
 - Very Rare: intricate, amethyst-purple rim with gemstones and a soft glow.
-- Legendary: lavish, a notch below Impossible. Polished gold rim with engraved laurels, a few cut gems and a warm golden glow; grand, cinematic banners.
-- Impossible: the most exotic and detailed art in the game. Crimson-and-molten-gold rim, filigree, rubies, floating embers and a living aura; otherworldly banners, each unlike anything else.
+- Legendary: lavish, a notch below Mythic. Polished gold rim with engraved laurels, a few cut gems and a warm golden glow; grand, cinematic banners.
+- Mythic: the most exotic and detailed art in the game. Crimson-and-molten-gold rim, filigree, rubies, floating embers and a living aura; otherworldly banners, each unlike anything else.
 
 HOW WE'LL WORK: I'll send challenges in batches. For each challenge, make the badge first, then the banner, one image per reply. Wait for me to say "next" before moving on. Take more time and care the rarer the challenge is.
 
@@ -64,13 +66,28 @@ Reply "Ready" if you understand.
 
 ---
 
-## Common (0 challenges)
+## Common (1 challenges)
+
+### Step 2: Common batch 1
+
+```
+Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Sworn In (Common), file names: `badge-sworn-in.png` and `banner-sworn-in.png`
+   - Earned by: Reach 30 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: The King of {House} with one hand on his heart and the other raised, taking an oath before a small {House} banner; a silver rim.
+   - Banner: Dawn on a quiet practice green: the King of {House} kneels on one knee as an older King taps his shoulder with a putter like a sword, a {House} flag stirring behind them and a few fellow players watching. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+
+```
 
 ---
 
-## Rare (6 challenges)
+## Rare (7 challenges)
 
-### Step 2: Rare batch 1
+### Step 3: Rare batch 1
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -78,7 +95,7 @@ Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel 
 For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
 
 1. Keep It Tidy (Rare), file names: `badge-keep-it-tidy.png` and `banner-keep-it-tidy.png`
-   - Earned by: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 4 bogeys.
+   - Earned by: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 3 bogeys.
    - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
    - Badge: A crowned golf ball being polished with a white cloth until it sparkles.
    - Banner: The King of Spades in a crisp sweater on a perfectly manicured green at golden hour, wiping his ball clean with a handkerchief, every blade of grass trimmed to perfection.
@@ -97,7 +114,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 3: Rare batch 2
+### Step 4: Rare batch 2
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -124,28 +141,73 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
+### Step 5: Rare batch 3
+
+```
+Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. True Colors (Rare), file names: `badge-true-colors.png` and `banner-true-colors.png`
+   - Earned by: Reach 60 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A {House} suit symbol painted in bold strokes across a waving flag held by a crowned fist.
+   - Banner: The King of {House} striding across a green with a huge {House} banner over his shoulder, the whole clubhouse terrace behind him dressed in {House} colors and cheering. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+
+```
+
 ---
 
-## Very Rare (0 challenges)
+## Very Rare (1 challenges)
+
+### Step 6: Very Rare batch 1
+
+```
+Very Rare challenges. Rarity look: Intricate. Badge: amethyst-purple rim set with small gemstones and a soft purple glow, layered details. Banner: dramatic cinematic lighting, two or more Kings, lots of hidden details.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. House Proud (Very Rare), file names: `badge-house-proud.png` and `banner-house-proud.png`
+   - Earned by: Reach 90 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A carved stone {House} crest with a crown on top and two crossed putters behind it, glowing softly.
+   - Banner: A great hall of the House of {House}: tall windows, {House} tapestries and a long table of Kings and Queens raising glasses to the King of {House} at its head, a putter mounted above the fireplace. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+
+```
 
 ---
 
-## Legendary (0 challenges)
+## Legendary (1 challenges)
+
+### Step 7: Legendary batch 1
+
+```
+LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
+
+Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Mythic ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.
+
+1. Pillar of the House (Legendary), file names: `badge-pillar.png` and `banner-pillar.png`
+   - Earned by: Reach 180 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A golden marble column with the {House} symbol carved into its capital and a crown resting on top.
+   - Banner: A grand golden-hour courtyard held up by marble columns, each carved with the {House} symbol; the King of {House} stands as a statue-like figure at the base of the tallest one while players putt on the green below. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+
+```
 
 ---
 
-## Impossible (2 challenges)
+## Mythic (3 challenges)
 
 One challenge per message. Ask ChatGPT to pitch the concept first, then make the badge, then the banner. These should feel worth grinding for.
 
-### Step 4: Impossible batch 1
+### Step 8: Mythic batch 1
 
 ```
-IMPOSSIBLE challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
+MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
 
 Before drawing anything, pitch me your concept for the badge and the banner in a few sentences and wait for my OK. Then make the badge, wait for "next", then the banner. Take your time; push the detail, materials and lighting as far as you can, and make it unlike any badge or banner so far. Dress the Kings in brand-new, suit-themed outfits fit for a legendary moment.
 
-1. Immaculate (Impossible), file names: `badge-immaculate.png` and `banner-immaculate.png`
+1. Immaculate (Mythic), file names: `badge-immaculate.png` and `banner-immaculate.png`
    - Earned by: Finish a ranked duos match without a single bogey on your team.
    - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
    - Badge: Two crowns fused into one flawless diamond-white crown, floating over a putting green in a halo of light.
@@ -153,18 +215,33 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
 
 ```
 
-### Step 5: Impossible batch 2
+### Step 9: Mythic batch 2
 
 ```
-IMPOSSIBLE challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
+MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
 
 Before drawing anything, pitch me your concept for the badge and the banner in a few sentences and wait for my OK. Then make the badge, wait for "next", then the banner. Take your time; push the detail, materials and lighting as far as you can, and make it unlike any badge or banner so far. Dress the Kings in brand-new, suit-themed outfits fit for a legendary moment.
 
-1. King of Kings (Impossible), file names: `badge-king-of-kings.png` and `banner-king-of-kings.png`
+1. King of Kings (Mythic), file names: `badge-king-of-kings.png` and `banner-king-of-kings.png`
    - Earned by: Beat 50 different opponents in ranked who have each won at least one ranked match.
    - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
    - Badge: A towering crown made of fifty smaller crowns, floating above a molten-gold putting green with embers rising.
    - Banner: An impossible floating citadel above the clouds where fifty fallen challengers kneel on terraced greens spiraling up to a single throne, the King of Hearts seated at the top in blazing light, the other three Kings standing guard, a comet streaking across a violet sky. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+
+```
+
+### Step 10: Mythic batch 3
+
+```
+MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
+
+Before drawing anything, pitch me your concept for the badge and the banner in a few sentences and wait for my OK. Then make the badge, wait for "next", then the banner. Take your time; push the detail, materials and lighting as far as you can, and make it unlike any badge or banner so far. Dress the Kings in brand-new, suit-themed outfits fit for a legendary moment.
+
+1. Forever {House} (Mythic), file names: `badge-forever.png` and `banner-forever.png`
+   - Earned by: Reach 365 days in your House. Days only count while you play at least 3 ranked matches in every 120-day period.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: An eternal flame in the shape of the {House} symbol, burning inside a crown that floats in a ring of embers.
+   - Banner: A timeless, otherworldly scene: the four seasons sweep across one green at once (snow, blossoms, summer sun, falling leaves) around the King of {House}, who stands unchanged at its center beneath a sky where the {House} symbol is drawn in stars. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
 
 ```
 

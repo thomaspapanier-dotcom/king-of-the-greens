@@ -46,9 +46,9 @@ Every player gets a personal code. When a friend signs up with it and verifies, 
 > | 3 | Rare badge & banner |
 > | 5 | Very Rare badge & banner |
 > | 10 | Legendary badge & banner |
-> | 15 | Impossible badge & banner |
+> | 15 | Mythic badge & banner |
 
-A plainer version, if the Court theme is too much: **"Friends who join with your code: 1 → Common, 3 → Rare, 5 → Very Rare, 10 → Legendary, 15 → Impossible."**
+A plainer version, if the Court theme is too much: **"Friends who join with your code: 1 → Common, 3 → Rare, 5 → Very Rare, 10 → Legendary, 15 → Mythic."**
 
 ### Suggested names (art to come)
 
@@ -58,7 +58,7 @@ A plainer version, if the Court theme is too much: **"Friends who join with your
 | 3 | Rare | **The Royal Guard** |
 | 5 | Very Rare | **Raise the Banners** |
 | 10 | Legendary | **Holding Court** |
-| 15 | Impossible | **Kingmaker** (Queens: **Queenmaker**) |
+| 15 | Mythic | **Kingmaker** (Queens: **Queenmaker**) |
 
 ### When a friend counts as a Knight
 
@@ -67,7 +67,7 @@ A friend counts once they have done **all three**:
 2. verified their phone number;
 3. played **3 ranked matches against at least 2 different players**.
 
-Step 3 is what keeps this honest. Without it, someone could make 15 fake accounts with spare phone numbers and earn Impossible without bringing in a single real golfer. Three real matches is easy for a real friend and a lot of work for a fake one.
+Step 3 is what keeps this honest. Without it, someone could make 15 fake accounts with spare phone numbers and earn Mythic without bringing in a single real golfer. Three real matches is easy for a real friend and a lot of work for a fake one.
 
 Other rules:
 - A player can only ever be one person's Knight.
@@ -76,7 +76,7 @@ Other rules:
 
 ### To decide
 
-- **Impossible at 15 or 25?** 15 is the original plan. Golfers have big group chats, though, and one well-connected player could reach 15 in a weekend. 25 would keep Impossible truly rare. Either works.
+- **Mythic at 15 or 25?** 15 is the original plan. Golfers have big group chats, though, and one well-connected player could reach 15 in a weekend. 25 would keep Mythic truly rare. Either works.
 
 ---
 
@@ -111,11 +111,12 @@ These four rules are enough to make any House challenge safe, so we can be as cr
 - **Your own card turns face up once you're Sworn and have held that card 15 days.** Changing your look (or, in the beta, King or Queen) restarts the 15 days for your card but keeps you Sworn.
 - **Earned stays earned.** A card that turned face up is saved, so switching later never takes it away.
 - Players from before this start at day 0, and their own card went back face down.
-- Not built yet: House challenges counting only Sworn opponents, and the loyalty badges below. They need accounts and ranked play, and the dates live on the phone until then.
+- **The five House Loyalty challenges are in the app** (Challenges → House Loyalty), named for your House ("Forever Hearts"). They're earned for real from your days, and saved: if a missed 120-day period starts your days over, your badges and banners stay. Their art is still to make (one set per House; prompts in [CHALLENGE-PROMPTS.md](CHALLENGE-PROMPTS.md)).
+- Not built yet: House challenges counting only Sworn opponents. It needs accounts and ranked play, and the dates live on the phone until then.
 
 ### House Loyalty badges
 
-A badge and banner for staying with your House. They count your **days in the House**, which only keep counting while you play at least 3 ranked matches in every 120-day period (the same rule as staying Sworn). So a player can't pick Hearts, never play, and collect Impossible a year later.
+A badge and banner for staying with your House. They count your **days in the House**, which only keep counting while you play at least 3 ranked matches in every 120-day period (the same rule as staying Sworn). So a player can't pick Hearts, never play, and collect Mythic a year later.
 
 | Days in one House | Rarity | Suggested name |
 |---|---|---|
@@ -123,7 +124,7 @@ A badge and banner for staying with your House. They count your **days in the Ho
 | 60 | Rare | **True Colors** |
 | 90 | Very Rare | **House Proud** |
 | 180 | Legendary | **Pillar of the House** |
-| 365 | Impossible | **Forever [House]** (e.g. **Forever Hearts**) |
+| 365 | Mythic | **Forever [House]** (e.g. **Forever Hearts**) |
 
 - **Switching House resets the count** (with the 90-day wait if you were Sworn). That's the reason to stay loyal.
 - **Earned badges stay earned.** Reaching 60 days in Hearts and then switching keeps your Rare Hearts badge. Only the count toward the next one starts over.
