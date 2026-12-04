@@ -5,7 +5,8 @@ Results: "KOG Images/Generated/real-kings-v1/". Costs are logged to Generated/lo
 Run:  python tools/make_real_kings.py test          the 4 cards and 2 banners
       python tools/make_real_kings.py banner-north,card-spades,...
       python tools/make_real_kings.py all             every King v1 banner and badge not made yet
-      python tools/make_real_kings.py v2 cards        King v2 (or v3) cards, made from the realistic v1 cards
+      python tools/make_real_kings.py v2 cards        King v2 (v3, v4) cards, made from the realistic v1 cards
+      python tools/make_real_kings.py v2 all          every King v2 banner and badge, made from the finished v1 pictures
 """
 import base64
 import csv
@@ -214,6 +215,24 @@ def scene_prompt(kind, cid):
             'Do not add or change any text. Don\'t change anything else.')
 
 
+def look_scene_prompt(look, kind, cid):
+    """King v2/v3/v4 banners and badges, made from the finished realistic v1 picture."""
+    who, skin = MATCH[look][0], MATCH[look][1]
+    lineup = (f'In image 1 the Kings are, from left to right: {", ".join("the King of " + s for s in m.LINEUPS[cid])}. '
+              if cid in m.LINEUPS else '') + (WHO_IS[cid] + ' ' if cid in WHO_IS else '')
+    frame = ('Keep the transparent background and the badge shape exactly as in image 1. ' if kind == 'badge'
+             else 'Keep the same wide framing and size. ')
+    return ('Image 1 is the picture to recreate. Image 2 shows the four Kings of this set as real, lifelike men, from left to '
+            'right: the King of Spades, the King of Hearts, the King of Clubs and the King of Diamonds.\n'
+            'Recreate image 1 exactly: the same composition, the same scene, background, lighting and colors, every object, '
+            'every outfit with its logos, patches and patterns, every pose, gesture and expression, everything on the Kings\' '
+            'heads (crowns, caps, sunglasses), and the same realistic, detailed illustrated linework and crosshatching. ' + frame +
+            'Change only who each King is: each King in image 1 becomes the same man as that King in image 2, with his face, '
+            f'age, skin, hair and beard. Every King is {who} with a {skin} (clearly not a tanned white man), exactly as in image 2. '
+            'Tell the Kings apart by the suit symbol on their crown or clothes, or by their outfit. ' + lineup +
+            m.NO_CROWN + KEEP_CLOTHES + 'Do not add or change any text. Don\'t change anything else.')
+
+
 def batch_names():
     """The 106 challenge pictures that show a King (the same list as the King v2 set in js/tones.js)."""
     import re
@@ -230,14 +249,18 @@ def source(name):
     return kind, m.ORIG / f'{name}.png'
 
 
-def run(key, name):
+def run(key, name, look='v1'):
     kind, src = source(name)
+    out = m.OUT / f'real-kings-{look}'
+    if look != 'v1':  # the other looks are made from the finished realistic v1 picture
+        src = OUT / f'{name}.png'
     size = {'banner': '1536x1024', 'badge': '1024x1024', 'card': '1024x1536'}[kind]
-    text = card_prompt(name.split('-', 1)[1]) if kind == 'card' else scene_prompt(kind, name.split('-', 1)[1])
+    cid = name.split('-', 1)[1]
+    text = (card_prompt(cid) if kind == 'card' else scene_prompt(kind, cid) if look == 'v1' else look_scene_prompt(look, kind, cid))
     fields = {'model': 'gpt-image-2.6-sunburst', 'prompt': text, 'size': size, 'quality': 'high', 'output_format': 'png', 'n': '1'}
     if kind == 'badge':
         fields['background'] = 'transparent'
-    refs = [STYLE] if kind == 'card' else [kings_sheet('v1')]
+    refs = [STYLE] if kind == 'card' else [kings_sheet(look)]
     body, ctype = m.multipart(fields, [('image[]', src)] + [('image[]', r) for r in refs])
     for attempt in range(5):
         req = urllib.request.Request(m.API, data=body, method='POST', headers={'Authorization': f'Bearer {key}', 'Content-Type': ctype})
@@ -258,18 +281,28 @@ def run(key, name):
                 continue
             print(f'FAIL {name}  {e}', flush=True)
             return 0.0
-    (OUT / f'{name}.png').write_bytes(base64.b64decode(res['data'][0]['b64_json']))
+    (out / f'{name}.png').write_bytes(base64.b64decode(res['data'][0]['b64_json']))
     c = m.cost(res.get('usage'))
     with open(m.OUT / 'log.csv', 'a', newline='', encoding='utf8') as f:
-        csv.writer(f).writerow([time.strftime('%Y-%m-%d %H:%M:%S'), f'{OUT.name}/{name}.png', 'ok', f'{c:.4f}', json.dumps(res.get('usage'))])
+        csv.writer(f).writerow([time.strftime('%Y-%m-%d %H:%M:%S'), f'{out.name}/{name}.png', 'ok', f'{c:.4f}', json.dumps(res.get('usage'))])
     print(f'ok  {name}  ${c:.3f}', flush=True)
     return c
 
 
 def main():
-    if sys.argv[1:2] and sys.argv[1] in TONE:  # e.g.  v2 cards   or   v2 spades,hearts
-        arg = sys.argv[2] if len(sys.argv) > 2 else 'cards'
-        return make_look_cards(sys.argv[1], m.SUITS if arg == 'cards' else arg.split(','))
+    if sys.argv[1:2] and sys.argv[1] in TONE:  # v2 cards  |  v2 spades,hearts  |  v2 all  |  v2 banner-north,...
+        look, arg = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'cards')
+        if arg == 'cards' or arg.split(',')[0] in m.SUITS:
+            return make_look_cards(look, m.SUITS if arg == 'cards' else arg.split(','))
+        out = m.OUT / f'real-kings-{look}'
+        want = [n for n in batch_names() if not (out / f'{n}.png').exists()] if arg == 'all' else arg.split(',')
+        missing = [n for n in want if not (OUT / f'{n}.png').exists()]
+        if missing:
+            sys.exit(f'Make these King v1 pictures first: {missing}')
+        key = m.api_key()
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            total = sum(ex.map(lambda n: run(key, n, look), want))
+        return print(f'Done, about ${total:.2f}.')
     if sys.argv[1:2] == ['all']:  # every King v1 banner and badge not made yet
         want = [n for n in batch_names() if not (OUT / f'{n}.png').exists()]
     else:
