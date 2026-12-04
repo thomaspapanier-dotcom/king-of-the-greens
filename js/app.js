@@ -688,7 +688,7 @@ function viewNew() {
     .map((p) => {
       const i = d.selected.indexOf(p.id);
       return `<button class="chip ${i >= 0 ? 'on' : ''}" data-action="toggle-player" data-pid="${p.id}" ${i < 0 && full ? 'disabled' : ''} aria-pressed="${i >= 0}">
-        ${i >= 0 ? `<b class="chip-n">${i + 1}</b>` : ''}${esc(p.name)}</button>`;
+        ${i >= 0 ? `<b class="chip-n">${i + 1}</b>` : ''}${esc(p.name)}${p.card ? `<img class="chip-card" src="${playerCardSrc(p)}" alt="">` : ''}</button>`;
     })
     .join('');
   const n = d.selected.length;
@@ -727,6 +727,10 @@ function viewNew() {
     <div class="section-head"><h2>Who’s playing?</h2><span class="muted">${n}/${max}</span></div>
     ${db.players.length ? `<div class="chips">${chips}</div>` : '<p class="muted">Add everyone who’s playing.</p>'}
     ${addPlayerForm(full)}
+    ${(() => {
+      const noCard = d.selected.map((id) => db.players.find((x) => x.id === id)).filter((x) => x && !x.card);
+      return n > 1 && noCard.length ? `<p class="muted small cp-hint">Set everyone’s card to collect it when the game ends: ${noCard.map((x) => `<button class="link inline" data-action="cp-open" data-pid="${x.id}">${esc(x.name)}</button>`).join(', ')}</p>` : '';
+    })()}
     ${coop && n < R.COOP_PLAYERS ? '<p class="muted small">Pick 4 players. You can switch teammates after.</p>' : ''}
     ${!coop && full ? '<p class="muted small">Playing as a foursome? <button class="link inline" data-action="switch-coop">Try Duos</button>: it splits the balls so the game runs about twice as fast.</p>' : ''}
     ${teams}
@@ -1566,6 +1570,7 @@ function viewPlayer() {
         ${p.photo ? `<button class="btn ghost small-btn" data-action="remove-photo" data-pid="${p.id}">Remove</button>` : ''}
       </div>
     </section>
+    ${playerCardSection(p)}
     ${playerStatsHtml(p)}
     <div class="stack">
       <button class="btn" data-action="rename-player" data-pid="${p.id}">Rename</button>
@@ -2106,13 +2111,52 @@ function collectCards(ids) {
   if (fresh.length) setPref('kog.cards', JSON.stringify([...have, ...fresh]));
   return fresh;
 }
-/** When a match on this phone finishes, everyone in it whose card we know turns face up.
-    (Players carry a card, { ruler, house, look }, once accounts and live games share it.) */
+/** Everyone you've finished a match with whose card we know turns face up. A friend's card is set on their
+    profile ({ ruler, house, look }); later, accounts and live games will share it. Past games count too. */
 function collectFromFinished() {
-  const g = activeGame();
-  const q = activeQuick();
-  const people = [...(g && g.status === 'done' ? R.people(g) : []), ...(q && q.status === 'done' ? q.players : [])];
-  return collectCards(people.filter((p) => p.card && p.card.ruler && p.card.house).map((p) => cardId(p.card.ruler, p.card.house, p.card.look || 'white')));
+  const people = [
+    ...db.games.filter((g) => g.status === 'done').flatMap((g) => R.people(g)),
+    ...db.quick.filter((q) => q.status === 'done').flatMap((q) => q.players),
+  ];
+  const cards = people.map((gp) => gp.card || (db.players.find((x) => x.id === rosterIdFor(gp.id)) || {}).card).filter((c) => c && c.ruler && c.house);
+  return collectCards(cards.map((c) => cardId(c.ruler, c.house, c.look || 'white')));
+}
+
+// ---------- A friend's card: King or Queen, House and look ----------
+/** The card picture for a saved player, or null if it isn't set. */
+const playerCardSrc = (pl) => (pl && pl.card ? cardFor(pl.card.ruler, pl.card.look || 'white', pl.card.house) : null);
+function cardPickHtml() {
+  const c = ui.cardPick;
+  const pl = db.players.find((x) => x.id === c.pid);
+  if (!pl) return '';
+  const seg = (action, v, label, on) => `<button class="seg-opt" data-action="${action}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
+  const looks = TN.looksFor(c.ruler).map(([v]) => `<button class="cp-look${c.look === v ? ' on' : ''}" data-action="cp-look" data-v="${v}" aria-pressed="${c.look === v}"><img src="${cardFor(c.ruler, v, c.house)}" alt="" draggable="false"><b>${TN.lookName(v, c.ruler).split(' ')[1]}</b></button>`).join('');
+  return `<div class="modal-backdrop" data-action="cp-cancel"></div>
+  <div class="modal cp-modal" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+    <h2 id="cp-title">${esc(pl.name)}’s card</h2>
+    <p class="muted small">The card ${esc(pl.name)} plays as. When you finish a game together, it turns face up in your Cards Collected.</p>
+    <img class="cp-preview" src="${cardFor(c.ruler, c.look, c.house)}" alt="${cardName(c.ruler, c.house)}, ${TN.lookName(c.look, c.ruler)}">
+    <div class="seg-wide cp-seg">${seg('cp-ruler', 'king', 'King', c.ruler === 'king')}${seg('cp-ruler', 'queen', 'Queen', c.ruler === 'queen')}</div>
+    <div class="seg-wide cp-seg cp-houses">${SUITS.map((h) => seg('cp-house', h, SUIT_NAME[h], c.house === h)).join('')}</div>
+    <div class="cp-looks${TN.looksFor(c.ruler).length === 4 ? ' four' : ''}">${looks}</div>
+    <div class="modal-actions">
+      ${pl.card ? '<button class="btn ghost" data-action="cp-clear">Clear</button>' : ''}
+      <button class="btn" data-action="cp-cancel">Cancel</button>
+      <button class="btn primary" data-action="cp-save">Save</button>
+    </div>
+  </div>`;
+}
+/** "Their card" on a friend's profile. */
+function playerCardSection(pl) {
+  const src = playerCardSrc(pl);
+  return `<section class="card pcard">
+    ${src ? `<img src="${src}" alt="" draggable="false">` : '<img src="assets/card-back-black.svg" alt="" draggable="false">'}
+    <div>
+      <b>${src ? `${cardName(pl.card.ruler, pl.card.house)}` : 'Their card'}</b>
+      <span class="muted small">${src ? `${TN.lookName(pl.card.look || 'white', pl.card.ruler)}. Finish a game together to collect it.` : `Set the card ${esc(pl.name)} plays as, and you’ll collect it when you finish a game together.`}</span>
+      <button class="btn small-btn" data-action="cp-open" data-pid="${pl.id}">${src ? 'Change' : 'Set their card'}</button>
+    </div>
+  </section>`;
 }
 const cardLabel = (id) => {
   const [ruler, suit, look] = id.split('-');
@@ -2861,6 +2905,7 @@ function render() {
       ? `<div class="kog-flash" data-action="flash-close" role="img" aria-label="You are the new King of the Greens"><img src="${KOG_CARD}" alt=""><div class="kog-flash-text">New KOG!</div></div>`
       : ui.countback ? countbackHtml(activeGame()) : ui.kogPopup ? kogPopupHtml(ui.kogPopup) : ui.orderPopup ? orderPopupHtml(ui.orderPopup) : ui.ranksChart ? ranksChartHtml() : '') +
     (ui.dialog ? dialogHtml(ui.dialog) : '') +
+    (ui.cardPick ? cardPickHtml() : '') +
     (ui.playerOpen ? LF.playerSheetHtml(ui.playerOpen) : '');
   if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
@@ -3071,6 +3116,45 @@ const actions = {
     void box.offsetHeight;
     box.classList.add('irl-closing');
     setTimeout(done, 420);
+  },
+  'cp-open': (d) => {
+    const pl = db.players.find((x) => x.id === d.pid);
+    if (!pl) return;
+    const c = pl.card || {};
+    ui.cardPick = { pid: pl.id, ruler: c.ruler || 'king', house: c.house || 'spades', look: c.look || 'white' };
+    render();
+  },
+  'cp-ruler': (d) => {
+    ui.cardPick.ruler = d.v;
+    if (!TN.looksFor(d.v).some(([v]) => v === ui.cardPick.look)) ui.cardPick.look = 'white'; // Kings have no v4
+    render();
+  },
+  'cp-house': (d) => {
+    ui.cardPick.house = d.v;
+    render();
+  },
+  'cp-look': (d) => {
+    ui.cardPick.look = d.v;
+    render();
+  },
+  'cp-save': () => {
+    const c = ui.cardPick;
+    const pl = db.players.find((x) => x.id === c.pid);
+    if (pl) pl.card = { ruler: c.ruler, house: c.house, look: c.look };
+    ui.cardPick = null;
+    save(db);
+    render();
+  },
+  'cp-clear': () => {
+    const pl = db.players.find((x) => x.id === ui.cardPick.pid);
+    if (pl) delete pl.card;
+    ui.cardPick = null;
+    save(db);
+    render();
+  },
+  'cp-cancel': () => {
+    ui.cardPick = null;
+    render();
   },
   'cc-open': (d) => {
     ui.ccOpen = d.id;

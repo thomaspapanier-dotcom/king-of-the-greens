@@ -1961,3 +1961,21 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .cc-zoom img { width: min(78vw, 340px); aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); margin-bottom: 8px; }
 .cc-zoom b { font-size: 20px; color: #f5d76e; }
 .cc-zoom span { font-size: 14px; color: rgba(255, 255, 255, 0.8); }
+
+/* A friend's card: on their profile, on the player chips, and the picker */
+.pcard { display: flex; gap: 14px; align-items: center; }
+.pcard img { flex: none; width: 74px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
+.pcard > div { display: grid; gap: 4px; justify-items: start; }
+.chip-card { width: 18px; height: 27px; object-fit: cover; border-radius: 3px; margin-right: -4px; }
+.cp-hint .link { font-weight: 700; }
+.cp-modal { display: grid; gap: 10px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.cp-modal h2, .cp-modal p { margin: 0; }
+.cp-preview { justify-self: center; width: 120px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+.cp-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.cp-houses .seg-opt { font-size: 13px; padding-left: 2px; padding-right: 2px; }
+.cp-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cp-looks.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.cp-look { display: grid; gap: 3px; justify-items: center; padding: 4px; border-radius: 10px; border: 2px solid transparent; background: var(--surface-2); color: inherit; }
+.cp-look img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }
+.cp-look b { font-size: 12px; }
+.cp-look.on { border-color: #f5d76e; }
