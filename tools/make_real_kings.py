@@ -228,6 +228,12 @@ def who_is(kind, cid):
     return note + ' ' if note else ''
 
 
+EXTRA = {
+    'v4': 'Make every King unmistakably East Asian, like a real Chinese, Japanese or Korean man: East Asian eye shape with '
+          'single or low eyelids, a lower, flatter nose bridge, high cheekbones and a broad face. The older Kings too. ',
+}
+
+
 def look_scene_prompt(look, kind, cid):
     """King v2/v3/v4 banners and badges, made from the finished realistic v1 picture."""
     who, skin = MATCH[look][0], MATCH[look][1]
@@ -242,6 +248,7 @@ def look_scene_prompt(look, kind, cid):
             'heads (crowns, caps, sunglasses), and the same realistic, detailed illustrated linework and crosshatching. ' + frame +
             'Change only who each King is: each King in image 1 becomes the same man as that King in image 2, with his face, '
             f'age, skin, hair and beard. Every King is {who} with a {skin} (clearly not a tanned white man), exactly as in image 2. '
+            + EXTRA.get(look, '') +
             'Tell the Kings apart by the suit symbol on their crown or clothes, or by their outfit. Each man in image 1 already '
             'looks like one of the four Kings in image 2 (by his age, hair and beard): he stays that same King. ' + lineup +
             m.NO_CROWN + KEEP_CLOTHES + 'Do not add or change any text. Don\'t change anything else.')
