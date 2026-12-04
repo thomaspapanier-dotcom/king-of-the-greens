@@ -2178,7 +2178,12 @@ function viewCards() {
       const id = cardId(ruler, suit, look);
       return have.has(id)
         ? `<button class="cc-card up" data-action="cc-open" data-id="${id}" aria-label="${cardLabel(id)}"><img src="${cardFor(ruler, look, suit)}" alt="" draggable="false"></button>`
-        : `<div class="cc-card down" role="img" aria-label="Face down: not collected yet"><img src="assets/card-back-${ruler === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false"></div>`;
+        : `<button class="cc-card down${ui.ccPeek?.has(id) ? ' peek' : ''}" data-action="cc-peek" data-id="${id}" aria-pressed="${!!ui.ccPeek?.has(id)}" aria-label="${cardLabel(id)}: locked. Play someone with this card to unlock it.">
+            <span class="cc-inner">
+              <img class="cc-back" src="assets/card-back-${ruler === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false">
+              <span class="cc-front"><img src="${cardFor(ruler, look, suit)}" alt="" draggable="false" loading="lazy"><span class="cc-lock">${ICON.lock}<b>Locked</b></span></span>
+            </span>
+          </button>`;
     }).join('');
     const n = SUITS.filter((s) => have.has(cardId(ruler, s, look))).length;
     return `<div class="cc-row"><div class="cc-row-head"><b>${TN.lookName(look, ruler)}</b><span>${n} of 4</span></div><div class="cc-cards">${cells}</div></div>`;
@@ -2187,7 +2192,7 @@ function viewCards() {
   const open = ui.ccOpen && have.has(ui.ccOpen) ? ui.ccOpen.split('-') : null;
   return `${topbar('Cards Collected')}
   <main class="page cc-page">
-    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card counts from the start.</p>
+    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card counts from the start. Tap a face-down card to peek at it.</p>
     <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
     <div class="section-head"><h2>Kings</h2></div>
     ${rows.filter((r) => r.ruler === 'king').map(row).join('')}
@@ -3155,6 +3160,15 @@ const actions = {
   'cp-cancel': () => {
     ui.cardPick = null;
     render();
+  },
+  // A face-down card flips over to show who it is, in black and white and locked. Tap again to turn it back.
+  'cc-peek': (d, el) => {
+    ui.ccPeek = ui.ccPeek || new Set();
+    const on = !ui.ccPeek.has(d.id);
+    if (on) ui.ccPeek.add(d.id);
+    else ui.ccPeek.delete(d.id);
+    el.classList.toggle('peek', on);
+    el.setAttribute('aria-pressed', String(on));
   },
   'cc-open': (d) => {
     ui.ccOpen = d.id;

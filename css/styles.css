@@ -1979,3 +1979,22 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .cp-look img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }
 .cp-look b { font-size: 12px; }
 .cp-look.on { border-color: #f5d76e; }
+
+/* Cards Collected: tap a face-down card and it flips over, showing the card in black and white with a lock */
+.cc-card.down { position: relative; overflow: visible; box-shadow: none; border-radius: 6px; perspective: 700px; }
+.cc-inner { position: absolute; inset: 0; display: block; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1); }
+.cc-card.down.peek .cc-inner { transform: rotateY(180deg); }
+.cc-back, .cc-front {
+  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 6px; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.cc-front { display: block; transform: rotateY(180deg); background: #222; }
+.cc-front img { filter: grayscale(1) brightness(0.72) contrast(1.05); }
+.cc-lock {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px;
+  padding: 6px 8px; border-radius: 10px; background: rgba(0, 0, 0, 0.62); color: #fff;
+}
+.cc-lock .ico { width: 18px; height: 18px; }
+.cc-lock b { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.cc-card.down:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { .cc-inner { transition: none; } }
