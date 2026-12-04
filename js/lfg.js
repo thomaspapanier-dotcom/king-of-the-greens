@@ -24,7 +24,7 @@ export const PEOPLE = {
   fupa: P('Big Putts', 'Ryan', 'Platinum III', 56, 'heater', 'GA'),
   joey: P('Nick R.', '', 'Diamond IV', 60, 'regicide', 'TN'),
   mike: P('Carlos Vega', '', 'Bronze I', 51, 'dawn-patrol', 'FL'),
-  quin: P('Slick Rick', 'Rick', 'Gold II', 55, 'blackjack', 'SC'),
+  quin: P('Slick Rick', 'Rick', 'Gold II', 55, 'north', 'SC'),
   moose: P('Dave M.', '', 'Silver IV', 49, 'pickup-game', 'FL'),
   jimm: P('Andre Thompson', '', 'Platinum V', 58, 'ice-cold', 'FL'),
   sam: P('Lefty', 'Sam', 'Silver I', 52, 'fresh-blood', 'FL'),

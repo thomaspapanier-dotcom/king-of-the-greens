@@ -1,6 +1,5 @@
 import * as R from './rules.js';
 import * as Q from './quick.js';
-import * as L from './lag.js';
 import * as RK from './ranked.js';
 import { rankBadge } from './badges.js';
 import * as WR from './winrate.js';
@@ -8,7 +7,7 @@ import { applyOp } from './ops.js';
 import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
-import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, lagFigure, dn, parBallExamples } from './illustrations.js';
+import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
 import { playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
@@ -474,18 +473,23 @@ function viewHome() {
       <div class="hero-kog" aria-label="K.O.G.">K.O.G.</div>
       <p class="hero-irl">A real-life putting game for 1–4 players</p>
     </div>
-    <section class="irl-card" aria-label="How King of the Greens is played">
+    ${irlOn() ? `<section class="irl-card" aria-label="How King of the Greens is played">
+      <button class="irl-x" data-action="irl-x" aria-label="Hide this box" aria-expanded="${!!ui.irlAsk}">×</button>
+      ${ui.irlAsk ? `<div class="coach irl-coach" role="dialog" aria-label="Hide this box">
+        <p>Hide this box?</p>
+        <label class="coach-never"><input type="checkbox" id="irl-never"> Don’t show this again</label>
+        <div class="irl-coach-btns"><button class="btn small-btn ghost" data-action="irl-keep">Keep it</button><button class="btn small-btn primary" data-action="irl-hide">Hide</button></div>
+      </div>` : ''}
       <div class="irl-head"><span class="irl-pill">In person</span><span>Played on a real practice green, not on your phone</span></div>
       <ol class="irl-steps">
         <li><span class="irl-ico">${ICON.flag}</span><b>Meet at a practice green</b><span>Any course’s putting green, before your tee time</span></li>
         <li><span class="irl-ico">${IRL_PUTTER}</span><b>Putt for real</b><span>Your own putter and golf balls, real holes, real pressure</span></li>
         <li><span class="irl-ico">${IRL_PHONE}</span><b>The app keeps score</b><span>One phone tracks every putt, the rounds and who’s King</span></li>
       </ol>
-    </section>
+    </section>` : ''}
     ${profileBox()}
     ${resume}
     ${quickResumeCard()}
-    ${lagResumeCard()}
     <div class="stack">
       <div class="play-choices">
         <button class="choice primary art-choice art-ranked" data-action="nav" data-view="ranked-modes">
@@ -499,16 +503,19 @@ function viewHome() {
           <span class="choice-title">K.O.G. Casual</span>
           <span class="choice-sub">Just for fun on the practice green, solo or with friends</span>
         </button>
-        <button class="choice wide-choice rules-choice" data-action="nav" data-view="rules">
-          <span class="choice-ico">${ICON.card}</span>
-          <span class="choice-text"><span class="choice-title">How to play</span><span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span></span>
-        </button>
-        <button class="choice wide-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Challenges">
-          <img class="challenges-art" src="assets/neon-suits.webp" alt="" draggable="false">
-        </button>
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards">
           <span class="lb-title">Leaderboards</span><span class="lb-sub">See how you fare against the competition.</span>
         </button>
+        <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
+          <span class="choice-ico">${ICON.card}</span>
+          <span class="choice-title">How to play</span>
+          <span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span>
+        </button>
+        <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Challenges">
+          <img class="challenges-art" src="assets/neon-suits.webp" alt="" draggable="false">
+          <span class="sq-label">Challenges</span>
+        </button>
+        ${cardsHomeBox()}
         <hr class="alt-rule" aria-hidden="true">
         <div class="alt-head"><h2>Alternate games</h2></div>
         <button class="choice wide-choice remix-choice locked" disabled aria-disabled="true">
@@ -521,12 +528,6 @@ function viewHome() {
           <span class="choice-ico">${ICON.clock}</span>
           <span class="choice-text"><span class="choice-title">Compass Putt <span class="mode-soon">(coming soon)</span></span><span class="choice-sub">A putting game that runs under 20 minutes; Play solo or head-to-head</span><span class="choice-fine">*Does not affect rank</span></span>
         </button>
-        <button class="choice wide-choice lag-choice locked" disabled aria-disabled="true">
-          <span class="mode-lock" aria-hidden="true">${ICON.lock}</span>
-          <span class="choice-ico ico-red">${ICON.target}</span>
-          <span class="choice-text"><span class="choice-title">${L.GAME_NAME} <span class="mode-soon">(coming soon)</span></span><span class="choice-sub">Practice your lag putting in this cornhole-style game. First to 21 wins; Play 1v1 or 2v2</span></span>
-          ${LAG_SCENE}
-        </button>
       </div>
       ${SYNC ? '<button class="btn" data-action="open-join">Join a game</button>' : ''}
       <button class="btn" data-action="nav" data-view="history">Past games</button>
@@ -536,79 +537,14 @@ function viewHome() {
   </main>`;
 }
 
+/** The in-person box on the home screen, until it's hidden. */
+const irlOn = () => !ui.irlHidden && getPref('kog.irl', 'on') !== 'off';
 // Icons for the in-person card on the home screen.
 const IRL_PUTTER = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2.5 L9.2 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M5 18.2 h6.4 a1.6 1.6 0 0 1 0 3.2 H5.6 a1.6 1.6 0 0 1-1.6-1.6z" fill="currentColor"/><circle cx="18.5" cy="19.5" r="2.4" fill="currentColor"/></svg>';
 const IRL_PHONE = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2" width="11" height="20" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-// A mini crowned King, side view, putting toward the right. Shared by the Lag 21 and Quickplay boxes.
-const MINI_KING_PARTS = `
-      <path d="M24 108 L33 108 L31 141 L23 141 Z" fill="#f3ead2"/>
-      <path d="M33 108 L44 110 L46 141 L37 141 Z" fill="#f3ead2"/>
-      <path d="M19 141 h13 q3 0 3 3 v1.5 h-16 z" fill="#fff"/>
-      <path d="M35 141 h13 q3 0 3 3 v1.5 h-16 z" fill="#fff"/>
-      <path d="M21 111 L45 113 L59 90 L40 79 Z" fill="#1f5f3a"/>
-      <path d="M45 82 L52 86 L49 92 Z" fill="#fff" stroke-width="1"/>
-      <path d="M41 98 L49 94 M37 104 L46 101" stroke="#f2c53d" stroke-width="1.4" fill="none"/>
-      <path d="M52 86 Q60 97 57 106" fill="none" stroke-width="7.5"/>
-      <path d="M52 86 Q60 97 57 106" fill="none" stroke="#1f5f3a" stroke-width="4.8"/>
-      <g fill="#fff" stroke-width="1.1"><circle cx="53" cy="74" r="4.2"/><circle cx="52" cy="80" r="4"/><circle cx="55" cy="85.5" r="3.8"/><circle cx="61" cy="86" r="3.8"/><circle cx="66.5" cy="83.5" r="3.2"/></g>
-      <circle cx="60.5" cy="76" r="7.4" fill="#f5d3b0"/>
-      <g fill="#fff" stroke-width="1.1"><circle cx="61" cy="84" r="3.2"/><circle cx="65.5" cy="82" r="2.8"/></g>
-      <path d="M62 80 q2.5 -1.6 5 0" fill="none" stroke-width="1.2"/>
-      <circle cx="64" cy="75" r=".9" fill="#1b1b1b" stroke="none"/>
-      <path d="M66.5 76 l2.4 2.6 l-2.6 .6" fill="#f5d3b0" stroke-width="1"/>
-      <path d="M51.5 73 Q53 62 62 62.5 Q69.5 63.5 69 71 Z" fill="#fff"/>
-      <path d="M66 70 L77 74.5 L67 73.5 Z" fill="#fff"/>
-      <path d="M53.5 64 L52.5 55.5 L56.5 59.5 L59.5 52.5 L62.5 59.5 L66.5 55.5 L66 64 Z" fill="#f2c53d"/>
-      <g fill="#f2c53d" stroke-width=".9"><circle cx="52.5" cy="55" r="1.4"/><circle cx="59.5" cy="52" r="1.5"/><circle cx="66.5" cy="55" r="1.4"/></g>
-      <line x1="55" y1="103" x2="64" y2="141" stroke="#1b1b1b" stroke-width="3.2"/>
-      <line x1="55" y1="103" x2="64" y2="141" stroke="#c9ced3" stroke-width="1.6"/>
-      <line x1="54.5" y1="101" x2="56.5" y2="110" stroke="#1b1b1b" stroke-width="3.4"/>
-      <rect x="59" y="139.5" width="12" height="4" rx="1.2" fill="#dfe3e7"/>
-      <circle cx="56.5" cy="106.5" r="3.6" fill="#f5d3b0"/>`;
-const miniKing = (transform) => `<g class="mini-king" transform="${transform}" stroke="#1b1b1b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">${MINI_KING_PARTS}</g>`;
-
 // Quickplay box: the user's banner of four Kings putting into one hole from N, E, S and W, faint behind the words.
 const COMPASS_SCENE = '<span class="compass-scene" aria-hidden="true"></span>';
-
-// Lag 21 box: a faint scenic putting green, with a mini King on the far left lagging
-// a putt toward the pin. His white ball is halfway there; two colored balls already sit by the hole.
-const LAG_SCENE = `<svg class="lag-scene" viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="lag-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fcdf0"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>
-  </defs>
-  <g class="lag-bg" stroke="#1b1b1b" stroke-width="1.2" stroke-linejoin="round">
-    <rect width="360" height="150" fill="url(#lag-sky)" stroke="none"/>
-    <circle cx="300" cy="22" r="11" fill="#ffe27a"/>
-    <g fill="#fff"><path d="M28 30 a9 9 0 0 1 14 -8 a11 11 0 0 1 20 3 a8 8 0 0 1 4 15 h-36 a7 7 0 0 1 -2 -10 z"/><path d="M150 22 a8 8 0 0 1 12 -7 a10 10 0 0 1 18 3 a7 7 0 0 1 3 13 h-31 a6 6 0 0 1 -2 -9 z"/><path d="M222 40 a7 7 0 0 1 11 -6 a9 9 0 0 1 16 3 a6 6 0 0 1 3 11 h-28 a5 5 0 0 1 -2 -8 z"/></g>
-    <path d="M0 80 Q50 62 110 74 T230 68 T360 74 V150 H0 Z" fill="#4f9a55"/>
-    <g fill="#2f7d3a">
-      <circle cx="18" cy="74" r="9"/><circle cx="30" cy="70" r="11"/><circle cx="44" cy="75" r="8"/>
-      <circle cx="120" cy="72" r="8"/><circle cx="131" cy="68" r="10"/>
-      <circle cx="205" cy="70" r="9"/><circle cx="218" cy="66" r="11"/><circle cx="231" cy="71" r="8"/>
-      <circle cx="330" cy="72" r="9"/><circle cx="344" cy="68" r="11"/>
-    </g>
-    <path d="M0 94 Q90 80 180 90 T360 86 V150 H0 Z" fill="#79c167"/>
-    <ellipse cx="96" cy="97" rx="24" ry="4.5" fill="#f1dfa4"/>
-    <path d="M262 96 q14 -5 30 0 q-14 5 -30 0 z" fill="#8fd0f0"/>
-    <path d="M-10 150 V112 Q180 98 370 110 V150 Z" fill="#94da7e"/>
-    <g stroke="none" fill="#fff" opacity=".22"><path d="M-10 124 Q180 112 370 122 V130 Q180 120 -10 132 Z"/><path d="M-10 140 Q180 130 370 138 V146 Q180 138 -10 148 Z"/></g>
-  </g>
-  <g class="lag-play">
-    <path d="M44 143 Q110 140 172 141" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".9"/>
-    <g stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".9"><path d="M163 137 h-7"/><path d="M161 141 h-9"/><path d="M163 145 h-7"/></g>
-    <ellipse cx="183" cy="145" rx="4" ry="1" fill="#000" opacity=".2"/>
-    <circle cx="182" cy="141" r="3.8" fill="#fff" stroke="#1b1b1b" stroke-width=".9"/>
-    <circle cx="181" cy="140" r=".55" fill="#9aa"/><circle cx="183.2" cy="141.2" r=".55" fill="#9aa"/><circle cx="181.6" cy="142.6" r=".55" fill="#9aa"/>
-    <ellipse cx="324" cy="142.5" rx="7.5" ry="2.3" fill="#1b1b1b"/>
-    <line x1="324" y1="142" x2="324" y2="90" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"/>
-    <line x1="324" y1="142" x2="324" y2="90" stroke="#f4f4f4" stroke-width="1.2" stroke-linecap="round"/>
-    <path d="M324.5 90 L342 95.5 L324.5 101 Z" fill="#e03131" stroke="#1b1b1b" stroke-width=".9" stroke-linejoin="round"/>
-    <circle cx="307" cy="141" r="3.6" fill="#f5c400" stroke="#1b1b1b" stroke-width=".9"/>
-    <circle cx="339" cy="144.5" r="3.6" fill="#f2641c" stroke="#1b1b1b" stroke-width=".9"/>
-    ${miniKing('translate(-2 55) scale(.62)')}
-  </g>
-</svg>`;
 
 // Faint pictures behind the Ranked mode boxes.
 // Head-to-Head: the user's banner of two Kings on the green, faint behind the words.
@@ -1638,7 +1574,7 @@ function viewPlayer() {
   </main>`;
 }
 
-/** Everything a saved player has done: putts made by distance, wins, scores, KOG rounds, Compass and Lag 21. */
+/** Everything a saved player has done: putts made by distance, wins, scores, KOG rounds and Compass. */
 function playerStatsHtml(p) {
   const s = R.playerStats(db.games, idsOf(p));
   const tile = (label, val) => `<div class="tile"><div class="tile-val">${val}</div><div class="tile-label">${label}</div></div>`;
@@ -1661,10 +1597,6 @@ function playerStatsHtml(p) {
     .join('');
   return `
     ${qs.sessions ? `<p class="muted small">Includes ${qs.sessions} Compass Putt ${qs.sessions === 1 ? 'session' : 'sessions'}${qs.wins ? ` (${qs.wins} head-to-head ${qs.wins === 1 ? 'win' : 'wins'})` : ''}.</p>` : ''}
-    ${(() => {
-      const ls = L.lagStats(db.lag, idsOf(p));
-      return ls.games ? `<p class="muted small">${L.GAME_NAME}: ${ls.wins} ${ls.wins === 1 ? 'win' : 'wins'} in ${ls.games} ${ls.games === 1 ? 'game' : 'games'}, ${ls.holed} of ${ls.balls} lag putts holed.</p>` : '';
-    })()}
     ${winSection(overallRecord(idsOf(p)), { wins: 0, games: 0, signedOut: true })}
     <div class="section-head"><h2>Putts made</h2><span class="muted small">first putt from each spot</span></div>
     <div class="pct-grid">
@@ -1969,175 +1901,6 @@ function viewQuickResult(q) {
   <footer class="dock row"><button class="btn" data-action="quick-again">Rematch</button><button class="btn primary" data-action="quick-close">Done</button></footer>`;
 }
 
-// ---------- Lag 21 ----------
-const activeLag = () => db.lag.find((x) => x.id === db.activeLagId) || null;
-const sideClass = (lag, sid) => `side-${lag.sides.findIndex((x) => x.id === sid) + 1}`;
-const sideName = (lag, sid) => (lag.sides.find((x) => x.id === sid) || { name: '?' }).name;
-const ldraftSides = (d) => {
-  const pick = (id) => db.players.find((x) => x.id === id);
-  if (d.pids.length === 2) return d.pids.map((id) => [pick(id)]);
-  return PAIRINGS[d.pair || 0].map((team) => team.map((i) => pick(d.pids[i])));
-};
-
-function lagResumeCard() {
-  const lag = activeLag();
-  if (!lag) return '';
-  const done = lag.status === 'done';
-  const sc = L.scores(lag);
-  return `<section class="card resume">
-    <div>
-      <div class="eyebrow">${L.GAME_NAME} ${done ? '· finished' : 'in progress'}</div>
-      <div class="resume-title">${esc(lag.sides[0].name)} ${sc[lag.sides[0].id]} – ${sc[lag.sides[1].id]} ${esc(lag.sides[1].name)}</div>
-    </div>
-    <div class="resume-actions">
-      <button class="btn primary" data-action="nav" data-view="lag">${done ? 'View' : 'Resume'}</button>
-      ${done ? '<button class="btn ghost small-btn" data-action="lag-close">Close</button>' : '<button class="btn ghost small-btn danger" data-action="lag-delete">Delete</button>'}
-    </div>
-  </section>`;
-}
-
-function viewLagSetup() {
-  const d = ui.ldraft;
-  const n = d.pids.length;
-  const full = n >= 4;
-  const chips = db.players
-    .map((pl) => {
-      const i = d.pids.indexOf(pl.id);
-      return `<button class="chip ${i >= 0 ? 'on' : ''}" data-action="lag-player" data-pid="${pl.id}" ${i < 0 && full ? 'disabled' : ''} aria-pressed="${i >= 0}">${i >= 0 ? `<b class="chip-n">${i + 1}</b>` : ''}${esc(pl.name)}</button>`;
-    })
-    .join('');
-  const ready = n === 2 || n === 4;
-  let teams = '';
-  if (ready) {
-    const [a, b] = ldraftSides(d);
-    teams = `<section class="card teams">
-      <div class="team-row">
-        <div class="team side-1"><b>${a.map((x) => esc(x.name)).join(' &amp; ')}</b></div>
-        <span class="vs">vs</span>
-        <div class="team side-2"><b>${b.map((x) => esc(x.name)).join(' &amp; ')}</b></div>
-      </div>
-      ${n === 4 ? '<button class="btn small-btn" data-action="lag-pairs">Switch teammates</button>' : ''}
-    </section>`;
-  }
-  return `${topbar(L.GAME_NAME)}
-  <main class="page">
-    <p>Lag putting, cornhole-style. Pick a hole and a spot 25–35 ft away. Both sides putt 4 balls per frame, taking turns, and you can knock the other side’s ball away.</p>
-    ${lagFigure()}
-    <div class="section-head"><h2>Who’s playing?</h2><span class="muted">${n}/4</span></div>
-    ${db.players.length ? `<div class="chips">${chips}</div>` : '<p class="muted">Add the players.</p>'}
-    ${addPlayerForm(full)}
-    <p class="muted small">Pick 2 players for 1 v 1, or 4 for 2 v 2.</p>
-    ${teams}
-  </main>
-  <footer class="dock">
-    <button class="btn primary big" data-action="lag-start" ${ready ? '' : 'disabled'}>${ready ? `Start ${L.GAME_NAME}` : n < 2 ? 'Pick 2 or 4 players' : 'Pick 2 or 4 players'}</button>
-  </footer>`;
-}
-
-function lagScoreboard(lag) {
-  const sc = L.scores(lag);
-  return `<section class="lag-board">
-    ${lag.sides.map((sd) => `<div class="lag-side ${sideClass(lag, sd.id)} ${lag.winnerId === sd.id ? 'won' : ''}">
-      <div class="lag-name">${lag.winnerId === sd.id ? ICON.crown : ''}${esc(sd.name)}</div>
-      <div class="lag-score">${sc[sd.id]}</div>
-    </div>`).join('<div class="lag-to">first to ' + L.TARGET + '</div>')}
-  </section>`;
-}
-
-function viewLag() {
-  const lag = activeLag();
-  if (!lag) return viewHome();
-  if (lag.status === 'first') {
-    return `${topbar(L.GAME_NAME)}
-    <main class="page">
-      ${lagScoreboard(lag)}
-      <p class="prompt">Who putts first?</p>
-      <p class="muted small center">Flip a coin, or everyone lags one ball: closest goes first.</p>
-      <div class="rank-list">${lag.sides.map((sd) => `<button class="rank-btn" data-action="lag-first" data-sid="${sd.id}"><span class="rank-name ${sideClass(lag, sd.id)}-text">${esc(sd.name)}</span>${ICON.chevron}</button>`).join('')}</div>
-      ${lagFigure()}
-    </main>`;
-  }
-  if (lag.status === 'done') return viewLagResult(lag);
-  const f = L.currentFrame(lag);
-  const order = L.putOrder(lag, f);
-  const rows = (sd) => f.balls[sd.id]
-    .map((v, j) => {
-      const who = sd.members[j % sd.members.length];
-      const zones = L.ZONES.map((z) => `<button class="zone-btn ${v === z.v ? 'on' : ''} zone-${z.key}" aria-pressed="${v === z.v}" data-action="lball" data-s="${sd.id}" data-j="${j}" data-v="${z.v}"><b>${z.short}</b><small>${z.v}</small></button>`).join('');
-      return `<div class="ball lag-ball">
-        <div class="lag-ball-label">Ball ${j + 1}${sd.members.length > 1 ? ` · <span class="${sideClass(lag, sd.id)}-text">${esc(who.name)}</span>` : ''}</div>
-        <div class="zone-seg" role="group" aria-label="Ball ${j + 1}">${zones}</div>
-      </div>`;
-    })
-    .join('');
-  const cards = [f.first, lag.sides.find((x) => x.id !== f.first).id]
-    .map((sid) => {
-      const sd = lag.sides.find((x) => x.id === sid);
-      return `<section class="set">
-        <div class="set-head"><div><div class="set-title ${sideClass(lag, sid)}-text">${esc(sd.name)}</div><div class="muted small">${sd.members.length > 1 ? 'putt' : 'putts'} ${sid === f.first ? 'first' : 'second'}</div></div><span class="score big">${L.sidePoints(f, sid)}</span></div>
-        ${rows(sd)}
-      </section>`;
-    })
-    .join('');
-  const marked = Object.values(f.balls).flat().filter((v) => v != null).length;
-  const r = L.frameResult(lag, f);
-  const preview = L.frameComplete(f)
-    ? `<section class="card callout lag-preview">${ICON.target}<div>${r.scorer ? `<b>${esc(sideName(lag, r.scorer))}</b> score <b>${r.points}</b> (${r.raw[0]} – ${r.raw[1]})` : `A wash: ${r.raw[0]} – ${r.raw[1]}, nobody scores`}.</div></section>`
-    : '';
-  return `${topbar(`${L.GAME_NAME} · Frame ${lag.frames.length}`)}
-  <main class="page">
-    ${lagScoreboard(lag)}
-    <p class="muted small">Order: ${order.map((o) => `<span class="${sideClass(lag, o.side)}-text">${esc(o.player.name)}</span>`).join(' → ')}</p>
-    <p class="hint">After all 8 balls, mark where each one finished. Measure with a putter grip and a putter length.</p>
-    ${cards}
-    ${preview}
-    ${lag.frames.length > 1 ? '<button class="link" data-action="lag-fix">Fix the last frame</button>' : ''}
-  </main>
-  <footer class="dock">${L.frameComplete(f) ? '<button class="btn primary big" data-action="lag-score">Score this frame</button>' : `<button class="btn big" disabled>${marked} of ${L.BALLS * 2} balls marked</button>`}</footer>`;
-}
-
-function viewLagResult(lag) {
-  const w = lag.sides.find((x) => x.id === lag.winnerId);
-  const sc = L.scores(lag);
-  const frames = lag.frames
-    .filter((f) => f.done)
-    .map((f, i) => {
-      const r = L.frameResult(lag, f);
-      return `<li><span class="board-rank">${i + 1}</span><span class="board-name">${r.scorer ? `<span class="${sideClass(lag, r.scorer)}-text">${esc(sideName(lag, r.scorer))}</span>` : '<span class="muted">Wash</span>'}</span><span class="score">${r.scorer ? `+${r.points}` : '0'}</span></li>`;
-    })
-    .join('');
-  return `${topbar(L.GAME_NAME)}
-  <main class="page">
-    <section class="winner">
-      <div class="hero-crown">${ICON.crown}</div>
-      <div class="eyebrow">${L.GAME_NAME} winner</div>
-      <div class="winner-name">${esc(w.name)}</div>
-      <div class="muted">${sc[lag.sides[0].id]} – ${sc[lag.sides[1].id]}</div>
-    </section>
-    <div class="section-head"><h2>Frame by frame</h2></div>
-    <ol class="board plain">${frames}</ol>
-    <button class="btn ghost wide" data-action="lag-fix">Fix the last frame</button>
-  </main>
-  <footer class="dock row"><button class="btn" data-action="lag-again">Rematch</button><button class="btn primary" data-action="lag-close">Done</button></footer>`;
-}
-
-function lagHistory() {
-  const games = db.lag.filter((x) => x.status === 'done').sort((a, b) => b.date.localeCompare(a.date));
-  if (!games.length) return '';
-  const rows = games
-    .map((x) => {
-      const sc = L.scores(x);
-      return `<div class="list-row static">
-        <span class="avatar">${ICON.target}</span>
-        <span class="list-main">
-          <span class="list-title">${ICON.crown} ${esc(sideName(x, x.winnerId))}</span>
-          <span class="muted small">${fmtDate(x.date)} · ${esc(x.sides[0].name)} ${sc[x.sides[0].id]} – ${sc[x.sides[1].id]} ${esc(x.sides[1].name)}</span>
-        </span>
-      </div>`;
-    })
-    .join('');
-  return `<div class="section-head"><h2>${L.GAME_NAME}</h2></div><div class="list">${rows}</div>`;
-}
 
 // ---------- Ranked (preview) ----------
 /** A typical MMR for a rank, for the calculator. */
@@ -2263,8 +2026,7 @@ function overallRecord(ids) {
     games++;
     if (ids.includes(q.winnerId)) wins++;
   }
-  const lag = L.lagStats(db.lag, ids);
-  return { games: games + lag.games, wins: wins + lag.wins };
+  return { games, wins };
 }
 
 /** The "Win %" section shared by local profiles and accounts. */
@@ -2318,6 +2080,81 @@ const SUIT_NAME = { spades: 'Spades', hearts: 'Hearts', clubs: 'Clubs', diamonds
 const cardFor = (ruler, deck, suit) => TN.art(`assets/cards/king-${suit}.webp`, deck, ruler);
 /** Your card (Ruler + deck + House), shown in Settings. */
 const myCard = () => cardFor(TN.currentRuler(), TN.currentTone(), getPref('kog.house', 'spades'));
+
+// ---------- Cards collected ----------
+// Every King and Queen card in every look. A card turns face up once you've played someone who plays as it
+// (win or lose: the match just has to finish). Your own card counts from the start.
+const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
+const cardId = (ruler, suit, look) => `${ruler}-${suit}-${look}`;
+const cardName = (ruler, suit) => `${ruler === 'queen' ? 'Queen' : 'King'} of ${SUIT_NAME[suit]}`;
+/** Every card there is: one row per look (Kings v1–v3, then Queens v1–v4), four suits each. */
+const cardRows = () => ['king', 'queen'].flatMap((ruler) => TN.looksFor(ruler).map(([look]) => ({ ruler, look })));
+const allCardIds = () => new Set(cardRows().flatMap(({ ruler, look }) => SUITS.map((s) => cardId(ruler, s, look))));
+const myCardId = () => cardId(TN.currentRuler(), getPref('kog.house', 'spades'), TN.currentTone());
+/** The cards you've turned face up. */
+function collected() {
+  let ids = [];
+  try { ids = JSON.parse(getPref('kog.cards', '[]')); } catch { /* start over */ }
+  const have = new Set((Array.isArray(ids) ? ids : []).filter((id) => allCardIds().has(id)));
+  if (getPref('kog.onboarded', '')) have.add(myCardId());
+  return have;
+}
+/** Turn these cards face up; returns the ones that are new. */
+function collectCards(ids) {
+  const have = collected();
+  const fresh = [...new Set(ids)].filter((id) => allCardIds().has(id) && !have.has(id));
+  if (fresh.length) setPref('kog.cards', JSON.stringify([...have, ...fresh]));
+  return fresh;
+}
+/** When a match on this phone finishes, everyone in it whose card we know turns face up.
+    (Players carry a card, { ruler, house, look }, once accounts and live games share it.) */
+function collectFromFinished() {
+  const g = activeGame();
+  const q = activeQuick();
+  const people = [...(g && g.status === 'done' ? R.people(g) : []), ...(q && q.status === 'done' ? q.players : [])];
+  return collectCards(people.filter((p) => p.card && p.card.ruler && p.card.house).map((p) => cardId(p.card.ruler, p.card.house, p.card.look || 'white')));
+}
+const cardLabel = (id) => {
+  const [ruler, suit, look] = id.split('-');
+  return `${cardName(ruler, suit)} (${TN.lookName(look, ruler)})`;
+};
+
+function cardsHomeBox() {
+  const have = collected();
+  return `<button class="choice wide-choice cards-choice" data-action="nav" data-view="cards">
+    <span class="cards-fan" aria-hidden="true"><img src="assets/card-back-black.svg" alt=""><img src="assets/card-back-red.svg" alt=""><img src="${myCard()}" alt=""></span>
+    <span class="choice-text"><span class="choice-title">Cards Collected</span><span class="choice-sub">${have.size} of ${allCardIds().size} turned face up. Play someone new to turn over their card.</span></span>
+  </button>`;
+}
+
+function viewCards() {
+  const have = collected();
+  const row = ({ ruler, look }) => {
+    const cells = SUITS.map((suit) => {
+      const id = cardId(ruler, suit, look);
+      return have.has(id)
+        ? `<button class="cc-card up" data-action="cc-open" data-id="${id}" aria-label="${cardLabel(id)}"><img src="${cardFor(ruler, look, suit)}" alt="" draggable="false"></button>`
+        : `<div class="cc-card down" role="img" aria-label="Face down: not collected yet"><img src="assets/card-back-${ruler === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false"></div>`;
+    }).join('');
+    const n = SUITS.filter((s) => have.has(cardId(ruler, s, look))).length;
+    return `<div class="cc-row"><div class="cc-row-head"><b>${TN.lookName(look, ruler)}</b><span>${n} of 4</span></div><div class="cc-cards">${cells}</div></div>`;
+  };
+  const rows = cardRows();
+  const open = ui.ccOpen && have.has(ui.ccOpen) ? ui.ccOpen.split('-') : null;
+  return `${topbar('Cards Collected')}
+  <main class="page cc-page">
+    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card counts from the start.</p>
+    <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
+    <div class="section-head"><h2>Kings</h2></div>
+    ${rows.filter((r) => r.ruler === 'king').map(row).join('')}
+    <div class="section-head"><h2>Queens</h2></div>
+    ${rows.filter((r) => r.ruler === 'queen').map(row).join('')}
+  </main>
+  ${open ? `<div class="cc-zoom" data-action="cc-close" role="dialog" aria-label="${cardLabel(ui.ccOpen)}">
+    <img src="${cardFor(open[0], open[2], open[1])}" alt="">
+    <b>${cardName(open[0], open[1])}</b><span>${TN.lookName(open[2], open[0])}</span>
+  </div>` : ''}`;
+}
 /** Everyone shares one background: a ranked duos match, Kings and Queens on both teams, a few more watching. */
 const APP_BG = 'assets/app-background.webp';
 function applyBackground() {
@@ -2466,7 +2303,7 @@ function viewChallenges() {
   const view = getPref('kog.chView', 'type');
   const opened = chOpened();
   const viewNote = {
-    solo: 'Challenges you can earn playing on your own: solo ranked matches (1 v 1 or 1v1v1), Compass Putt and Lag 21.',
+    solo: 'Challenges you can earn playing on your own: solo ranked matches (1 v 1 or 1v1v1) and Compass Putt.',
     duo: 'Challenges you can earn in ranked duos (2 v 2), including the ones only duos can get.',
   }[view];
   const sections = chGroups(view).map(({ key, title, list, sub }) => {
@@ -2722,7 +2559,6 @@ function viewHistory() {
   <main class="page">
     ${done.length ? `<div class="list">${rows}</div>` : '<p class="muted">Finished games show up here.</p>'}
     ${quick.length ? `<div class="section-head"><h2>Compass Putt</h2></div><div class="list">${qrows}</div>` : ''}
-    ${lagHistory()}
   </main>`;
 }
 
@@ -2834,7 +2670,7 @@ function kingLookSettings() {
   return `<div class="section-head"><h2>How your ${rulerWord()}s look</h2></div>
     <section class="card look-card">
       <div class="seg-wide look-opts" role="group" aria-label="How your ${rulerWord()}s look">${TN.looksFor().map(opt).join('')}</div>
-      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Only their skin changes; everything else in the art stays the same.'} ${t === 'white' ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
+      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Only their skin changes; everything else in the art stays the same.'} ${TN.lookReady(t) ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
     </section>`;
 }
 
@@ -3004,13 +2840,15 @@ function render() {
   TN.setRuler(getPref('kog.ruler', 'king')); // King or Queen: picked when you first open the app
   TN.setPicks(artPicks());
   if (!getPref('kog.onboarded', '') && ui.view === 'home') ui.view = 'onboard';
+  const freshCards = collectFromFinished();
+  if (freshCards.length) setTimeout(() => toast(`New card${freshCards.length > 1 ? 's' : ''}: ${freshCards.map(cardLabel).join(', ')}`));
   applyBackground();
   const views = {
     home: viewHome, new: viewNew, game: viewGame, card: viewCard, round: viewRound, me: viewMe, players: viewPlayers, player: viewPlayer,
     history: viewHistory, rules: viewRules, join: viewJoin, whoami: viewWhoami, share: viewShare, settings: viewSettings,
-    'quick-setup': viewQuickSetup, quick: viewQuick, 'lag-setup': viewLagSetup, lag: viewLag, ranked: viewRanked, account: viewAccount, winballs: viewWinBalls,
+    'quick-setup': viewQuickSetup, quick: viewQuick, ranked: viewRanked, account: viewAccount, winballs: viewWinBalls,
     'ranked-modes': () => viewModes('ranked'), 'casual-modes': () => viewModes('casual'),
-    'ranked-how': viewRankedHow, lfg: viewLfg, challenges: viewChallenges, leaderboards: viewLeaderboards, onboard: viewOnboard,
+    'ranked-how': viewRankedHow, lfg: viewLfg, challenges: viewChallenges, cards: viewCards, leaderboards: viewLeaderboards, onboard: viewOnboard,
   };
   // Keep a half-typed code if the screen redraws (e.g. a sync update).
   const codeInput = document.getElementById('join-code');
@@ -3035,7 +2873,6 @@ function addPlayer(name) {
   if (!existing) db.players.push(p);
   const max = ui.draft && ui.draft.mode === 'coop' ? R.COOP_PLAYERS : R.MAX_PLAYERS;
   if (ui.view === 'new' && !ui.draft.selected.includes(p.id) && ui.draft.selected.length < max) ui.draft.selected.push(p.id);
-  if (ui.view === 'lag-setup' && !ui.ldraft.pids.includes(p.id) && ui.ldraft.pids.length < 4) ui.ldraft.pids.push(p.id);
   if (ui.view === 'quick-setup' && !ui.qdraft.pids.includes(p.id) && ui.qdraft.pids.length < Q.MAX_PLAYERS) ui.qdraft.pids.push(p.id);
   return p;
 }
@@ -3209,6 +3046,39 @@ const actions = {
     if (!g) return;
     gameOp(g, { type: 'relock', stage: Number(d.i) });
     toast('Round locked with the new scores.');
+  },
+  'irl-x': () => {
+    ui.irlAsk = !ui.irlAsk;
+    render();
+  },
+  'irl-keep': () => {
+    ui.irlAsk = false;
+    render();
+  },
+  // Hide the in-person box: it folds away and everything under it slides up.
+  // "Don't show this again" hides it for good; otherwise it's back the next time the app opens.
+  'irl-hide': () => {
+    if (document.getElementById('irl-never')?.checked) setPref('kog.irl', 'off');
+    const done = () => {
+      ui.irlHidden = true;
+      ui.irlAsk = false;
+      render();
+    };
+    const box = document.querySelector('.irl-card');
+    if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    box.querySelector('.irl-coach')?.remove();
+    box.style.height = `${box.offsetHeight}px`;
+    void box.offsetHeight;
+    box.classList.add('irl-closing');
+    setTimeout(done, 420);
+  },
+  'cc-open': (d) => {
+    ui.ccOpen = d.id;
+    render();
+  },
+  'cc-close': () => {
+    ui.ccOpen = null;
+    render();
   },
   'card-tip-ok': () => {
     if (document.getElementById('card-tip-never')?.checked) setPref('kog.tip.card', 'off');
@@ -3433,84 +3303,6 @@ const actions = {
     ui.rk.result = d.v;
     render();
   },
-  'lag-new': () => {
-    const last = db.lag[db.lag.length - 1];
-    const known = (id) => db.players.some((x) => x.id === id);
-    ui.ldraft = { pids: last ? last.sides.flatMap((sd) => sd.members.map((m) => m.id)).filter(known) : [], pair: 0 };
-    if (![2, 4].includes(ui.ldraft.pids.length)) ui.ldraft.pids = [];
-    go('lag-setup');
-  },
-  'lag-player': (d) => {
-    const ps = ui.ldraft.pids;
-    const i = ps.indexOf(d.pid);
-    if (i >= 0) ps.splice(i, 1);
-    else if (ps.length < 4) ps.push(d.pid);
-    render();
-  },
-  'lag-pairs': () => {
-    ui.ldraft.pair = ((ui.ldraft.pair || 0) + 1) % PAIRINGS.length;
-    render();
-  },
-  'lag-start': () => {
-    const old = activeLag();
-    if (old && old.status !== 'done') db.lag = db.lag.filter((x) => x.id !== old.id); // one game at a time
-    const lag = L.createLag({ id: uid(), sides: ldraftSides(ui.ldraft) });
-    db.lag.push(lag);
-    db.activeLagId = lag.id;
-    save(db);
-    go('lag');
-  },
-  'lag-first': (d) => {
-    L.chooseFirst(activeLag(), d.sid);
-    commit();
-  },
-  lball: (d) => {
-    const f = L.currentFrame(activeLag());
-    const v = Number(d.v);
-    f.balls[d.s][Number(d.j)] = f.balls[d.s][Number(d.j)] === v ? null : v;
-    commit();
-  },
-  'lag-score': () => {
-    const lag = activeLag();
-    const f = L.currentFrame(lag);
-    const r = L.frameResult(lag, f);
-    L.finishFrame(lag);
-    save(db);
-    window.scrollTo(0, 0);
-    toast(r.scorer ? `${sideName(lag, r.scorer)} +${r.points}` : 'A wash: nobody scores');
-  },
-  'lag-fix': () => {
-    L.reopenFrame(activeLag());
-    commit();
-  },
-  'lag-again': () => {
-    const lag = activeLag();
-    const sides = lag.sides.map((sd) => sd.members.map((m) => db.players.find((x) => x.id === m.id)).filter(Boolean));
-    if (sides.some((sd, i) => sd.length !== lag.sides[i].members.length)) return;
-    const next = L.createLag({ id: uid(), sides });
-    db.lag.push(next);
-    db.activeLagId = next.id;
-    save(db);
-    go('lag');
-  },
-  'lag-close': () => {
-    db.activeLagId = null;
-    save(db);
-    go('home');
-  },
-  'lag-delete': () =>
-    ask({
-      title: `Delete this ${L.GAME_NAME} game?`,
-      text: 'This can’t be undone.',
-      confirmLabel: 'Delete',
-      danger: true,
-      onConfirm: () => {
-        db.lag = db.lag.filter((x) => x.id !== db.activeLagId);
-        db.activeLagId = null;
-        save(db);
-        go('home');
-      },
-    }),
   'close-game': () => {
     db.activeGameId = null;
     save(db);

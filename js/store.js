@@ -8,12 +8,12 @@ export function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const db = JSON.parse(raw);
-      return { players: db.players || [], games: db.games || [], activeGameId: db.activeGameId || null, quick: db.quick || [], activeQuickId: db.activeQuickId || null, lag: db.lag || [], activeLagId: db.activeLagId || null };
+      return { players: db.players || [], games: db.games || [], activeGameId: db.activeGameId || null, quick: db.quick || [], activeQuickId: db.activeQuickId || null };
     }
   } catch {
     /* storage unavailable or corrupt: start fresh */
   }
-  return { players: [], games: [], activeGameId: null, quick: [], activeQuickId: null, lag: [], activeLagId: null };
+  return { players: [], games: [], activeGameId: null, quick: [], activeQuickId: null };
 }
 
 export function save(db) {

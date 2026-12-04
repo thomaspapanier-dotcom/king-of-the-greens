@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so KOG works on the course with no signal.
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'kog-v159';
+const VERSION = 'kog-v160';
 const SHELL = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const SHELL = [
   './js/rules.js',
   './js/ops.js',
   './js/quick.js',
-  './js/lag.js',
   './js/ranked.js',
   './js/badges.js',
   './js/winrate.js',
@@ -26,6 +25,8 @@ const SHELL = [
   './assets/casual-duos.webp',
   './assets/quickplay-compass.webp',
   './assets/neon-suits.webp',
+  './assets/card-back-black.svg',
+  './assets/card-back-red.svg',
   './assets/neon-left.webp',
   './assets/neon-right.webp',
   './assets/cards/king-spades.webp',
@@ -55,8 +56,6 @@ const SHELL = [
   './assets/challenges/banner-south.webp',
   './assets/challenges/badge-compass-rose.webp',
   './assets/challenges/banner-compass-rose.webp',
-  './assets/challenges/badge-blackjack.webp',
-  './assets/challenges/banner-blackjack.webp',
   './assets/challenges/badge-built-for-this.webp',
   './assets/challenges/banner-built-for-this.webp',
   './assets/challenges/badge-off-the-record.webp',

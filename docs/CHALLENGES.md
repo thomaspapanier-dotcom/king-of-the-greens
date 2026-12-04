@@ -1,15 +1,15 @@
 # KOG Challenges
 
 Every challenge earns a **badge** and a **banner**. Players can wear them together or mix and match.
-Almost all of them come from **ranked**, where both players confirm the score. Only a few come from Compass Putt and Lag 21.
+Almost all of them come from **ranked**, where both players confirm the score. Only a few come from Compass Putt.
 
 Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Impossible** (red).
 
-**105 of 113 challenges have their art.** 8 still need a badge and banner.
+**104 of 112 challenges have their art.** 8 still need a badge and banner.
 
 ---
 
-## Already in the app (105)
+## Already in the app (104)
 
 
 ### Compass Putt
@@ -19,10 +19,6 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **East Coast, Beast Coast** · Common: Make a Long putt from the East tee in Compass Putt.
 - **The Deep South** · Common: Make a Long putt from the South tee in Compass Putt.
 - **Never Lost** · Rare: Earn all four Compass Putt challenges: North, East, South and West.
-
-### Lag 21
-
-- **Blackjack** · Common: Win a game of Lag 21 against at least one other player.
 
 ### Firsts
 

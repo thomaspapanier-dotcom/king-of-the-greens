@@ -1,6 +1,6 @@
 // KOG Challenges. Each one awards a BADGE and a BANNER together; players can mix and match
 // them on their nameplate. Almost everything comes from ranked play, where results are
-// confirmed by both sides, so they can't be faked. Only a few come from Compass Putt and Lag 21.
+// confirmed by both sides, so they can't be faked. Only a few come from Compass Putt.
 //
 // `badge` and `banner` describe the final art; docs/CHALLENGE-PROMPTS.md turns them into image prompts.
 // Until that art exists, each challenge shows a plain placeholder tile.
@@ -37,12 +37,6 @@ export const CHALLENGES = [
     'Earn all four Compass Putt challenges: North, East, South and West.',
     'A golden compass rose with a crown at North and the four suits at the four points.',
     'An old treasure map of a golf course with a dotted putt line and a suited King at each compass point.'),
-
-  // ---------- Lag 21 ----------
-  c('blackjack', 'Lag 21', 'Lag 21', 'common', 'clubs', 'Blackjack',
-    'Win a game of Lag 21 against at least one other player.',
-    'A blackjack hand: the King of Spades and an Ace, with a golf ball for a chip.',
-    'A green-felt casino table turned into a putting green, chips stacked by the cup and a neon "21" above.'),
 
   // ---------- Firsts ----------
   c('built-for-this', 'Firsts', 'Ranked', 'common', 'hearts', 'Built for This',
@@ -507,14 +501,14 @@ export const CHALLENGES = [
 ];
 
 // Challenges whose badge and banner art is in assets/challenges (badge-<id>.webp, banner-<id>.webp).
-export const ART = new Set(['north', 'west', 'east', 'south', 'compass-rose', 'blackjack', 'built-for-this', 'off-the-record', 'big-wings', 'birds-of-prey', 'king-of-skies', 'flawless-shawty', 'dead-center', 'long-live', 'royal-flush', 'triple-threat', 'even-steven', 'under-radar', 'seeing-red', 'lights-out', 'untouchable', 'damage-control', 'spotless', 'clean-sheet', 'might-be-him', 'himothy', 'him', 'calculated', 'underdog', 'giant-slayer', 'faking', 'downtown', 'sharpshooter', 'sniper', 'iso', 'not-so-fast', 'wire-to-wire', 'regicide', 'comeback', 'ice-cold', 'smooth', 'back-from-dead', 'sudden-death', 'king-clutch', 'two-better', 'dynamic-duo', 'full-house', 'pickup-game', 'shoulder-burden', 'lead-the-way', 'follow-me', 'goose-maverick', 'win-forever', 'scavenger', 'hit-it-end-it', 'fresh-blood', 'silver-lining', 'heart-of-gold', 'platinum', 'diamond-hands', 'putt-master', 'hat-trick', 'heater', 'dynasty', 'four-of-a-kind', 'stranger-danger', 'new-faces', 'social-butterfly', 'royal-court', 'triple-digits', 'iron-man', 'dawn-patrol', 'crown-jewel', 'worthy-opponent', 'run-the-gauntlet', 'throne-breaker', 'away-game', 'fellow-traveler', 'long-way-home', 'foreign-soil', 'northeast', 'southeast', 'midwest', 'southwest', 'mountain-west', 'west-coast-region', 'coast-to-coast', 'defend-throne', 'kingdom-hopper', 'realm-raider', 'conqueror', 'high-king', 'fifty-crowns', 'field-trip', 'birdie-100', 'birdie-500', 'birdie-1000', 'par-100', 'par-500', 'short-250', 'medium-250', 'long-100', 'eagle-10', 'greensreader', 'master-gardener']);
+export const ART = new Set(['north', 'west', 'east', 'south', 'compass-rose', 'built-for-this', 'off-the-record', 'big-wings', 'birds-of-prey', 'king-of-skies', 'flawless-shawty', 'dead-center', 'long-live', 'royal-flush', 'triple-threat', 'even-steven', 'under-radar', 'seeing-red', 'lights-out', 'untouchable', 'damage-control', 'spotless', 'clean-sheet', 'might-be-him', 'himothy', 'him', 'calculated', 'underdog', 'giant-slayer', 'faking', 'downtown', 'sharpshooter', 'sniper', 'iso', 'not-so-fast', 'wire-to-wire', 'regicide', 'comeback', 'ice-cold', 'smooth', 'back-from-dead', 'sudden-death', 'king-clutch', 'two-better', 'dynamic-duo', 'full-house', 'pickup-game', 'shoulder-burden', 'lead-the-way', 'follow-me', 'goose-maverick', 'win-forever', 'scavenger', 'hit-it-end-it', 'fresh-blood', 'silver-lining', 'heart-of-gold', 'platinum', 'diamond-hands', 'putt-master', 'hat-trick', 'heater', 'dynasty', 'four-of-a-kind', 'stranger-danger', 'new-faces', 'social-butterfly', 'royal-court', 'triple-digits', 'iron-man', 'dawn-patrol', 'crown-jewel', 'worthy-opponent', 'run-the-gauntlet', 'throne-breaker', 'away-game', 'fellow-traveler', 'long-way-home', 'foreign-soil', 'northeast', 'southeast', 'midwest', 'southwest', 'mountain-west', 'west-coast-region', 'coast-to-coast', 'defend-throne', 'kingdom-hopper', 'realm-raider', 'conqueror', 'high-king', 'fifty-crowns', 'field-trip', 'birdie-100', 'birdie-500', 'birdie-1000', 'par-100', 'par-500', 'short-250', 'medium-250', 'long-100', 'eagle-10', 'greensreader', 'master-gardener']);
 
 export const SECTIONS = [...new Set(CHALLENGES.map((x) => x.section))];
 /** Banners with no King or Queen in them: they look the same in every version. */
-export const NO_ROYALS = new Set(['blackjack', 'triple-threat', 'downtown', 'silver-lining', 'heart-of-gold', 'crown-jewel']);
+export const NO_ROYALS = new Set(['triple-threat', 'downtown', 'silver-lining', 'heart-of-gold', 'crown-jewel']);
 
 // Who can earn it: most count in solo or duos ranked matches; these only count in one.
 const DUO_ONLY = new Set(['two-better', 'dynamic-duo', 'pickup-game', 'shoulder-burden', 'lead-the-way', 'follow-me', 'goose-maverick', 'win-forever', 'scavenger', 'hit-it-end-it', 'immaculate']);
 const SOLO_ONLY = new Set(['built-for-this', 'full-house', 'damage-control', 'keep-it-tidy', 'spotless', 'clean-sheet']);
 /** 'duo', 'solo' or 'any' */
-export const playOf = (ch) => (DUO_ONLY.has(ch.id) ? 'duo' : SOLO_ONLY.has(ch.id) || ch.mode === 'Compass Putt' || ch.mode === 'Lag 21' ? 'solo' : 'any'); // Compass Putt and Lag 21 aren't duos games
+export const playOf = (ch) => (DUO_ONLY.has(ch.id) ? 'duo' : SOLO_ONLY.has(ch.id) || ch.mode === 'Compass Putt' ? 'solo' : 'any'); // Compass Putt isn't a duos game

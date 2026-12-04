@@ -151,6 +151,11 @@ Recreate the attached Queen of Clubs playing card exactly, in the same realistic
 Recreate the attached Queen of Diamonds playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her red-and-white diamond-print outfit and fur-trim vest, oversized sunglasses, gold hoop earrings, statement sneakers, her sunflower, her crown, her diamond-studded putter, the phone on its gimbal, the resort course and sunset behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now an East Asian woman with a light-to-medium warm skin tone, with her own distinct face and natural, realistic features (nothing exaggerated or caricatured), and her hair is long, glossy black hair with honey-caramel balayage, styled in big, bouncy glamorous waves, with her crown sitting on it naturally. Her face must be clearly different from the woman on the attached card, unmistakably East Asian, and her oversized sunglasses have slid down her nose a little so her eyes show above them, a playful look straight at the camera. Keep her expression and personality: glamorous, bold, the star of the show. Don't change anything else.
 ```
 
+### Queen v4 badges and banners
+
+Made from each Queen v1 picture, changing only the Queens' faces, skin and hair (same outfits and scenes):
+`python tools/make_art_variants.py --look eastasian`, then `python tools/add_tone_art.py`.
+
 ## Later: Queen versions of the badges and banners
 
 Once the four Queens are final, every challenge gets a Queen badge and banner. Same challenge, same name, same scene and layout, with each King swapped for the Queen of the same suit (King of Spades → Queen of Spades, and so on). Attach the King version and send:

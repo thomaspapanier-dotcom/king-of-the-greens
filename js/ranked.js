@@ -90,7 +90,7 @@ function apply(r, change) {
   return { mmr, games, rankIndex, change };
 }
 
-/** 1 v 1 (head-to-head Compass, Lag 21, a 2-player KOG game). */
+/** 1 v 1 (head-to-head Compass, a 2-player KOG game). */
 export function rate1v1(a, b, scoreA, { repeats = 0 } = {}) {
   const f = repeatFactor(repeats);
   return [apply(a, delta(a.mmr, b.mmr, scoreA, a.games, f)), apply(b, delta(b.mmr, a.mmr, 1 - scoreA, b.games, f))];

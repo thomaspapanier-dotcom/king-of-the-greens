@@ -18,7 +18,7 @@ need = [i for i in items if i['id'] not in done]
 
 out = ['# KOG Challenges', '',
        'Every challenge earns a **badge** and a **banner**. Players can wear them together or mix and match.',
-       'Almost all of them come from **ranked**, where both players confirm the score. Only a few come from Compass Putt and Lag 21.',
+       'Almost all of them come from **ranked**, where both players confirm the score. Only a few come from Compass Putt.',
        '', 'Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Impossible** (red).', '',
        f'**{len(have)} of {len(items)} challenges have their art.** {len(need)} still need a badge and banner.', '']
 

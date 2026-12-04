@@ -680,37 +680,6 @@ export function compassFigure(dist, active = null, caption = null) {
   </figure>`;
 }
 
-// ---------- Lag 21 target (static) ----------
-/** Hole with a putter-grip ring (2 pts) and a putter-length ring (1 pt); the start spot far away. */
-export function lagFigure(caption = null) {
-  const p = 'lag';
-  const hx = 262;
-  const hy = 104;
-  const zone = (r, fill, stroke) => `<circle cx="${hx}" cy="${hy}" r="${r}" fill="${fill}" fill-opacity=".32" stroke="${stroke}" stroke-width="2"/>`;
-  const pt = (x, y, txt) => `<text class="lag-pts" x="${x}" y="${y}" text-anchor="middle">${txt}</text>`;
-  const text = caption ?? 'Holed = <b>3</b>. Within a putter grip = <b>2</b>. Within a putter length = <b>1</b>. Only the difference scores each frame.';
-  return `<figure class="fig" aria-label="Lag target">
-    <div class="fig-art"><svg viewBox="0 0 340 208" role="img" class="scene">
-      ${defs(p)}
-      <rect width="340" height="208" rx="16" fill="url(#${p}-mow)"/>
-      <line class="putt-line long" x1="44" y1="${hy}" x2="${hx - 64}" y2="${hy}"/>
-      <g transform="translate(36 ${hy})">${markerShape(14)}</g>
-      <text class="lbl small" x="36" y="${hy + 26}" text-anchor="middle">Start</text>
-      <text class="lbl small" x="122" y="${hy - 10}" text-anchor="middle">25–35 ft</text>
-      ${zone(62, '#ffffff', '#ffffff')}
-      ${zone(30, '#ffd43b', '#ffd43b')}
-      ${pt(hx, hy - 40, '1 · putter length')}
-      ${pt(hx, hy - 13, '2')}
-      <g transform="translate(${hx + 22} ${hy + 12})">${ball('#4dabf7', 5)}</g>
-      <g transform="translate(${hx - 40} ${hy + 30})">${ball('#ff922b', 5)}</g>
-      <g transform="translate(${hx + 14} ${hy - 38})">${ball('#ff922b', 5)}</g>
-      ${hole(hx, hy).replace('url(#cup)', `url(#${p}-cup)`)}
-      ${pt(hx + 14, hy + 4, '3')}
-    </svg></div>
-    <figcaption><p class="fig-text">${text}</p></figcaption>
-  </figure>`;
-}
-
 // ---------- public API ----------
 // ---------- What to bring: a par ball that looks different (static) ----------
 /** Three small examples of a par ball that stands out: another color, a printed design, a Sharpie mark. */

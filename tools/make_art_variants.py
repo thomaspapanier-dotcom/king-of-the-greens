@@ -58,10 +58,13 @@ SKIN = {
     'white': 'the same light skin they have on the reference sheet',
     'brown': 'a warm medium brown skin tone, as on the reference sheet',
     'black': 'a deep, dark brown skin tone, as on the reference sheet',
+    'eastasian': 'the East Asian skin tone of the Queens on the reference sheet',
 }
+# Queens-only looks: their Queen cards live in their own folder, and every picture is a re-skin of Queen v1.
+QUEEN_ONLY_DIR = {'eastasian': OUT / 'queen-cards-v4'}
 VARIANTS = ['king-brown', 'king-black', 'queen-white', 'queen-brown', 'queen-black']
 # Badges that show a King (the rest are emblems and look the same for everyone).
-BADGES_WITH_KINGS = {'north', 'west', 'east', 'south', 'blackjack', 'built-for-this', 'full-house', 'shoulder-burden'}
+BADGES_WITH_KINGS = {'north', 'west', 'east', 'south', 'built-for-this', 'full-house', 'shoulder-burden'}
 # Who stands where in the original, left to right, where the model got the suits wrong on its own.
 LINEUPS = {
     'two-better': ['spades', 'hearts', 'diamonds', 'clubs'],
@@ -88,6 +91,8 @@ def challenges():
 
 def queen_card(suit, tone='white'):
     name = f'queen-{suit}.png' if tone == 'white' else f'queen-{suit}-{tone}.png'
+    if tone in QUEEN_ONLY_DIR:
+        return QUEEN_ONLY_DIR[tone] / name
     return OUT / name if (OUT / name).exists() else IMAGES / name  # Brown/Black Queen cards come from this script
 
 
@@ -215,6 +220,13 @@ RESKIN_WHO = {
 }
 
 
+EAST_ASIAN = (': every Queen is clearly an East Asian woman with exactly the face of her card, and her hair is her card\'s '
+              'hairstyle (Spades: a sharp blunt chin-length black bob; Hearts: a sleek high black ponytail; Clubs: a '
+              '1960s black bouffant; Diamonds: long black hair with honey-caramel balayage waves). Keep any hat, visor, '
+              'headband or sunglasses she wears in image 1 and fit her hair under or around it. Her crown stays as in '
+              'image 1.')
+
+
 def reskin_prompt(kind, tone, cid):
     """Same Queen picture, another skin: keeps outfits, suits and places identical across Queen v1/v2/v3."""
     shape = ('Keep the transparent background, the round badge shape and its rim exactly.' if kind == 'badge'
@@ -222,9 +234,11 @@ def reskin_prompt(kind, tone, cid):
     return ('Image 1 is the artwork to recreate. Make ONE single picture, never a grid or several panels. Recreate image 1 '
             'exactly: the same composition, the same people in the same places, the same poses, crowns, outfits and '
             f'outfit colors, background, lighting, linework and crosshatching. {shape} '
-            f'The Queens in image 1 are: {RESKIN_WHO[cid]}. '
-            f'The only change: every Queen\'s skin becomes {SKIN[tone]}, and her face and hair become those of the Queen '
-            'of the same suit on image 2. Image 2 shows the Queens of Spades, Hearts, Clubs and Diamonds side by side; '
+            + (f'The Queens in image 1 are: {RESKIN_WHO[cid]}. ' if cid in RESKIN_WHO else
+               'The Queens in image 1 are the figures wearing crowns; tell each one\'s suit from the suit symbols '
+               '(spade, heart, club, diamond) and colors on her clothes and crown. ')
+            + f'The only change: every Queen\'s skin becomes {SKIN[tone]}, and her face and hair become those of the Queen '
+            'of the same suit on image 2' + (EAST_ASIAN if tone == 'eastasian' else '.') + ' Image 2 shows the Queens of Spades, Hearts, Clubs and Diamonds side by side; '
             'use it only for their faces, skin and hair. Do not copy its layout, and do not copy its clothes: every Queen '
             'keeps the clothes and colors she wears in image 1. ' + NO_CROWN + 'Change nothing else.')
 
@@ -332,6 +346,7 @@ def main():
     ap.add_argument('--model', default='gpt-image-2.6-sunburst')
     ap.add_argument('--quality', default='medium', choices=['low', 'medium', 'high', 'xhigh', 'max', 'auto'])
     ap.add_argument('--workers', type=int, default=3, help='how many at once')
+    ap.add_argument('--look', help='a Queens-only look (eastasian): re-skin every Queen v1 badge and banner not made yet')
     ap.add_argument('--reskin', help='target=source pairs, comma-separated (e.g. queen-banner-iso-brown=queen-banner-iso): '
                     'make the target from an existing Queen picture, changing only the Queens\' skin, face and hair')
     args = ap.parse_args()
@@ -342,11 +357,23 @@ def main():
         if not pair:
             continue
         target, source = (s.strip().removesuffix('.png') for s in pair.split('='))
-        m = re.match(r'queen-(banner|badge)-(.+?)(?:-(brown|black))?$', target)
+        m = re.match(r'queen-(banner|badge)-(.+?)(?:-(brown|black|eastasian))?$', target)
         kind, cid, tone = m.group(1), m.group(2), m.group(3) or 'white'
         todo.append({'kind': kind, 'id': cid, 'variant': f'queen-{tone}', 'src': OUT / f'{source}.png',
                      'name': f'{target}.png', 'ref': reference_sheet('queen', tone), 'prompt': reskin_prompt(kind, tone, cid)})
-    for j in ([] if args.reskin else jobs(args)):
+    if args.look:
+        tones = (ROOT / 'js/tones.js').read_text(encoding='utf8')
+        white = re.search(r'white: new Set\(\[(.*?)\]\)', tones[tones.index('export const QUEENED'):]).group(1)
+        only = set(args.only.split(',')) if args.only else None
+        for k in re.findall(r"'challenges/((?:banner|badge)-[^']+)'", white):
+            kind, cid = k.split('-', 1)
+            name = f'queen-{k}-{args.look}.png'
+            if (only and cid not in only) or ((OUT / name).exists() and name not in redo):
+                continue
+            todo.append({'kind': kind, 'id': cid, 'variant': f'queen-{args.look}', 'src': OUT / f'queen-{k}.png',
+                         'name': name, 'ref': reference_sheet('queen', args.look),
+                         'prompt': reskin_prompt(kind, args.look, cid)})
+    for j in ([] if args.reskin or args.look else jobs(args)):
         if redo and j['name'] not in redo:
             continue
         if not redo and (OUT / j['name']).exists():

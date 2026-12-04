@@ -492,7 +492,7 @@ input {
 .home .choice:not(.art-ranked), .home .profile-box, .home .btn, .home .card { border: 2px solid #111; }
 .home .profile-box { border-color: #7c3aed; } /* "Your gamertag" box: purple rim */
 
-/* Quickplay and Lag 21: a lighter, fresher green than Ranked */
+/* Compass Putt and the other light boxes: a lighter, fresher green than Ranked */
 :root { --fresh: #bfe8c4; --fresh-line: #8fd09b; --fresh-ink: #12301c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --fresh: #6cc485; --fresh-line: #8ad69f; --fresh-ink: #0b1f12; } }
 :root[data-theme="dark"] { --fresh: #6cc485; --fresh-line: #8ad69f; --fresh-ink: #0b1f12; }
@@ -502,10 +502,6 @@ input {
 .choice.wide-choice .choice-sub { opacity: 0.85; }
 .choice-fine { font-size: 10.5px; opacity: 0.65; margin-top: 3px; font-style: italic; }
 .choice-ico.ico-red { background: color-mix(in srgb, #e03131 14%, transparent); color: #e03131; }
-/* Lag 21: faint scenic green behind the words; the mini King's putt runs along the bottom strip */
-.lag-choice { position: relative; overflow: hidden; isolation: isolate; padding-bottom: 60px; }
-.lag-scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-.lag-scene .lag-bg { opacity: 0.3; }
 /* Quickplay: faint compass-rose green behind the words */
 .quick-choice { position: relative; overflow: hidden; isolation: isolate; }
 .compass-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("../assets/quickplay-compass.webp") center 55% / cover no-repeat; opacity: 0.3; }
@@ -697,35 +693,7 @@ input {
   50% { box-shadow: 0 0 0 1.5px #fff6cc, 0 0 0 5px rgba(150, 105, 0, 0.95), 0 0 30px 11px rgba(255, 200, 30, 0.85), 0 12px 30px rgba(0, 0, 0, 0.55); }
 }
 @media (prefers-reduced-motion: reduce) { .hero-card { animation: none; } }
-.scene .lag-pts { fill: #ffffff; font-size: 11px; font-weight: 800; paint-order: stroke; stroke: rgba(0, 0, 0, 0.4); stroke-width: 3px; }
 
-/* ---------- Lag 21 ---------- */
-.lag-board { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 8px; margin: 6px 0 10px; }
-.lag-side { border-radius: 14px; padding: 10px 12px; text-align: center; color: #fff; box-shadow: var(--shadow); }
-.lag-side.side-1 { background: #1971c2; }
-.lag-side.side-2 { background: #e8590c; }
-.lag-side.won { box-shadow: 0 0 0 3px #ffd43b; }
-.lag-name { font-weight: 800; font-size: 14px; overflow-wrap: anywhere; display: flex; gap: 4px; justify-content: center; align-items: center; }
-.lag-name .ico { color: #ffd43b; width: 16px; height: 16px; }
-.lag-score { font-size: 40px; font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.lag-to { align-self: center; font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; max-width: 48px; line-height: 1.2; }
-.side-1-text { color: var(--team1); font-weight: 700; }
-.side-2-text { color: var(--team2); font-weight: 700; }
-.team.side-1 { border-color: #1971c2; }
-.team.side-2 { border-color: #e8590c; }
-.lag-ball { display: grid; gap: 6px; }
-.lag-ball-label { font-weight: 600; font-size: 15px; }
-.zone-seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 11px; overflow: hidden; background: var(--surface-2); }
-.zone-btn { min-height: 46px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; color: var(--muted); }
-.zone-btn + .zone-btn { border-left: 1px solid var(--line); }
-.zone-btn b { font-size: 14px; }
-.zone-btn small { font-size: 11px; }
-.zone-btn.on { color: #fff; }
-.zone-btn.zone-hole.on { background: var(--green); }
-.zone-btn.zone-grip.on { background: #c99a00; }
-.zone-btn.zone-length.on { background: #5c7cfa; }
-.zone-btn.zone-out.on { background: var(--muted); }
-.lag-preview > .ico { color: var(--green-strong); }
 
 /* ---------- Ranked preview ---------- */
 .rank-badge { display: block; flex: none; }
@@ -816,7 +784,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 
 /* Text on the picture boxes: a soft shadow so it reads over the art */
 .choice .choice-title, .choice .choice-sub, .choice .choice-fine { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.75), 0 0 14px rgba(0, 0, 0, 0.45); }
-/* the light-green boxes (Compass Putt, Lag 21) have dark letters, so they get a light halo instead */
+/* the light-green boxes (Compass Putt, Remix) have dark letters, so they get a light halo instead */
 .choice.wide-choice .choice-title, .choice.wide-choice .choice-sub, .choice.wide-choice .choice-fine { text-shadow: 0 0 2px #fff, 0 0 5px rgba(255, 255, 255, 0.9), 0 0 12px rgba(255, 255, 255, 0.6); }
 .choice-paren { font-size: 13px; font-weight: 600; opacity: 0.85; white-space: nowrap; }
 
@@ -1426,7 +1394,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .profile-box.pb-example, .pb-plate { min-height: 92px; }
 .pb-example .pb-bn { object-position: center 6%; }
 
-/* Banners are the same size as the Lag 21 box, so more of each picture shows */
+/* Banners are a wide strip, so more of each picture shows */
 .ch-art { height: 140px; }
 .ch-art.big { height: 160px; }
 .ch-art .ch-bn { object-position: center 12%; }
@@ -1483,7 +1451,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ch-grab { justify-self: center; width: 44px; height: 5px; margin: -6px 0 2px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); }
 .ch-sheet { overscroll-behavior: contain; }
 
-/* Compass Putt and Lag 21 are paused for now: greyed out with a lock, not tappable */
+/* Compass Putt and Remix are paused for now: greyed out with a lock, not tappable */
 .choice.wide-choice.locked { position: relative; cursor: not-allowed; filter: grayscale(0.85) brightness(0.72); }
 .choice.wide-choice.locked:active { transform: none; }
 
@@ -1921,3 +1889,75 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ob-decks.four, .card-looks.four, .ver-opts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .ob-decks.four .ob-deck { padding: 6px; }
 .ob-decks.four .ob-deck b { font-size: 12.5px; }
+
+/* Home: the in-person box can be hidden with the X in its corner. It folds away and everything below slides up. */
+.irl-card { position: relative; }
+/* Let the boxes below really slide up (the browser would otherwise hold them still by scrolling the page). */
+.home, .home * { overflow-anchor: none; }
+.irl-head { padding-right: 30px; }
+.irl-x {
+  position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; background: rgba(245, 215, 110, 0.14); color: #f5d76e; font-size: 20px; font-weight: 700; line-height: 1;
+}
+.irl-x:active { transform: scale(0.92); }
+.irl-coach { top: 44px; right: 0; }
+.irl-coach-btns { display: flex; gap: 8px; justify-content: flex-end; }
+.irl-coach .btn { justify-self: auto; }
+.irl-card.irl-closing {
+  overflow: hidden; height: 0 !important; margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; border-width: 0; opacity: 0;
+  transition: height 0.4s ease, margin 0.4s ease, padding 0.4s ease, border-width 0.4s ease, opacity 0.25s ease;
+}
+
+/* Home: How to play and Challenges as two squares side by side */
+.home .choice.sq-choice { aspect-ratio: 1 / 1; min-height: 0; padding: 12px; gap: 4px; overflow: hidden; }
+.choice.sq-choice.rules-choice { background: linear-gradient(135deg, #f3ead2, #d8c9a3); color: #1b2a1f; border: 2px solid #111; }
+.choice.sq-choice.rules-choice .choice-ico { background: rgba(31, 107, 69, 0.15); color: #1f6b45; margin-bottom: auto; }
+.choice.sq-choice.rules-choice .choice-title { font-size: 18px; margin-top: 0; }
+.choice.sq-choice.rules-choice .choice-sub { font-size: 12.5px; line-height: 1.3; }
+.choice.sq-choice.challenges-choice {
+  align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(ellipse 72% 56% at 50% 44%, rgba(50, 53, 52, 0.97), rgba(50, 53, 52, 0.86) 58%, rgba(30, 32, 31, 0.35) 100%), linear-gradient(rgba(20, 22, 21, 0.6), rgba(20, 22, 21, 0.6)), url("../assets/challenges-pattern.webp") center / cover no-repeat;
+  border: 2px solid #ff2a3a; box-shadow: 0 0 0 1px rgba(255, 60, 70, 0.6), 0 0 12px rgba(255, 30, 50, 0.75), 0 0 26px rgba(255, 30, 50, 0.4), inset 0 0 10px rgba(255, 40, 60, 0.25);
+}
+.choice.sq-choice .challenges-art { width: 100%; height: auto; max-height: 62%; max-width: none; margin: auto 0 0; }
+.sq-label {
+  margin: 6px 0 auto; font-size: 19px; font-weight: 900; letter-spacing: 0.5px; color: #fff;
+  text-shadow: 0 0 2px #fff, 0 0 6px #ff2a3a, 0 0 14px rgba(255, 42, 58, 0.85), 0 0 24px rgba(255, 42, 58, 0.5);
+}
+
+/* Home: Cards Collected, a felt-green box with a little fan of cards */
+.choice.wide-choice.cards-choice {
+  position: relative; overflow: hidden; gap: 14px; padding: 12px 14px; min-height: 104px;
+  background: radial-gradient(ellipse at 30% 40%, #2b6a43, #154029 70%, #0f2e1d); color: #fff; border: 2px solid #c9a227;
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.35);
+}
+.cards-choice .choice-title { color: #f5d76e; font-size: 18px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.cards-choice .choice-sub { color: rgba(255, 255, 255, 0.88); font-size: 12.5px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); }
+.cards-fan { position: relative; flex: none; width: 92px; height: 78px; }
+.cards-fan img {
+  position: absolute; bottom: 0; left: 26px; width: 44px; aspect-ratio: 2 / 3; height: auto; object-fit: cover;
+  border-radius: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); transform-origin: 50% 100%;
+}
+.cards-fan img:nth-child(1) { transform: rotate(-20deg) translateX(-8px); }
+.cards-fan img:nth-child(2) { transform: rotate(-4deg); }
+.cards-fan img:nth-child(3) { transform: rotate(14deg) translateX(10px); }
+
+/* Cards Collected page: rows of four, face down until collected */
+.cc-page p { margin: 0 0 4px; }
+.cc-total { padding: 10px 14px; border-radius: 14px; background: rgba(201, 162, 39, 0.12); border: 1px solid rgba(201, 162, 39, 0.5); font-size: 15px; }
+.cc-total b { color: #f5d76e; font-size: 20px; }
+.cc-row { margin: 0 0 14px; }
+.cc-row-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 2px 6px; }
+.cc-row-head span { font-size: 12.5px; color: var(--muted); }
+.cc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cc-card { display: block; padding: 0; border: 0; background: none; border-radius: 6px; overflow: hidden; aspect-ratio: 2 / 3; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45); }
+.cc-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cc-card.up { outline: 2px solid #f5d76e; outline-offset: -2px; }
+.cc-card.up:active { transform: scale(0.96); }
+.cc-zoom {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 24px; background: rgba(0, 0, 0, 0.82); color: #fff; text-align: center;
+}
+.cc-zoom img { width: min(78vw, 340px); aspect-ratio: 2 / 3; object-fit: cover; border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7); margin-bottom: 8px; }
+.cc-zoom b { font-size: 20px; color: #f5d76e; }
+.cc-zoom span { font-size: 14px; color: rgba(255, 255, 255, 0.8); }
