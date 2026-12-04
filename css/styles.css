@@ -219,6 +219,27 @@ input {
 .turn.team-red.active { box-shadow: 0 0 0 2px #ff6b6b inset; border-color: #ff6b6b; }
 .turn.team-black.active { box-shadow: 0 0 0 2px #f2c53d inset; border-color: #f2c53d; }
 
+/* Marker by marker: every set of the round, grouped by marker */
+.turnmap { display: grid; gap: 8px; }
+.tm-head { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 2px 4px; }
+.turnmap .turns { padding-bottom: 2px; }
+.turnmap .turn { flex: 1 1 0; min-width: 0; }
+.turnmap .turn-name { overflow: hidden; text-overflow: ellipsis; }
+.turn-where { margin: 2px 2px 8px; }
+/* A set someone else is scoring, or already submitted: shown, not changeable */
+.set-lock { border: 0; padding: 0; margin: 0; min-width: 0; }
+.set-lock .seg-btn, .set-lock .stepper button { cursor: default; }
+.set-lock .seg-btn:not(.on) { opacity: .55; }
+.set-lock .link, .set-lock .stepper button { visibility: hidden; }
+/* Check it and submit */
+.card.setcheck { margin-top: 12px; border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.card.setcheck h3 { margin: 0 0 4px; font-size: 18px; }
+.card.setcheck .row { display: flex; gap: 10px; margin-top: 10px; }
+.card.setcheck .row .btn { flex: 1; }
+.card.setcheck.warn { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); background: color-mix(in srgb, var(--red) 7%, var(--surface)); }
+.fixlist { margin: 6px 0; padding-left: 18px; font-size: 14px; line-height: 1.45; }
+.checked { display: flex; align-items: center; gap: 10px; margin: 12px 2px 0; font-weight: 700; color: var(--green); }
+
 .player-panel { margin-top: 14px; }
 .panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 2px; }
 .panel-head h2 { margin: 0; font-size: 22px; }

@@ -27,9 +27,10 @@ const legacySpecial = (n, d) => ({ ...special(n, d), id: `R${n}` });
 export const FORMATS = {
   // The main game, 4 rounds: all Short, all Medium, all Long, then the Eagle round, so it builds to the finish.
   // Every player (or Duos team) places ONE marker per round and putts a set at every marker. A tee flip before
-  // each of the first three rounds decides who putts first; the first putter finishes the whole round before
-  // the next player starts. The Eagle round: the leader tosses, the trailing player picks the hole and putts
-  // first, and the leader putts last.
+  // each of the first three rounds decides who putts first. Play goes marker by marker: the first putter starts
+  // at an opponent's marker, then everyone putts that marker; the lead passes on at each marker so everyone leads
+  // once. (Games saved before that: the first putter finished the whole round first.) The Eagle round: the
+  // leader tosses, the trailing player picks the hole and putts first, and the leader putts last.
   onemarker: {
     key: 'onemarker',
     name: 'Standard',
@@ -175,7 +176,97 @@ export function playerDone(game, stageIdx, pid) {
 }
 
 export function stageComplete(game, stageIdx) {
-  return game.players.every((p) => playerDone(game, stageIdx, p.id));
+  if (!game.players.every((p) => playerDone(game, stageIdx, p.id))) return false;
+  return !game.checks || game.players.every((p) => game.stages[stageIdx].entries[p.id].every((e) => e.ok));
+}
+
+// ---------- Marker by marker, and checking each set (games with `checks`) ----------
+// New games of the main game with 2+ players or teams go marker by marker, and every set is checked:
+// an opponent scores the putter, then the putter checks it and submits (one phone: just Submit). If the
+// putter says it's wrong, they send a fix; the scorer accepts it, or the balls in question are putted again.
+
+/** Who putts at marker k, in order: the lead moves on one place at every marker, so everyone leads once. */
+export function markerOrder(game, idx, k) {
+  const order = game.stages[idx].order;
+  const s = k % order.length;
+  return [...order.slice(s), ...order.slice(0, s)];
+}
+
+/** Whose marker marker k is: the player (or team) who putts second there, so the first putter plays an opponent's marker. */
+export function markerOwner(game, idx, k) {
+  const o = markerOrder(game, idx, k);
+  return o[1 % o.length];
+}
+
+/** Every set of a round in play order: [{ pid, k }]. Marker by marker in checked games, otherwise player by player. */
+export function turnsOf(game, idx) {
+  const st = game.stages[idx];
+  const def = stageDef(st);
+  if (!game.checks || def.kind === 'eagle') return st.order.flatMap((pid) => st.entries[pid].map((_, k) => ({ pid, k })));
+  const n = st.entries[st.order[0]].length;
+  return Array.from({ length: n }, (_, k) => markerOrder(game, idx, k).map((pid) => ({ pid, k }))).flat();
+}
+
+const setOf = (game, idx, pid, k) => {
+  const e = game.stages[idx]?.entries[pid]?.[k];
+  if (!e) throw new Error('No such set');
+  return e;
+};
+const typesOf = (game, idx, e) => ballTypes(stageDef(game.stages[idx]), e.balls.length);
+export const setComplete = (game, idx, e) => setScore(e, typesOf(game, idx, e)) !== null;
+
+/** The set is right: lock it in. */
+export function submitSet(game, idx, pid, k) {
+  const e = setOf(game, idx, pid, k);
+  if (!setComplete(game, idx, e)) throw new Error('Score every ball first');
+  if (e.dispute) throw new Error('Settle the fix first');
+  e.ok = true;
+}
+
+/** Open a submitted set again (it has to be checked and submitted again). */
+export function unsubmitSet(game, idx, pid, k) {
+  delete setOf(game, idx, pid, k).ok;
+}
+
+/** "This isn't right": `by` (a player or team) sends their fix, { mode, balls, score }, to whoever scored it. */
+export function disputeSet(game, idx, pid, k, by, fix) {
+  const e = setOf(game, idx, pid, k);
+  if (e.ok || e.dispute) throw new Error('Not open for a fix');
+  const f = { mode: fix.mode === 'quick' ? 'quick' : 'balls', balls: [...fix.balls], score: fix.score ?? null };
+  if (f.balls.length !== e.balls.length || setScore(f, typesOf(game, idx, e)) === null) throw new Error('Score every ball in the fix');
+  if (f.mode === e.mode && f.score === e.score && f.balls.every((p, j) => p === e.balls[j])) throw new Error('Nothing changed');
+  e.dispute = { by, ...f };
+  e.disputes = (e.disputes || 0) + 1;
+}
+
+/** Balls the fix changes (all of them when either side typed a set score). */
+export function disputedBalls(e) {
+  const d = e.dispute;
+  if (!d) return [];
+  if (d.mode !== 'balls' || e.mode !== 'balls') return e.balls.map((_, j) => j);
+  return e.balls.map((p, j) => (p === d.balls[j] ? -1 : j)).filter((j) => j >= 0);
+}
+
+/** The scorer answers a fix: accept it (the set is submitted with the fix), or the balls in question are putted again. */
+export function resolveDispute(game, idx, pid, k, accept) {
+  const e = setOf(game, idx, pid, k);
+  const d = e.dispute;
+  if (!d) throw new Error('No fix to answer');
+  const again = disputedBalls(e);
+  delete e.dispute;
+  if (accept) {
+    e.mode = d.mode;
+    e.balls = [...d.balls];
+    e.score = d.score;
+    e.ok = true;
+    return;
+  }
+  e.replays = (e.replays || 0) + 1;
+  if (e.mode !== 'balls') {
+    e.mode = 'balls';
+    e.score = null;
+  }
+  for (const j of again) e.balls[j] = null;
 }
 
 /** Running totals (completed sets only) through the given stage index. */
@@ -240,6 +331,8 @@ export function createGame({ id, players, teams, course = '', date = new Date().
     tiedIds: null,
     puttOff: false,
   };
+  // Marker by marker, every set checked by the putter (see markerOrder).
+  if (perPlayer(game) && players.length > 1) game.checks = true;
   if (players.length === 1) {
     if (perPlayer(game)) {
       pushStage(game, 0, null, [players[0].id]);

@@ -331,7 +331,7 @@ const TEE = {
   steps: [
     { text: 'Someone flips a tee onto the green.', ms: 3600 },
     { text: 'It points at Ava, so Ava putts first.', ms: 4200 },
-    { text: 'Ava putts a set at every marker, then Ben. Flip again before every round.', ms: 4600 },
+    { text: 'Ava putts first at Ben’s marker, then Ben. At the next marker, Ben goes first. Flip again before every round.', ms: 5200 },
   ],
   apply(i, ctx) {
     const { el } = ctx;

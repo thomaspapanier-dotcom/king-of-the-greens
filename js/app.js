@@ -969,7 +969,8 @@ function markerCard(g, idx) {
     <div class="king-body">
       <div class="king-label">${solo ? 'Your markers:' : `One marker per ${coop ? 'team' : 'player'}:`}</div>
       <div class="king-name">${n} markers · ${dn(d)} ${R.DISTANCES[d].range}</div>
-      <div class="muted small">${solo ? 'Putt a set at each marker.' : `${names[0]} ${coop ? 'putt' : 'putts'} a set at every marker, then ${names.slice(1).join(', then ')}.`} All around the same hole.</div>
+      ${g.checks ? `<div class="muted small">Everyone putts each marker before moving on, all around the same hole. ${coop ? 'The other team scores you' : 'The other player scores you'}; you check it and submit.</div>`
+      : `<div class="muted small">${solo ? 'Putt a set at each marker.' : `${names[0]} ${coop ? 'putt' : 'putts'} a set at every marker, then ${names.slice(1).join(', then ')}.`} All around the same hole.</div>`}
     </div>
   </section>`;
 }
@@ -1051,7 +1052,11 @@ function viewRoundFlip(g) {
     ${prompt}
     <div class="rank-list">${list}</div>
     <p class="muted small center">Pointing between two? Flip it again.</p>
-    ${done ? `<section class="card callout">${ICON.flag}<div>${who(first)} ${coop ? 'putt' : 'putts'} first: a set at every marker${after}.</div></section>` : ''}
+    ${done ? `<section class="card callout">${ICON.flag}<div>${g.checks
+      ? (three
+        ? `${who(first)} ${coop ? 'putt' : 'putts'} first, at ${who(second)}’s marker, then ${who(second)}, then ${who(third)}. At each marker after that, the next player leads off, so everyone leads once.`
+        : `${who(first)} ${coop ? 'putt' : 'putts'} first, at ${who(units.find((p) => p.id !== first).id)}’s marker, then ${who(units.find((p) => p.id !== first).id)} ${coop ? 'putt' : 'putts'} the same marker. At the next marker, ${who(units.find((p) => p.id !== first).id)} ${coop ? 'go' : 'goes'} first.`)
+      : `${who(first)} ${coop ? 'putt' : 'putts'} first: a set at every marker${after}.`}</div></section>` : ''}
   </main>
   <footer class="dock row">
     ${back}
@@ -1151,6 +1156,161 @@ function viewPlay(g) {
       <p class="hint">Score each ball by its own putts. The order you clean up in doesn’t change the score.</p>
       ${coop ? `<p class="hint">Duos: each ball shows which teammate putts it.${R.perPlayer(g) && def.kind !== 'eagle' ? ' Everyone holes out their own misses: you can’t putt your partner’s ball.' : ''}</p>` : ''}
       ${entries.map((e, k) => setBlock(def, k, e, coop ? e.balls.map((_, j) => { const id = R.ballOwner(g, idx, active, k, j); return { name: personName(g, id), cls: personColor(g, id) }; }) : null, g)).join('')}
+    </section>
+  </main>
+  <footer class="dock">${dock}</footer>`;
+}
+
+// ---------- Checked games: marker by marker, the opponent scores, the putter checks and submits ----------
+
+/** The set on screen: the one picked, or else the first that isn't submitted yet. */
+function pickTurn(g, idx, turns) {
+  const key = `${g.id}:${idx}`;
+  if (ui.turnStage !== key) {
+    ui.turnStage = key;
+    ui.turnSel = null;
+    ui.fix = null;
+  }
+  const st = g.stages[idx];
+  const sel = ui.turnSel && turns.find((x) => x.pid === ui.turnSel.pid && x.k === ui.turnSel.k);
+  const cur = sel || turns.find((x) => !st.entries[x.pid][x.k].ok) || turns[turns.length - 1];
+  ui.activeStage = key;
+  ui.activePid = cur.pid;
+  ui.turnK = cur.k;
+  return cur;
+}
+const fixKey = (g, idx, pid, k) => `${g.id}:${idx}:${pid}:${k}`;
+/** The fix being written for this set (a copy, changed on this phone only), if any. */
+const draftFor = (g, idx, pid, k) => (ui.fix && ui.fix.key === fixKey(g, idx, pid, k) ? ui.fix.e : null);
+const puttsText = (p) => (p === 1 ? 'In' : `${p} putts`);
+/** The other player or team (two sides), or "the other side". */
+function otherSide(g, unit) {
+  const rest = g.players.filter((p) => p.id !== unit);
+  return rest.length === 1 ? `<b>${esc(rest[0].name)}</b>` : 'the other side';
+}
+
+function viewTurns(g) {
+  const idx = R.currentStageIdx(g);
+  const st = g.stages[idx];
+  const def = R.stageDef(st);
+  const eagle = def.kind === 'eagle';
+  const coop = R.isCoop(g);
+  const me = meUnit(g);
+  const t = R.totals(g);
+  const turns = R.turnsOf(g, idx);
+  const { pid, k } = pickTurn(g, idx, turns);
+  const real = st.entries[pid][k];
+  const fixing = draftFor(g, idx, pid, k);
+  const e = fixing || real;
+  const types = R.ballTypes(def, e.balls.length);
+  const nm = (id) => esc(playerName(g, id));
+  const b = (id) => `<b>${nm(id)}</b>`;
+  const s = coop ? '' : 's'; // "Tommy putts", "Tommy & Ryan putt"
+
+  // Every set of the round, grouped by marker.
+  let n = 0;
+  const chip = (tn) => {
+    const en = st.entries[tn.pid][tn.k];
+    const sc = R.setScore(en, R.ballTypes(def, en.balls.length));
+    const on = tn.pid === pid && tn.k === k;
+    const theme = coop ? TEAM_THEMES[Object.keys(g.teams).indexOf(tn.pid)].cls : '';
+    const state = en.ok ? fs(sc) : en.dispute ? 'Fix sent' : sc !== null ? `${fs(sc)} · check` : '—';
+    n++;
+    return `<button class="turn ${theme} ${on ? 'active' : ''} ${en.ok ? 'done' : ''}" data-action="select-turn" data-pid="${tn.pid}" data-k="${tn.k}" aria-pressed="${on}">
+      <span class="turn-n">${en.ok ? '✓' : n}</span>
+      <span class="turn-name">${nm(tn.pid)}${tn.pid === me ? ' <em class="you">you</em>' : ''}</span>
+      <span class="turn-score">${state}</span>
+    </button>`;
+  };
+  const groups = eagle
+    ? [{ head: '🦅 Eagle balls', list: turns }]
+    : [...new Set(turns.map((x) => x.k))].map((kk) => ({ head: `Marker ${kk + 1} · ${nm(R.markerOwner(g, idx, kk))}’s marker`, list: turns.filter((x) => x.k === kk) }));
+  const map = groups.map((gr) => `<div class="tm"><div class="tm-head">${gr.head}</div><div class="turns">${gr.list.map(chip).join('')}</div></div>`).join('');
+
+  // Who scores and who checks. One phone: everyone looks at the same phone, and the putter submits.
+  // Phones: the side that didn't score the set checks it (normally the putter, scored by an opponent).
+  const complete = R.setComplete(g, idx, real);
+  const nothing = real.mode === 'balls' && real.balls.every((p) => p == null);
+  const selfScore = ui.selfScore === fixKey(g, idx, pid, k);
+  const locked = !fixing && Boolean(real.ok || real.dispute || (me && me === pid && real.by !== me && !(selfScore && nothing)));
+  const reviewer = !me || (real.by ? me !== real.by && (me === pid || real.by === pid) : me === pid);
+  const scorer = real.by && real.by !== pid ? b(real.by) : otherSide(g, pid);
+  const changed = fixing && (fixing.mode !== real.mode || fixing.score !== real.score || fixing.balls.some((p, j) => p !== real.balls[j]));
+
+  let check = '';
+  if (fixing) {
+    check = `<section class="card setcheck">
+      <h3>Fix what’s wrong</h3>
+      <p class="muted small">Change the balls above to what really happened, then send it to ${scorer}. They accept your fix, or you putt those balls again.</p>
+      <div class="row"><button class="btn" data-action="fix-cancel">Cancel</button><button class="btn primary" data-action="fix-send" ${changed && R.setComplete(g, idx, fixing) ? '' : 'disabled'}>Send fix</button></div>
+    </section>`;
+  } else if (real.ok) {
+    check = `<p class="checked">✓ Submitted <button class="link" data-action="unsubmit">Change it</button></p>`;
+  } else if (real.dispute) {
+    const d = real.dispute;
+    const again = R.disputedBalls(real);
+    // "Ryan had 3 putts, you say 2 putts" on Tommy's phone; "You had 3 putts, Tommy says 2 putts" on Ryan's.
+    const had = !real.by ? 'Scored' : me && me === real.by ? 'You had' : `${nm(real.by)} had`;
+    const says = me && me === d.by ? 'you say' : `${nm(d.by)} ${coop ? 'say' : 'says'}`;
+    const rows = d.mode === 'balls' && real.mode === 'balls'
+      ? again.map((j) => `<li><b>${ballLabel(R.typeAt(types, j), j)}</b>: ${had} ${puttsText(real.balls[j])}, ${says} ${puttsText(d.balls[j])}</li>`).join('')
+      : `<li><b>Set score</b>: ${had} ${fs(R.setScore(real, types))}, ${says} ${fs(R.setScore(d, types))}</li>`;
+    check = me && me === d.by
+      ? `<section class="card setcheck"><h3>Fix sent</h3><ul class="fixlist">${rows}</ul><p class="muted small">Waiting for ${scorer} to answer: accept your fix, or you putt ${again.length === 1 ? 'that ball' : 'those balls'} again.</p></section>`
+      : `<section class="card setcheck warn">
+        <h3>${nm(d.by)} ${coop ? 'say' : 'says'} it’s not right</h3>
+        <ul class="fixlist">${rows}</ul>
+        <p class="muted small">Agree? Use the fix. Not sure? ${nm(pid)} ${coop ? 'putt' : 'putts'} ${again.length === 1 ? 'that ball' : 'those balls'} again from the same marker, and you score ${again.length === 1 ? 'it' : 'them'}.</p>
+        <div class="row"><button class="btn" data-action="fix-answer" data-v="no">Putt again</button><button class="btn primary" data-action="fix-answer" data-v="yes">Use the fix</button></div>
+      </section>`;
+  } else if (!complete) {
+    if (me && me === pid && real.by !== me) {
+      check = `<p class="hint">${scorer} ${coop ? 'score' : 'scores'} you on their phone, and your balls show up here as they go. When you finish, check them and submit.${nothing ? ` <button class="link" data-action="self-score">Score it myself</button>` : ''}</p>`;
+    } else if (me && me !== pid) {
+      check = real.replays && !nothing
+        ? `<p class="hint">${b(pid)} ${coop ? 'putt' : 'putts'} the empty ${real.balls.filter((p) => p == null).length === 1 ? 'ball' : 'balls'} again from the same marker. Score ${real.balls.filter((p) => p == null).length === 1 ? 'it' : 'them'}, then ${b(pid)} ${coop ? 'check' : 'checks'} the set and ${coop ? 'submit' : 'submits'}.</p>`
+        : `<p class="hint">You’re scoring ${b(pid)}. Then ${b(pid)} ${coop ? 'check' : 'checks'} it and ${coop ? 'submit' : 'submits'}.</p>`;
+    } else {
+      check = `<p class="hint">Score each ball as it goes. Then ${b(pid)} ${coop ? 'check' : 'checks'} it and ${coop ? 'submit' : 'submits'}.</p>`;
+    }
+  } else if (reviewer) {
+    check = `<section class="card setcheck">
+      <h3>${me ? 'Does everything look correct?' : `${nm(pid)}, does everything look correct?`}</h3>
+      <p class="muted small">If yes, submit. ${me ? '' : 'Not right? Fix the balls above first.'}</p>
+      <div class="row">${me ? '<button class="btn" data-action="fix-start">No, it’s not right</button>' : ''}<button class="btn primary" data-action="submit-set">Yes, submit</button></div>
+    </section>`;
+  } else {
+    check = `<p class="hint">Waiting for ${me === pid ? otherSide(g, pid) : b(pid)} to check it and submit.</p>`;
+  }
+
+  const owners = coop ? e.balls.map((_, j) => { const id = R.ballOwner(g, idx, pid, k, j); return { name: personName(g, id), cls: personColor(g, id) }; }) : null;
+  const block = setBlock(def, k, e, owners, g);
+  const title = eagle ? `${nm(pid)} ${coop ? 'putt' : 'putts'}` : `${nm(pid)} ${coop ? 'putt' : 'putts'}`;
+  const where = eagle ? 'Eagle balls, from where the ball landed' : `Marker ${k + 1}: ${nm(R.markerOwner(g, idx, k))}’s marker`;
+
+  const done = turns.filter((x) => st.entries[x.pid][x.k].ok).length;
+  const next = turns.find((x) => !st.entries[x.pid][x.k].ok);
+  let dock;
+  if (R.stageComplete(g, idx)) dock = `<button class="btn primary big" data-action="finish-stage">Finish ${roundName(def)}</button>`;
+  else if (next && (next.pid !== pid || next.k !== k)) dock = `<button class="btn primary big" data-action="select-turn" data-follow="1">Next: ${eagle ? '' : `Marker ${next.k + 1} · `}${nm(next.pid)} ${ICON.chevron}</button>`;
+  else dock = `<button class="btn big" disabled>${done} of ${turns.length} sets submitted</button>`;
+
+  return `${topbar(stageTitle(def, g), 'home', gameRight(g))}
+  <main class="page">
+    ${requestsPanel(g)}
+    ${eagle ? `<div class="banner eagle">🦅 ${isLastStage(g, idx) ? 'Final round' : 'Bonus round'}: Eagle round · leader putts last</div>` : def.kind === 'special' ? `<div class="banner special">${specialTitle(def)}</div>` : ''}
+    ${markerCard(g, idx)}
+    <div class="section-head"><h2>Putting order</h2><button class="link" data-action="show-order">Who’s up?</button></div>
+    <div class="turnmap">${map}</div>
+    <section class="player-panel">
+      <div class="panel-head">
+        <h2>${title}</h2>
+        <div class="panel-score"><span class="muted small">Round</span> ${scoreTag(R.playerStageScore(g, idx, pid, { partial: true }))} <span class="muted small">Total</span> ${scoreTag(t[pid])}</div>
+      </div>
+      <p class="muted small turn-where">${where}${pid === me ? ' · you' : ''}</p>
+      ${coop ? `<p class="hint">Duos: each ball shows which teammate putts it.${eagle ? '' : ' Everyone holes out their own misses: you can’t putt your partner’s ball.'}</p>` : ''}
+      ${locked ? `<fieldset class="set-lock" disabled>${block}</fieldset>` : block}
+      ${check}
     </section>
   </main>
   <footer class="dock">${dock}</footer>`;
@@ -1308,7 +1468,7 @@ function viewGame() {
   const g = activeGame();
   if (!g) return viewHome();
   if (g.status === 'toss') return R.perPlayer(g) ? viewRoundFlip(g) : viewToss(g);
-  if (g.status === 'playing') return viewPlay(g);
+  if (g.status === 'playing') return g.checks ? viewTurns(g) : viewPlay(g);
   if (g.status === 'summary') return viewSummary(g);
   return viewFinal(g);
 }
@@ -2661,7 +2821,8 @@ function viewRules() {
     <p class="muted small">No maximum and no pick-ups: every ball is holed out.</p>
 
     <h2>4 · Putting order</h2>
-    <p>Whoever putts first plays the <b>whole round</b>: a set at every marker, holed out, before the next player starts. Their round is on the scorecard before anyone else putts. Then the next player does the same.</p>
+    <p>Play goes <b>marker by marker</b>. Whoever the tee points at putts first, from the <b>other player’s marker</b>; then the other player putts the same marker. At the next marker the other player goes first. Everyone holes out every ball.</p>
+    <p>While you putt, <b>the other player scores you</b>. When you finish your set, check it: does everything look correct? If yes, <b>submit</b>. If not, send your fix: they accept it, or you putt those balls again from the same marker.</p>
 
     <h2>5 · Four rounds</h2>
     <p>Every game is <b>4 rounds</b>: Round 1 is all ${dn('S')}, Round 2 all ${dn('M')}, Round 3 all ${dn('L')}, then the 🦅 Eagle round. The putts get longer as the game goes on. Head to Head, that’s 21 balls each.</p>
@@ -2836,14 +2997,17 @@ function orderPopupHtml(pop) {
       .map((pid, i) => {
         const pos = ordinal(i + 1);
         const name = `${esc(playerName(g, pid))}${pid === me ? ' (you)' : ''}`;
-        const note = eagle ? (i === last ? ' (the leader: tosses the ball)' : i === 0 ? ' and picks the hole' : '') : i === 0 ? ' at every marker' : '';
+        const note = eagle ? (i === last ? ' (the leader: tosses the ball)' : i === 0 ? ' and picks the hole' : '') : g.checks ? ` at marker ${i + 1} (${esc(playerName(g, R.markerOwner(g, pop.stage, i)))}’s)` : i === 0 ? ' at every marker' : '';
+        if (g.checks && !eagle) return `<li><span class="pos">${pos}</span><span><b>${name}</b> ${coop ? 'lead' : 'leads'} off${note}</span></li>`;
         return `<li class="${eagle && i === last ? 'is-kog' : ''}"><span class="pos">${pos}</span><span>${eagle && i === last ? `<span class="gold">${ICON.crown}</span>` : ''}<b>${name}</b> ${coop ? 'putt' : 'putts'} ${pos}${note}</span></li>`;
       })
       .join('');
     const cb = st.countback;
     const why = eagle
       ? 'Furthest behind putts first and picks between the two holes furthest from the ball; the leader putts last.'
-      : `The tee flip decided it. ${esc(playerName(g, st.order[0]))} ${coop ? 'finish' : 'finishes'} a set at every marker before the next ${coop ? 'team' : 'player'} starts.`;
+      : g.checks
+        ? `The tee flip decided who leads off. Everyone putts each marker before moving on, and the lead passes on at every marker. ${coop ? 'The other team scores you' : 'The other player scores you'}; you check it and submit.`
+        : `The tee flip decided it. ${esc(playerName(g, st.order[0]))} ${coop ? 'finish' : 'finishes'} a set at every marker before the next ${coop ? 'team' : 'player'} starts.`;
     return `<div class="modal-backdrop" data-action="order-close"></div>
     <div class="modal order-pop" role="dialog" aria-modal="true" aria-labelledby="order-title">
       <div class="eyebrow">${stageTitle(def, g)}${def.kind === 'special' ? ` · ${specialTitle(def)}` : ' · 🦅 Eagle round'}</div>
@@ -3242,34 +3406,101 @@ const actions = {
     window.scrollTo(0, 0);
   },
   ball: (d) => {
-    const { idx, st, pid } = currentStage();
+    const { g, idx, st, pid } = currentStage();
     const k = Number(d.k);
     const j = Number(d.j);
-    let p = st.entries[pid][k].balls[j];
+    const draft = draftFor(g, idx, pid, k);
+    let p = (draft || st.entries[pid][k]).balls[j];
     if (d.v === 'in') p = p === 1 ? null : 1;
     else if (d.v === 'miss') p = p >= 2 ? null : 2;
     else if (d.v === 'inc') p = Math.max(2, (p || 1) + 1);
     else if (d.v === 'dec') p = Math.max(2, (p || 2) - 1);
-    dispatch({ type: 'ball', stage: idx, pid, k, j, putts: p });
+    if (draft) {
+      draft.mode = 'balls';
+      draft.balls[j] = p;
+      return render();
+    }
+    dispatch({ type: 'ball', stage: idx, pid, k, j, putts: p, by: g.sync?.me || null });
   },
   'toggle-mode': (d) => {
-    const { idx, st, pid } = currentStage();
+    const { g, idx, st, def, pid } = currentStage();
     const k = Number(d.k);
-    const e = st.entries[pid][k];
-    dispatch({ type: 'mode', stage: idx, pid, k, mode: e.mode === 'quick' ? 'balls' : 'quick' });
+    const draft = draftFor(g, idx, pid, k);
+    const e = draft || st.entries[pid][k];
+    if (draft) {
+      if (e.mode !== 'quick') e.score = R.setScore(e, R.ballTypes(def, e.balls.length));
+      e.mode = e.mode === 'quick' ? 'balls' : 'quick';
+      return render();
+    }
+    dispatch({ type: 'mode', stage: idx, pid, k, mode: e.mode === 'quick' ? 'balls' : 'quick', by: g.sync?.me || null });
   },
   quick: (d) => {
-    const { idx, st, pid } = currentStage();
+    const { g, idx, st, pid } = currentStage();
     const k = Number(d.k);
     const v = Number(d.v);
-    const e = st.entries[pid][k];
-    dispatch({ type: 'quick', stage: idx, pid, k, score: e.score === v ? null : v });
+    const draft = draftFor(g, idx, pid, k);
+    const e = draft || st.entries[pid][k];
+    if (draft) {
+      draft.mode = 'quick';
+      draft.score = e.score === v ? null : v;
+      return render();
+    }
+    dispatch({ type: 'quick', stage: idx, pid, k, score: e.score === v ? null : v, by: g.sync?.me || null });
   },
   'quick-more': (d) => {
-    const { idx, st, def, pid } = currentStage();
+    const { g, idx, st, def, pid } = currentStage();
     const k = Number(d.k);
-    const e = st.entries[pid][k];
-    dispatch({ type: 'quick', stage: idx, pid, k, score: Math.max(e.score ?? -Infinity, R.minSetScore(def, e.balls.length) + 7) + 1 });
+    const draft = draftFor(g, idx, pid, k);
+    const e = draft || st.entries[pid][k];
+    const score = Math.max(e.score ?? -Infinity, R.minSetScore(def, e.balls.length) + 7) + 1;
+    if (draft) {
+      draft.mode = 'quick';
+      draft.score = score;
+      return render();
+    }
+    dispatch({ type: 'quick', stage: idx, pid, k, score, by: g.sync?.me || null });
+  },
+  // Checked games (marker by marker): pick a set, submit it, send a fix, answer a fix.
+  'select-turn': (d) => {
+    ui.turnSel = d.follow ? null : { pid: d.pid, k: Number(d.k) };
+    ui.fix = null;
+    render();
+    if (d.follow) window.scrollTo(0, 0);
+  },
+  'submit-set': () => {
+    const { idx, pid } = currentStage();
+    dispatch({ type: 'submit', stage: idx, pid, k: ui.turnK });
+    ui.turnSel = null;
+    toast('Submitted');
+  },
+  unsubmit: () => {
+    const { idx, pid } = currentStage();
+    dispatch({ type: 'unsubmit', stage: idx, pid, k: ui.turnK });
+  },
+  'self-score': () => {
+    const { g, idx, pid } = currentStage();
+    ui.selfScore = fixKey(g, idx, pid, ui.turnK);
+    render();
+  },
+  'fix-start': () => {
+    const { g, idx, st, pid } = currentStage();
+    ui.fix = { key: fixKey(g, idx, pid, ui.turnK), e: clone(st.entries[pid][ui.turnK]) };
+    render();
+  },
+  'fix-cancel': () => {
+    ui.fix = null;
+    render();
+  },
+  'fix-send': () => {
+    const { g, idx, pid } = currentStage();
+    const draft = draftFor(g, idx, pid, ui.turnK);
+    if (!draft) return;
+    ui.fix = null;
+    dispatch({ type: 'dispute', stage: idx, pid, k: ui.turnK, by: g.sync?.me || null, fix: { mode: draft.mode, balls: draft.balls, score: draft.score } });
+  },
+  'fix-answer': (d) => {
+    const { idx, pid } = currentStage();
+    dispatch({ type: 'resolve', stage: idx, pid, k: ui.turnK, accept: d.v === 'yes' });
   },
   'finish-stage': () => {
     dispatch({ type: 'finish', stage: currentStage().idx });
