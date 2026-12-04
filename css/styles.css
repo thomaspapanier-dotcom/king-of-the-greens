@@ -2089,3 +2089,25 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 
 /* A ruler's legend, on the ruler card and the big card view. */
 .legend { margin: 6px 0 8px; font-style: italic; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
+
+/* Your House: the small card on the home screen, and the House screen. */
+.house-chip { display: flex; align-items: center; gap: 12px; width: 100%; margin: 10px 0 4px; padding: 8px 12px; border-radius: 12px;
+  background: rgba(10, 20, 14, .72); border: 1px solid rgba(255, 255, 255, .14); color: inherit; text-align: left; cursor: pointer; }
+.house-chip .hc-card { position: relative; flex: none; width: 34px; }
+.house-chip .hc-card img { display: block; width: 34px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }
+.house-chip .hc-card .sworn-seal { position: absolute; right: -6px; bottom: -4px; transform: scale(.7); }
+.house-chip .hc-text { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.house-chip .hc-text b { font-size: 14px; }
+.house-chip .hc-text small { font-size: 12px; opacity: .75; }
+.house-chip .hc-go { font-size: 22px; opacity: .6; }
+.house-page .house-title { margin: 4px 0 6px; }
+.house-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.house-opts.three { grid-template-columns: repeat(3, 1fr); }
+.house-opt { display: grid; gap: 4px; justify-items: center; padding: 0; background: none; border: 0; color: inherit; font-weight: 600; font-size: 13px; cursor: pointer; }
+.house-opt img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.house-hero { display: grid; grid-template-columns: 72px 1fr; gap: 12px; align-items: start; }
+.house-hero .ruler-pic img { width: 72px; aspect-ratio: 2 / 3; border-radius: 6px; }
+.house-chs { display: grid; gap: 8px; margin: 8px 0 12px; }
+.house-ch { display: grid; gap: 3px; }
+.house-ch-days { font-size: 12px; opacity: .75; padding-left: 4px; }
+.ob-confirm .legend { text-align: left; }

@@ -133,7 +133,7 @@ A badge and banner for staying with your House. They count your **days in the Ho
 
 ### To decide
 
-- **Picking a House:** at verification along with King or Queen, or later, the first time a player opens ranked?
+- ~~Picking a House~~ **Decided:** not at sign-up. Setup is just King or Queen and a deck; players choose their House later from the small House card on the home screen, which opens the House screen (legend, Sworn, House Loyalty challenges, switching).
 
 ---
 

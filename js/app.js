@@ -489,6 +489,7 @@ function viewHome() {
       </ol>
     </section>` : ''}
     ${profileBox()}
+    ${houseChip()}
     ${resume}
     ${quickResumeCard()}
     <div class="stack">
@@ -2262,7 +2263,9 @@ const legendOf = (suit) => LEGEND[TN.currentRuler() === 'queen' ? 'queen' : 'kin
 const DECK_SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
 const cardFor = (ruler, deck, suit) => TN.art(`assets/cards/king-${suit}.webp`, deck, ruler);
 /** Your card (Ruler + deck + House), shown in Settings. */
-const myCard = () => cardFor(TN.currentRuler(), TN.currentTone(), getPref('kog.house', 'spades'));
+/** Your House ('spades' …), or '' until you pick one on the House screen. */
+const myHouse = () => getPref('kog.house', '');
+const myCard = () => cardFor(TN.currentRuler(), TN.currentTone(), myHouse() || 'spades');
 
 // ---------- Cards collected ----------
 // Every King and Queen card in every look. A card turns face up once you've played someone who plays as it
@@ -2273,7 +2276,7 @@ const cardName = (ruler, suit) => `${ruler === 'queen' ? 'Queen' : 'King'} of ${
 /** Every card there is: one row per look (Kings v1–v4, then Queens v1–v4), four suits each. */
 const cardRows = () => ['king', 'queen'].flatMap((ruler) => TN.looksFor(ruler).map(([look]) => ({ ruler, look })));
 const allCardIds = () => new Set(cardRows().flatMap(({ ruler, look }) => SUITS.map((s) => cardId(ruler, s, look))));
-const myCardId = () => cardId(TN.currentRuler(), getPref('kog.house', 'spades'), TN.currentTone());
+const myCardId = () => cardId(TN.currentRuler(), myHouse() || 'spades', TN.currentTone());
 // ---------- Sworn: loyalty to your House ----------
 // Picking a deck doesn't give you its card, or players would switch decks to collect them all.
 // - Days in your House count from the day you join it. You're Sworn once you have 15 days AND 3 ranked matches.
@@ -2297,6 +2300,7 @@ function myMatchTimes() {
     .sort((a, b) => a - b);
 }
 function sworn(now = Date.now()) {
+  if (!myHouse()) return { noHouse: true, waiting: false, sworn: false, days: 0, matches: 0, cardEarned: false, cardLeft: SWORN_DAYS };
   const from = sinceOf('kog.countFrom') || sinceOf('kog.houseSince') || now;
   const cardDays = Math.floor((now - (sinceOf('kog.cardSince') || now)) / DAY_MS);
   if (now < from) {
@@ -2336,7 +2340,7 @@ function sworn(now = Date.now()) {
 function setMyCard(ruler, look, house) {
   const now = Date.now();
   const sameCard = ruler === getPref('kog.ruler', '') && look === getPref('kog.tone', '') && house === getPref('kog.house', '');
-  if (house !== getPref('kog.house', '') || !sinceOf('kog.houseSince')) {
+  if (house && (house !== getPref('kog.house', '') || !sinceOf('kog.houseSince'))) {
     // Leaving a House you were Sworn to: the new House's days start after the wait.
     const wait = sinceOf('kog.houseSince') && sworn(now).sworn ? SWITCH_WAIT_DAYS * DAY_MS : 0;
     setPref('kog.houseSince', String(now));
@@ -2349,7 +2353,7 @@ function setMyCard(ruler, look, house) {
 }
 /** Players from before Sworn: start their count today, and turn their own card back over (it was free until now). */
 function startSworn() {
-  if (!getPref('kog.onboarded', '') || sinceOf('kog.houseSince')) return;
+  if (!getPref('kog.onboarded', '') || !myHouse() || sinceOf('kog.houseSince')) return;
   const now = String(Date.now());
   setPref('kog.houseSince', now);
   setPref('kog.countFrom', now);
@@ -2384,7 +2388,7 @@ function loyaltyEarned() {
     const fixed = ids.map((id) => (OLD_LOYALTY.includes(id) ? CH.LOYALTY[h]?.[OLD_LOYALTY.indexOf(id)] : id)).filter(Boolean);
     if (fixed.join() !== ids.join()) { all[h] = fixed; changed = true; }
   }
-  const house = getPref('kog.house', 'spades');
+  const house = myHouse();
   const mine = new Set(all[house] || []);
   if (getPref('kog.onboarded', '')) {
     const s = sworn();
@@ -2396,7 +2400,7 @@ function loyaltyEarned() {
 }
 /** The next House Loyalty challenge to reach, or null when you have them all. */
 function nextLoyalty(days) {
-  const next = CH.loyaltyFor(getPref('kog.house', 'spades')).find(([id, d]) => d > days && !loyaltyEarned().has(id));
+  const next = CH.loyaltyFor(myHouse()).find(([id, d]) => d > days && !loyaltyEarned().has(id));
   return next ? { ch: CH.CHALLENGES.find((x) => x.id === next[0]), days: next[1] } : null;
 }
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
@@ -2409,7 +2413,14 @@ function swornBox() {
   // The golf ball rolls out to today's spot when the box first shows, not on every tap afterward.
   const grow = Date.now() - swornShownAt > 3000;
   swornShownAt = Date.now();
-  const house = SUIT_NAME[getPref('kog.house', 'spades')];
+  if (s.noHouse) {
+    return `<section class="card sworn-box">
+    <div class="sworn-head"><b>Choose your House</b></div>
+    <p class="small">Pick Spades, Hearts, Clubs or Diamonds. Then spend ${SWORN_DAYS} days in it and play ${ACTIVE_MATCHES} ranked matches to become <b>Sworn</b> and turn your own card face up.</p>
+    <button class="btn small-btn" data-action="nav" data-view="house">Choose your House</button>
+  </section>`;
+  }
+  const house = SUIT_NAME[myHouse()];
   let head;
   let bar;
   let lines;
@@ -2627,8 +2638,6 @@ function viewOnboard() {
       <img src="${cardFor(ruler, ob.deck, ob.suit || 'hearts')}" alt="" draggable="false">
       <h2>Are you sure you want to be a ${Ruler}?</h2>
       <p>You can change your ${Ruler} deck any time, but you can’t switch to ${ruler === 'queen' ? 'a King' : 'a Queen'}.</p>
-      <p class="small">Spend ${SWORN_DAYS} days in your House and play ${ACTIVE_MATCHES} ranked matches to become <b>Sworn</b> and turn your own card face up.</p>
-      ${sworn().sworn && (ob.suit || 'hearts') !== getPref('kog.house', '') ? `<p class="small ob-warn"><b>You’re Sworn to the House of ${SUIT_NAME[getPref('kog.house', 'spades')]}.</b> Switching to ${SUIT_NAME[ob.suit || 'hearts']} means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting there. This stops <i>boosting</i>: switching Houses so friends can earn another House’s banners and badges from challenges.</p>` : ''}
       <button class="btn primary wide" data-action="ob-confirm" data-v="yes">Yes, I’m a ${Ruler}</button>
       <button class="btn wide" data-action="ob-confirm" data-v="no">Go back</button>
     </section></div>` : '';
@@ -2643,10 +2652,10 @@ function obSuitsSheet(ruler, ob) {
   const sym = (s) => `<i class="${s === 'hearts' || s === 'diamonds' ? 'red' : ''}">${{ spades: '♠', hearts: '♥', clubs: '♣', diamonds: '♦' }[s]}</i>`;
   const small = (s) => `<button class="ob-suit" data-action="ob-suit" data-v="${s}" aria-label="See the ${Ruler} of ${SUIT_NAME[s]}"><img src="${cardFor(ruler, ob.deck, s)}" alt="" draggable="false"><span>${sym(s)} ${SUIT_NAME[s]}</span></button>`;
   return `<h2>${Ruler} ${look} · ${sym(ob.suit)} ${SUIT_NAME[ob.suit]}</h2>
-    <p class="ob-suits-sub">Tap to see other suits. Your suit is your House: every House plays the same, it’s just for challenges.</p>
+    <p class="ob-suits-sub">Tap to see the other suits in this deck. You’ll choose your House later, from the home screen.</p>
     <img class="ob-suit-big" src="${cardFor(ruler, ob.deck, ob.suit)}" alt="${Ruler} of ${SUIT_NAME[ob.suit]}" draggable="false">
     <div class="ob-suit-row">${DECK_SUITS.filter((s) => s !== ob.suit).map(small).join('')}</div>
-    <button class="btn primary wide" data-action="ob-suits" data-v="go">Continue with the House of ${SUIT_NAME[ob.suit]}</button>
+    <button class="btn primary wide" data-action="ob-suits" data-v="go">Continue with ${Ruler} ${look}</button>
     <button class="btn wide" data-action="ob-suits" data-v="back">‹ Back</button>`;
 }
 
@@ -2658,6 +2667,77 @@ function viewLeaderboards() {
     ${leaderboardsHtml(st)}
     <button class="btn wide" data-action="nav" data-view="players" data-back="leaderboards">Players &amp; stats on this phone</button>
   </main>`;
+}
+
+// ---------- Your House ----------
+/** The small House card on the home screen: your card, your House and where you stand. */
+function houseChip() {
+  if (!getPref('kog.onboarded', '')) return '';
+  const h = myHouse();
+  const s = sworn();
+  const sub = !h ? 'Choose your House'
+    : s.waiting ? `Your days start in ${plural(s.waitLeft, 'day')}`
+    : s.sworn ? `Sworn · ${plural(s.days, 'day')}`
+    : `Day ${s.days} · ${Math.min(s.matches, ACTIVE_MATCHES)} of ${ACTIVE_MATCHES} matches to Sworn`;
+  return `<button class="house-chip${h ? '' : ' none'}" data-action="nav" data-view="house" aria-label="${h ? `House of ${SUIT_NAME[h]}: ${sub}` : 'Choose your House'}">
+    <span class="hc-card">${h ? `<img src="${myCard()}" alt="" draggable="false">` : `<img src="assets/card-back-${TN.currentRuler() === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false">`}${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}</span>
+    <span class="hc-text"><b>${h ? `House of ${SUIT_NAME[h]}` : 'House Loyalty'}</b><small>${sub}</small></span>
+    <span class="hc-go" aria-hidden="true">›</span>
+  </button>`;
+}
+
+/** Everything about your House: your card and its legend, Sworn, the House Loyalty challenges, and switching. */
+function viewHouse() {
+  const h = myHouse();
+  const ruler = TN.currentRuler() === 'queen' ? 'queen' : 'king';
+  const Ruler = rulerWord();
+  const look = TN.currentTone();
+  const pick = ui.housePick;
+  const option = (suit) => `<button class="house-opt${suit === h ? ' mine' : ''}" data-action="house-pick" data-v="${suit}" ${suit === h ? 'aria-current="true"' : ''}>
+      <img src="${cardFor(ruler, look, suit)}" alt="" draggable="false"><span>${SUIT_NAME[suit]}</span></button>`;
+  const others = DECK_SUITS.filter((x) => x !== h);
+  const loyal = loyaltyEarned();
+  const s = sworn();
+  const tiles = h ? CH.loyaltyFor(h).map(([id, d]) => {
+    const ch = CH.CHALLENGES.find((x) => x.id === id);
+    const got = loyal.has(id);
+    return `<div class="house-ch">${challengeTile(ch, got)}<span class="house-ch-days">${d} days${got ? ' · earned ✓' : !s.noHouse && !s.waiting && s.sworn && s.days < d ? ` · ${plural(d - s.days, 'day')} to go` : ''}</span></div>`;
+  }).join('') : '';
+  const confirm = pick ? `<div class="ch-pop" data-action="house-confirm" data-v="no">
+    <section class="ch-sheet ob-confirm" role="alertdialog" aria-label="Choose this House?" data-action="ch-stay">
+      <img src="${cardFor(ruler, look, pick)}" alt="" draggable="false">
+      <h2>Join the House of ${SUIT_NAME[pick]}?</h2>
+      <p class="legend">${LEGEND[ruler][pick]}</p>
+      <p class="small">Spend ${SWORN_DAYS} days in your House and play ${ACTIVE_MATCHES} ranked matches to become <b>Sworn</b> and turn your own card face up.</p>
+      ${h && s.sworn ? `<p class="small ob-warn"><b>You’re Sworn to the House of ${SUIT_NAME[h]}.</b> Switching to ${SUIT_NAME[pick]} means a ${SWITCH_WAIT_DAYS}-day wait before your days start counting there. ${BOOST_NOTE.replace(/^Once you’re Sworn, switching House means a \d+-day wait before your days start counting in your new House\. /, '')}</p>`
+        : h ? `<p class="small ob-warn">Switching starts your days over in the House of ${SUIT_NAME[pick]}. Badges and banners you’ve earned stay yours.</p>` : ''}
+      <button class="btn primary wide" data-action="house-confirm" data-v="yes">${h ? `Switch to ${SUIT_NAME[pick]}` : `Join the House of ${SUIT_NAME[pick]}`}</button>
+      <button class="btn wide" data-action="house-confirm" data-v="no">Go back</button>
+    </section></div>` : '';
+  if (!h) {
+    return `${topbar('House Loyalty')}
+  <main class="page house-page">
+    <h2 class="house-title">Choose your House</h2>
+    <p class="muted">Every House plays the same game. Your House is your suit: it’s on your card, and it decides which House Loyalty challenges you can earn. Tap one to read its legend.</p>
+    <div class="house-opts">${DECK_SUITS.map(option).join('')}</div>
+    <p class="muted small">${BOOST_NOTE}</p>
+  </main>${confirm}`;
+  }
+  return `${topbar('House Loyalty')}
+  <main class="page house-page">
+    <section class="card house-hero">
+      <span class="ruler-pic"><img src="${myCard()}" alt="" draggable="false">${s.sworn ? '<span class="sworn-seal" title="Sworn">✦</span>' : ''}</span>
+      <div><b>${Ruler} of ${SUIT_NAME[h]}</b><p class="legend">${legendOf(h)}</p></div>
+    </section>
+    ${swornBox()}
+    <div class="section-head"><h2>House Loyalty challenges</h2></div>
+    <p class="muted small">Five of them for the House of ${SUIT_NAME[h]}, earned by your days in the House. Earned ones stay yours, even if you switch.</p>
+    <div class="house-chs">${tiles}</div>
+    <button class="btn wide" data-action="nav" data-view="challenges">All challenges</button>
+    <div class="section-head"><h2>Switch House</h2></div>
+    <p class="muted small">${s.sworn ? `You’re Sworn, so switching means a ${SWITCH_WAIT_DAYS}-day wait before your days count in your new House.` : 'You’re not Sworn yet, so switching just starts your days over.'}</p>
+    <div class="house-opts three">${others.map(option).join('')}</div>
+  </main>${confirm}`;
 }
 
 // ---------- challenges ----------
@@ -2700,7 +2780,7 @@ function chGroups(view) {
   return [...CH.SECTIONS].sort((a, b) => a.localeCompare(b)).map((sec) => {
     let list = CH.CHALLENGES.filter((ch) => ch.section === sec && fits(ch));
     if (sec === 'House Loyalty') { // your own House's five first
-      const mine = getPref('kog.house', 'spades');
+      const mine = myHouse();
       list = [...list.filter((ch) => ch.suit === mine), ...list.filter((ch) => ch.suit !== mine)];
     }
     return { key: `${view}:${sec}`, title: `${esc(sec)} Challenges`, list, sub: `${list[0]?.mode === 'Ranked' ? 'Ranked · ' : ''}${list.length}` };
@@ -3098,12 +3178,11 @@ function viewSettings() {
     ${kingLookSettings()}
     <section class="card ruler-card">
       <span class="ruler-pic"><img src="${myCard()}" alt="" draggable="false">${sworn().sworn ? '<span class="sworn-seal" title="Sworn">✦</span>' : ''}</span>
-      <div><b>${rulerWord()} · House of ${SUIT_NAME[getPref('kog.house', 'spades')]}</b>
-      <p class="legend">${legendOf(getPref('kog.house', 'spades'))}</p>
-      <span class="muted small">Your Ruler and House are set when you join. Beta: you can start the setup over to try the other choices. Picking a different House starts your days over, and once you’re Sworn there’s a ${SWITCH_WAIT_DAYS}-day wait.</span>
+      <div><b>${rulerWord()} · ${myHouse() ? `House of ${SUIT_NAME[myHouse()]}` : 'no House yet'}</b>
+      <span class="muted small">Your Ruler is set when you join. Beta: you can start the setup over to try the other choice.</span>
+      <button class="btn small-btn" data-action="nav" data-view="house">${myHouse() ? 'Your House' : 'Choose your House'}</button>
       <button class="btn small-btn" data-action="ob-restart">Start setup over (beta)</button></div>
     </section>
-    ${swornBox()}
     <div class="section-head"><h2>Account</h2></div>
     <button class="btn wide" data-action="nav" data-view="account">${A.currentUser() ? (ui.profile ? `@${esc(ui.profile.gamertag)}` : 'Finish setting up your account') : 'Sign in'}</button>
     <div class="section-head"><h2>Sound</h2></div>
@@ -3271,7 +3350,7 @@ function render() {
     history: viewHistory, rules: viewRules, join: viewJoin, whoami: viewWhoami, share: viewShare, settings: viewSettings,
     'quick-setup': viewQuickSetup, quick: viewQuick, ranked: viewRanked, account: viewAccount, winballs: viewWinBalls,
     'ranked-modes': () => viewModes('ranked'), 'casual-modes': () => viewModes('casual'),
-    'ranked-how': viewRankedHow, lfg: viewLfg, challenges: viewChallenges, cards: viewCards, leaderboards: viewLeaderboards, onboard: viewOnboard,
+    'ranked-how': viewRankedHow, lfg: viewLfg, challenges: viewChallenges, cards: viewCards, house: viewHouse, leaderboards: viewLeaderboards, onboard: viewOnboard,
   };
   // Keep a half-typed code if the screen redraws (e.g. a sync update).
   const codeInput = document.getElementById('join-code');
@@ -3901,7 +3980,7 @@ const actions = {
     render();
   },
   'king-tone': (d) => {
-    setMyCard(getPref('kog.ruler', 'king'), d.v, getPref('kog.house', 'spades'));
+    setMyCard(getPref('kog.ruler', 'king'), d.v, myHouse());
     ui.chIntroDone = true;
     render();
   },
@@ -3972,18 +4051,33 @@ const actions = {
   },
   'ob-confirm': (d) => {
     ui.ob.confirm = false;
-    if (d.v === 'yes') return actions['ob-house']({ v: ui.ob.suit || 'hearts' });
+    if (d.v === 'yes') return actions['ob-done']();
     ui.ob.suits = true; // Go back: to the suits of that deck
     render();
   },
-  'ob-house': (d) => {
-    setMyCard(ui.ob.ruler, ui.ob.deck, d.v);
+  'ob-done': () => {
+    setMyCard(ui.ob.ruler, ui.ob.deck, myHouse()); // a beta restart keeps the House you had
     setPref('kog.onboarded', '1');
     ui.ob = null;
     ui.view = 'home';
     render();
     window.scrollTo(0, 0);
     showIntro();
+  },
+  'house-pick': (d) => {
+    if (d.v === myHouse()) return;
+    ui.housePick = d.v;
+    render();
+  },
+  'house-confirm': (d) => {
+    const suit = ui.housePick;
+    ui.housePick = null;
+    if (d.v === 'yes' && suit) {
+      setMyCard(TN.currentRuler() === 'queen' ? 'queen' : 'king', TN.currentTone(), suit);
+      swornShownAt = 0; // roll the ball out again for the new House
+      window.scrollTo(0, 0);
+    }
+    render();
   },
   'ob-restart': () => {
     setPref('kog.onboarded', '');
@@ -4489,7 +4583,7 @@ document.addEventListener('touchend', () => {
   if (sheetDy > 90) {
     sheet.style.transition = 'transform 0.2s ease-in';
     sheet.style.transform = 'translateY(110%)';
-    setTimeout(() => { ui.chOpen = null; ui.playerOpen = null; ui.cardOpen = null; if (ui.ob) { ui.ob.suits = false; ui.ob.confirm = false; } render(); }, 180);
+    setTimeout(() => { ui.chOpen = null; ui.playerOpen = null; ui.cardOpen = null; ui.housePick = null; if (ui.ob) { ui.ob.suits = false; ui.ob.confirm = false; } render(); }, 180);
   } else {
     sheet.style.transition = 'transform 0.2s ease-out';
     sheet.style.transform = '';

@@ -7,7 +7,7 @@ The whole back turns 180 degrees onto itself like a real deck.
 Hidden in the design, for anyone who looks closely:
   - the background texture is made of tiny golf balls and tees;
   - the medallion's ring is micro-lettering: KING OF THE GREENS, PUTT FOR THE CROWN;
-  - N, E, S and W sit in the ring (Compass Putt), and "18" flies on the flag at the very center;
+  - N, E, S and W sit in the ring (Compass Putt), and the flag at the very center flies a crown;
   - the crests are bunker-shaped, framing a putting green with its fringe and the rough;
   - putters, tees, a crown, a flagstick and the four suits are worked into the scrollwork;
   - a "marked deck": on each card's own back, the top-left and bottom-right corner flourishes hide its suit
@@ -399,14 +399,17 @@ def medallion(a):
         px, py = CX + (rx - 34) * math.cos(t), CY + (ry - 34) * math.sin(t)
         a.spiral(px, py, 7, t + 1.2, turns=1.05, cw=1, w=1.4)
         a.spiral(px, py, 7, t - 1.2 + math.pi, turns=1.05, cw=-1, w=1.4)
-    # Center: the pin. A flagstick in the cup, a pennant flying 18, a crown for a finial and a ball by the hole.
+    # Center: the pin. A flagstick in the cup, a pennant with a crown on it, and a ball by the hole.
     a.add(f'<circle cx="{CX}" cy="{CY}" r="33" fill="{a.base}" stroke="{INK}" stroke-width="2"/>')
     a.add(f'<circle cx="{CX}" cy="{CY}" r="37" fill="none" stroke="{INK}" stroke-width=".8" stroke-dasharray="1.5 2.2"/>')
     a.add(f'<ellipse cx="{CX}" cy="{CY + 20}" rx="13" ry="3.6" fill="{INK}"/><ellipse cx="{CX}" cy="{CY + 20.5}" rx="9" ry="2.2" fill="{a.base}"/>')
     a.add(f'<path d="M{CX - 3} {CY + 20}V{CY - 19}" stroke="{INK}" stroke-width="2.2"/>')
     a.add(f'<path d="M{CX - 2} {CY - 18}C{CX + 6} {CY - 21} {CX + 13} {CY - 13} {CX + 23} {CY - 17}V{CY - 1}C{CX + 13} {CY + 3} {CX + 6} {CY - 5} {CX - 2} {CY - 2}Z" fill="{INK}"/>')
-    a.add(f'<text x="{CX + 11}" y="{CY - 6}" font-family="Georgia, serif" font-size="10" font-weight="700" fill="{a.base}" text-anchor="middle">18</text>')
-    a.crown(CX - 3, CY - 25, .36)
+    # The flag's emblem is a crown, cut out of the pennant in the field color.
+    a.add(f'<g transform="translate({CX + 10} {CY - 9.5}) scale(.42)">'
+          f'<path d="M-12 4L-14 -9L-6 -2L0 -12L6 -2L14 -9L12 4Z" fill="{a.base}"/>'
+          f'<rect x="-12.5" y="5" width="25" height="4" rx="1.2" fill="{a.base}"/>'
+          f'<circle cy="-13.5" r="2.2" fill="{a.base}"/><circle cx="-14.5" cy="-10.5" r="1.8" fill="{a.base}"/><circle cx="14.5" cy="-10.5" r="1.8" fill="{a.base}"/></g>')
     a.ball(CX + 17, CY + 16, 4.4)
 
 
