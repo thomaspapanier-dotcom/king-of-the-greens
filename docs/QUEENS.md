@@ -129,7 +129,7 @@ Recreate the attached Queen of Diamonds playing card exactly, in the same realis
 
 A fourth look for Queens only (the Kings keep three). Each Queen becomes a different East Asian woman with her own face and a hairstyle matched to her personality: a **sharp blunt bob** (Spades), a **sleek high ponytail** (Hearts), a **1960s bouffant** (Clubs) and **long glamorous waves with honey highlights** (Diamonds). Everything else about her card stays the same. A South Asian set (for the Lotus Empire) could follow later.
 
-Made with `tools/make_queen_v4.py` (or attach the card in ChatGPT with the prompt). It's worth showing these to a few Asian golfers before they go in.
+Made with `tools/make_v4_cards.py queens` (or attach the card in ChatGPT with the prompt). It's worth showing these to a few Asian golfers before they go in.
 
 **1. Queen of Spades, v4**: attach `queen-spades.png`, save as `queen-spades-eastasian.png`
 ```
@@ -149,6 +149,30 @@ Recreate the attached Queen of Clubs playing card exactly, in the same realistic
 **4. Queen of Diamonds, v4**: attach `queen-diamonds-blonde-crowned.png`, save as `queen-diamonds-eastasian.png`
 ```
 Recreate the attached Queen of Diamonds playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, her pose, her red-and-white diamond-print outfit and fur-trim vest, oversized sunglasses, gold hoop earrings, statement sneakers, her sunflower, her crown, her diamond-studded putter, the phone on its gimbal, the resort course and sunset behind her, the colors, the card border, the corner letters and suit symbols, and the linework. Change only who she is: she is now an East Asian woman with a light-to-medium warm skin tone, with her own distinct face and natural, realistic features (nothing exaggerated or caricatured), and her hair is long, glossy black hair with honey-caramel balayage, styled in big, bouncy glamorous waves, with her crown sitting on it naturally. Her face must be clearly different from the woman on the attached card, unmistakably East Asian, and her oversized sunglasses have slid down her nose a little so her eyes show above them, a playful look straight at the camera. Keep her expression and personality: glamorous, bold, the star of the show. Don't change anything else.
+```
+
+## King v4 cards: East Asian (4 images)
+
+So Kings and Queens both have four looks. Each King keeps his white curled hair, mustache and beard (the Kings' signature) and everything else on his card; only his face and skin change, to a distinct East Asian man. Made with `tools/make_v4_cards.py kings`.
+
+**1. King of Spades, v4**: attach `King of Spades Royal Spade.png`, save as `king-spades-eastasian.png`
+```
+Recreate the attached King of Spades playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, his cream argyle sweater vest with the ROYAL SPADE crest over a navy polo, his pleated khaki trousers and brown-and-white spectator shoes, the backwards cap under his crown, the way he leans on his putter with one hand on his hip, the white columned clubhouse, flag and sunset behind him, the colors, the card border, the corner letters and suit symbols, and the linework and crosshatching. Change only who he is: he is now an East Asian man with a light-to-medium warm skin tone, with his own distinct face and natural, realistic features (nothing exaggerated or caricatured). He keeps the Kings' signature look: the same big white curled hair, white mustache and white beard as on the attached card, now framing his East Asian face, with his crown sitting on it exactly as before. Keep his expression and personality: smug, old-money, country-club confidence. Don't change anything else.
+```
+
+**2. King of Hearts, v4**: attach `King of Hearts Heartbreak Golf.png`, save as `king-hearts-eastasian.png`
+```
+Recreate the attached King of Hearts playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, his red, black and white HEARTBREAK GOLF CO. quarter-zip with hearts down the sleeves, his black trousers and white sneakers, the backwards black cap under his crown, his putting stance looking down at the ball, the flags, ball baskets and sunset course behind him, the colors, the card border, the corner letters and suit symbols, and the linework and crosshatching. Change only who he is: he is now an East Asian man with a light-to-medium warm skin tone, with his own distinct face and natural, realistic features (nothing exaggerated or caricatured). He keeps the Kings' signature look: the same big white curled hair, white mustache and white beard as on the attached card, now framing his East Asian face, with his crown sitting on it exactly as before. Keep his expression and personality: intense, focused, all business. Don't change anything else.
+```
+
+**3. King of Clubs, v4**: attach `King of Clubs Clubs2Cozy - Plumb Bob.png`, save as `king-clubs-eastasian.png`
+```
+Recreate the attached King of Clubs playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, his green Hawaiian shirt with the club print and Clubs2Cozy patch, his khaki pants and gray shoes, the sunglasses pushed up on his crown, his crouch as he plumb-bobs the putt with his putter, the iced coffee beside him, the palm trees, ocean and sunset behind him, the colors, the card border, the corner letters and suit symbols, and the linework and crosshatching. Change only who he is: he is now an East Asian man with a light-to-medium warm skin tone, with his own distinct face and natural, realistic features (nothing exaggerated or caricatured). He keeps the Kings' signature look: the same big white curled hair, white mustache and white beard as on the attached card, now framing his East Asian face, with his crown sitting on it exactly as before. Keep his expression and personality: laid-back and easygoing, squinting as he reads the green. Don't change anything else.
+```
+
+**4. King of Diamonds, v4**: attach `King of Diamonds Dirty Diamond.png`, save as `king-diamonds-eastasian.png`
+```
+Recreate the attached King of Diamonds playing card exactly, in the same realistic illustrated style. Keep everything identical: the composition, his oversized black-and-red diamond-print DIRTY DIAMOND LTD. shirt, gold chain with a red diamond pendant, baggy cream pants and red-and-white high-top sneakers, the backwards black cap under his crown, his lean on his putter, the skateboard propped beside him, the sunset course behind him, the colors, the card border, the corner letters and suit symbols, and the linework and crosshatching. Change only who he is: he is now an East Asian man with a light-to-medium warm skin tone, with his own distinct face and natural, realistic features (nothing exaggerated or caricatured). He keeps the Kings' signature look: the same big white curled hair, white mustache and white beard as on the attached card, now framing his East Asian face, with his crown sitting on it exactly as before. Keep his expression and personality: cocky streetwear swagger. Don't change anything else.
 ```
 
 ### Queen v4 badges and banners

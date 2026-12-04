@@ -1,7 +1,8 @@
-"""Paint the Queen v4 (East Asian) cards from the prompts in docs/QUEENS.md, with OpenAI's image API.
+"""Paint the v4 (East Asian) King or Queen cards from the prompts in docs/QUEENS.md, with OpenAI's image API.
 
-Each request sends the original Queen card and its prompt. Results: "KOG Images/Generated/queen-cards-v4/".
-Costs are logged to Generated/log.csv.  Run:  python tools/make_queen_v4.py [spades,hearts,...]
+Each request sends the original card and its prompt. Results: "KOG Images/Generated/<king|queen>-cards-v4/".
+Costs are logged to Generated/log.csv.
+Run:  python tools/make_v4_cards.py kings [spades,hearts,...]     or     python tools/make_v4_cards.py queens [...]
 """
 import base64
 import csv
@@ -16,18 +17,19 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_art_variants as m  # noqa: E402
 
-OUT = m.OUT / 'queen-cards-v4'
 
-
-def jobs():
+def jobs(who):
+    """{suit: (card to attach, file to save, prompt)} for 'King' or 'Queen'."""
     s = (m.ROOT / 'docs/QUEENS.md').read_text(encoding='utf8')
-    return {suit.lower(): (src, out, prompt.strip()) for suit, src, out, prompt in
-            re.findall(r"\*\*\d+\. Queen of (\w+), v4\*\*: attach `([^`]+)`, save as `([^`]+)`\n```\n(.*?)\n```", s, re.S)}
+    pat = r"\*\*\d+\. " + who + r" of (\w+), v4\*\*: attach `([^`]+)`, save as `([^`]+)`\n```\n(.*?)\n```"
+    return {suit.lower(): (src, out, prompt.strip()) for suit, src, out, prompt in re.findall(pat, s, re.S)}
 
 
 def main():
-    todo = jobs()
-    want = sys.argv[1].split(',') if len(sys.argv) > 1 else list(todo)
+    who = 'King' if sys.argv[1:2] == ['kings'] else 'Queen'
+    OUT = m.OUT / f'{who.lower()}-cards-v4'
+    todo = jobs(who)
+    want = sys.argv[2].split(',') if len(sys.argv) > 2 else list(todo)
     key = m.api_key()
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -41,7 +43,7 @@ def main():
         (OUT / out).write_bytes(base64.b64decode(res['data'][0]['b64_json']))
         c = m.cost(res.get('usage'))
         with open(m.OUT / 'log.csv', 'a', newline='', encoding='utf8') as f:
-            csv.writer(f).writerow([time.strftime('%Y-%m-%d %H:%M:%S'), f'queen-cards-v4/{out}', 'ok', f'{c:.4f}', json.dumps(res.get('usage'))])
+            csv.writer(f).writerow([time.strftime('%Y-%m-%d %H:%M:%S'), f'{OUT.name}/{out}', 'ok', f'{c:.4f}', json.dumps(res.get('usage'))])
         print(f'ok  {out}  ${c:.3f}', flush=True)
         return c
 
