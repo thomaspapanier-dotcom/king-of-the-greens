@@ -11,7 +11,12 @@ lab = {'common': 'Common', 'rare': 'Rare', 'very-rare': 'Very Rare', 'legendary'
 items = []
 for b in blocks:
     f = [x.replace("\\'", "'") for x in strs.findall(b)]
-    items.append(dict(zip(['id', 'section', 'mode', 'rarity', 'suit', 'name', 'how', 'badge', 'banner'], f)))
+    it = dict(zip(['id', 'section', 'mode', 'rarity', 'suit', 'name', 'how', 'badge', 'banner'], f))
+    if len(f) > 9:  # the Queen wording: { how, name }
+        it['how'] += f' *Queens: {f[9]}*'
+        if len(f) > 10:
+            it['name'] += f' (Queens: {f[10]})'
+    items.append(it)
 done = set(re.findall(r"'([^']+)'", re.search(r'export const ART = new Set\(\[(.*?)\]\);', s).group(1)))
 have = [i for i in items if i['id'] in done]
 need = [i for i in items if i['id'] not in done]

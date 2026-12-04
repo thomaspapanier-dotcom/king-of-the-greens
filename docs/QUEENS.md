@@ -192,7 +192,9 @@ Save them with `queen-` in front of the usual name: `queen-badge-north.png`, `qu
 
 ---
 
-## Ideas: King and Queen challenges (not added yet)
+## Ideas: King and Queen challenges (added December 4, 2026)
+
+**Now in the app** (art still to make): most of these became the *Crown vs. Crown*, *Royals from Far Away* and *Cross-Suit* challenges, alongside *Card Collecting*. Full Deck became **Royal Sweep**; Brotherhood / Sisterhood, Matching Suits and Suit Wars kept their names; Mixed Court counts in 1v1v1. See [CHALLENGES.md](CHALLENGES.md). The table below is the original pitch.
 
 Each one has a King version and a Queen version, so players earn the one that matches the ruler they picked.
 

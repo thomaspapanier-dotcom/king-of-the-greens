@@ -3,13 +3,13 @@
 Each challenge gets a **badge** (square) and a **banner** (wide). Send these to ChatGPT in order:
 the setup message first, then one batch at a time. Easy ones go fast; the higher the rarity, the more time ChatGPT should take.
 
-**Still to make:** 4 Common, 10 Rare, 4 Very Rare, 4 Legendary, 6 Mythic (28 challenges, 56 images). 104 of 132 challenges already have their art and aren’t listed here.
+**Still to make:** 18 Common, 18 Rare, 8 Very Rare, 8 Legendary, 7 Mythic (59 challenges, 118 images). 104 of 163 challenges already have their art and aren’t listed here.
 
 **House Loyalty first (20 challenges, 40 images):** every House has its own five, for 30, 60, 90, 180 and 365 days Sworn. They come first below, from Common up to Mythic, then the other challenges that still need art.
 
 **Already in the app (104):** The North Remembers · West Coast, Best Coast · East Coast, Beast Coast · The Deep South · Never Lost · Built for This · Off the Record · The Bird with Big Wings · Birds of Prey · King of the Skies · Flawless Shawty · Dead Center · Long Live the King · Royal Flush · Triple Threat · Even Steven · Under the Radar · Seeing Red · Lights Out · Untouchable · Damage Control · Spotless · Clean Sheet · “I Might Be Him” · Himothy · Him. · Calculated. · Underdog · Giant Slayer · Faking. · From Way Downtown · Sharpshooter · Deadly Sniper · Iso · Not So Fast · Wire to Wire · Regicide · Comeback King · Ice Cold · Smooth Operator · Back from the Dead · Sudden Death · King Clutch · Two Is Better · Dynamic Duo · Full House · Pickup Game · Shoulder the Burden · I’ll Lead the Way · Follow Me to Victory · Goose & Maverick · We’re Gonna Win Forever · Scavenger · You Hit It, I’ll End It · Fresh Blood · Silver Lining · Heart of Gold · Platinum Plated · Diamond Hands · Putt Master · Hat Trick · Heater · Dynasty · Four of a Kind · Stranger Danger · New Faces · Social Butterfly · Royal Court · Triple Digits · Iron Man · Dawn Patrol · Crown Jewel · Worthy Opponent · Run the Gauntlet · Throne Breaker · Away Game · Fellow Traveler · A Long Way from Home · Foreign Soil · Ivy League · Southern Hospitality · Heartland · Desert Heat · Altitude Adjustment · Pacific Time · Coast to Coast · Defend the Throne · Kingdom Hopper · Realm Raider · The Conqueror · High King · Fifty Crowns · Field Trip · Birdwatcher · Flock Together · Bird Sanctuary · Par for the Course · Steady Eddie · Tap-In Machine · Middle Child · Long Distance Relationship · Eagle Scout · Greensreader · Master Gardener
 
-**Still missing (28):** everything below, easiest first.
+**Still missing (59):** everything below, easiest first.
 
 **Halfway point: switch up the fits.** Most of the art so far has the Kings in the same four shirts. Paste this into your ChatGPT chat once, before the next batch:
 
@@ -331,13 +331,137 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
 
 ---
 
-# Other challenges (8 challenges)
+# Other challenges (39 challenges)
 
 ---
 
-## Other challenges: Rare (6 challenges)
+## Other challenges: Common (14 challenges)
 
-### Step 15: Other challenges, Rare batch 1
+### Step 15: Other challenges, Common batch 1
+
+```
+Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Royal Rivalry (Common), file names: `badge-royal-rivalry.png` and `banner-royal-rivalry.png`
+   - Earned by: Beat a Queen in a ranked match.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A King’s crown and a Queen’s crown clashing like swords over a golf ball.
+   - Banner: A King and a Queen squared off across a putting green at sunset, each reading the other’s line, sparks of rivalry in the air.
+
+2. Royal Couple (Common), file names: `badge-royal-couple.png` and `banner-royal-couple.png`
+   - Earned by: Win a ranked duos match with a Queen as your partner.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: Two interlocked rings, one shaped like a King’s crown and one like a Queen’s.
+   - Banner: A King and a Queen fist-bumping on the green after a duos win, a heart-shaped flag in the cup.
+
+3. Brotherhood (Common), file names: `badge-brotherhood.png` and `banner-brotherhood.png`
+   - Earned by: Win a ranked duos match with another King as your partner.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: Two crowns clasping hands.
+   - Banner: Two Kings back to back on the green, arms crossed, crowns gleaming, a team banner flying behind them.
+
+4. Royal Visit (Common), file names: `badge-royal-visit.png` and `banner-royal-visit.png`
+   - Earned by: Play a ranked match against a Queen from another Kingdom.
+   - Main King: King of Clubs (Clubs2Cozy): laid-back coastal, sunglasses on his crown, iced coffee; pick a fresh relaxed outfit (linen, knit polo, cardigan) with club or palm prints
+   - Badge: A royal carriage with a golf ball for one wheel.
+   - Banner: A royal carriage pulling up to a clubhouse in a neighboring Kingdom, a Queen stepping out to meet the King of Clubs on the green.
+
+```
+
+### Step 16: Other challenges, Common batch 2
+
+```
+Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Time’s Up (Common), file names: `badge-times-up.png` and `banner-times-up.png`
+   - Earned by: Beat a King of Spades in a ranked match.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: A pocket watch with its hands stopped, a spade on its face.
+   - Banner: The King of Spades, who never hurries, staring at his pocket watch in disbelief as his rival’s putt drops first.
+
+2. Checkmate (Common), file names: `badge-checkmate.png` and `banner-checkmate.png`
+   - Earned by: Beat a Queen of Spades in a ranked match.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: A black chess queen tipped over on a putting green.
+   - Banner: A giant chessboard laid out as a putting green at dusk, the Queen of Spades’ piece toppled and her rival’s golf ball sitting in the cup.
+
+3. Skipped a Beat (Common), file names: `badge-skipped-beat.png` and `banner-skipped-beat.png`
+   - Earned by: Beat a King of Hearts in a ranked match.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A heartbeat line that goes flat into a golf ball.
+   - Banner: The King of Hearts clutching his chest in mock shock in front of a roaring grandstand as the winning putt drops.
+
+4. Off With Her Head (Common), file names: `badge-off-with-her-head.png` and `banner-off-with-her-head.png`
+   - Earned by: Beat a Queen of Hearts in a ranked match.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A Queen’s crown knocked off and rolling across the green, a red rose beside it.
+   - Banner: A storybook rose-garden putting green, the Queen of Hearts’ crown tumbling off as her rival’s putt drops, playing-card guards gasping.
+
+```
+
+### Step 17: Other challenges, Common batch 3
+
+```
+Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Last Call (Common), file names: `badge-last-call.png` and `banner-last-call.png`
+   - Earned by: Beat a King of Clubs in a ranked match.
+   - Main King: King of Clubs (Clubs2Cozy): laid-back coastal, sunglasses on his crown, iced coffee; pick a fresh relaxed outfit (linen, knit polo, cardigan) with club or palm prints
+   - Badge: An empty iced-coffee cup with a club on it, the ice melted.
+   - Banner: Sunset at a laid-back island club, the King of Clubs’ iced coffee tipped over beside the cup as his rival’s ball drops.
+
+2. Sour Lemonade (Common), file names: `badge-sour-lemonade.png` and `banner-sour-lemonade.png`
+   - Earned by: Beat a Queen of Clubs in a ranked match.
+   - Main King: King of Clubs (Clubs2Cozy): laid-back coastal, sunglasses on his crown, iced coffee; pick a fresh relaxed outfit (linen, knit polo, cardigan) with club or palm prints
+   - Badge: A glass of lemonade with a daisy, the lemon wedge making a sour face.
+   - Banner: A sunny 1960s country club, the Queen of Clubs puckering at a sour lemonade while her rival celebrates on the green.
+
+3. Cracked Ice (Common), file names: `badge-cracked-ice.png` and `banner-cracked-ice.png`
+   - Earned by: Beat a King of Diamonds in a ranked match.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A cracked diamond with a golf ball lodged in it.
+   - Banner: The King of Diamonds frozen mid-trash-talk under city lights, his diamond chain cracking as his rival’s putt drops.
+
+4. Delete the Footage (Common), file names: `badge-delete-footage.png` and `banner-delete-footage.png`
+   - Earned by: Beat a Queen of Diamonds in a ranked match.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A phone on a little gimbal, a red delete button on its screen.
+   - Banner: A glam resort green at sunset, the Queen of Diamonds lowering her filming phone in shock as her rival’s putt drops.
+
+```
+
+### Step 18: Other challenges, Common batch 4
+
+```
+Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. House Divided (Common), file names: `badge-house-divided.png` and `banner-house-divided.png`
+   - Earned by: Beat a player from your own House in a ranked match.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A suit symbol split down the middle by a golf ball.
+   - Banner: Two royals of the same suit facing off across a green split in two, their shared House banner torn down the middle.
+
+2. Starting Hand (Common), file names: `badge-starting-hand.png` and `banner-starting-hand.png`
+   - Earned by: Turn 4 of the 32 cards face up in Cards Collected.
+   - Main King: King of Clubs (Clubs2Cozy): laid-back coastal, sunglasses on his crown, iced coffee; pick a fresh relaxed outfit (linen, knit polo, cardigan) with club or palm prints
+   - Badge: Four royal cards fanned out in a hand.
+   - Banner: A card table set on a putting green at dusk, four royal cards dealt face up beside a golf ball.
+
+```
+
+---
+
+## Other challenges: Rare (14 challenges)
+
+### Step 19: Other challenges, Rare batch 1
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -364,7 +488,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 16: Other challenges, Rare batch 2
+### Step 20: Other challenges, Rare batch 2
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -391,13 +515,198 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
+### Step 21: Other challenges, Rare batch 3
+
+```
+Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Court of Rivals (Rare), file names: `badge-court-of-rivals.png` and `banner-court-of-rivals.png`
+   - Earned by: Beat 10 different Queens in ranked.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: Ten small crowns set in a ring around a crowned golf ball.
+   - Banner: A grand hall lined with ten portraits of rival royals, each marked with a small gold check, the King of Spades walking past with his putter on his shoulder.
+
+2. Mixed Court (Rare), file names: `badge-mixed-court.png` and `banner-mixed-court.png`
+   - Earned by: Win a 3-player (1v1v1) ranked match against a King and a Queen.
+   - Main King: King of Clubs (Clubs2Cozy): laid-back coastal, sunglasses on his crown, iced coffee; pick a fresh relaxed outfit (linen, knit polo, cardigan) with club or palm prints
+   - Badge: A crown, a Queen’s crown and a golf ball fanned out like three cards.
+   - Banner: Three royals on one green, a King, a Queen and the King of Clubs, who tips his crown as his winning putt drops.
+
+3. Power Couple (Rare), file names: `badge-power-couple.png` and `banner-power-couple.png`
+   - Earned by: Win 25 ranked duos matches with Queens as your partner.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A King’s crown and a Queen’s crown side by side on a lightning-bolt shield.
+   - Banner: A King and a Queen at a glamorous magazine photo shoot on the green, flashbulbs popping, a wall of trophies behind them.
+
+```
+
+### Step 22: Other challenges, Rare batch 4
+
+```
+Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Battle of the Crowns (Rare), file names: `badge-battle-of-crowns.png` and `banner-battle-of-crowns.png`
+   - Earned by: Win a ranked duos match, you and a Queen against two Kings.
+   - Main King: King of Clubs (Clubs2Cozy): laid-back coastal, sunglasses on his crown, iced coffee; pick a fresh relaxed outfit (linen, knit polo, cardigan) with club or palm prints
+   - Badge: A King’s crown and a Queen’s crown on a golden scale, outweighing two crowns on the other side.
+   - Banner: A King and a Queen standing victorious on a green battlefield of suit banners, two rival royals kneeling, their crowns in the grass.
+
+2. Royal Tour (Rare), file names: `badge-royal-tour.png` and `banner-royal-tour.png`
+   - Earned by: Play a ranked match against a Queen from another Realm.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: A crowned hot-air balloon drifting over a putting green.
+   - Banner: A royal train crossing mountains and plains, the King of Hearts waving from the back car toward a distant Realm’s greens.
+
+3. Suit Wars (Rare), file names: `badge-suit-wars.png` and `banner-suit-wars.png`
+   - Earned by: Beat 5 players from Houses of the other color in ranked (red against black).
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: A red heart and a black spade crossed like swords.
+   - Banner: The red royals and the black royals charging at each other across a vast putting-green battlefield, suit banners flying.
+
+```
+
+### Step 23: Other challenges, Rare batch 5
+
+```
+Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Matching Suits (Rare), file names: `badge-matching-suits.png` and `banner-matching-suits.png`
+   - Earned by: Win a ranked duos match with a Queen from your own House as your partner.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A King’s crown and a Queen’s crown marked with the same suit, side by side.
+   - Banner: A King and a Queen in matching suit colors posing for a royal portrait on the green, their House banner between them.
+
+2. Card Shark (Rare), file names: `badge-card-shark.png` and `banner-card-shark.png`
+   - Earned by: Turn 8 of the 32 cards face up in Cards Collected.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: A shark fin made of playing cards cutting through a putting green.
+   - Banner: A smoky riverboat card room, the King of Spades shuffling eight royal cards with a sly grin, a putting-green rug at his feet.
+
+```
+
 ---
 
-## Other challenges: Mythic (2 challenges)
+## Other challenges: Very Rare (4 challenges)
+
+### Step 24: Other challenges, Very Rare batch 1
+
+```
+Very Rare challenges. Rarity look: Intricate. Badge: amethyst-purple rim set with small gemstones and a soft purple glow, layered details. Banner: dramatic cinematic lighting, two or more Kings, lots of hidden details.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Usurper (Very Rare), file names: `badge-usurper.png` and `banner-usurper.png`
+   - Earned by: Beat a Queen ranked two or more tiers above you.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A small crown knocking a taller crown off its pedestal.
+   - Banner: The King of Diamonds climbing the steps of a rival’s throne on a hilltop green, the higher-ranked royal’s crown tumbling down the stairs.
+
+2. Royal Wedding (Very Rare), file names: `badge-royal-wedding.png` and `banner-royal-wedding.png`
+   - Earned by: Win 10 ranked duos matches with the same Queen as your partner.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: Two wedding rings looped around a golf ball under a crown.
+   - Banner: A royal wedding on the 18th green: an arch of roses, the King and Queen walking out under putters raised by the other royals.
+
+```
+
+### Step 25: Other challenges, Very Rare batch 2
+
+```
+Very Rare challenges. Rarity look: Intricate. Badge: amethyst-purple rim set with small gemstones and a soft purple glow, layered details. Banner: dramatic cinematic lighting, two or more Kings, lots of hidden details.
+
+For each one, make the badge, then the banner (one image per reply, wait for "next"). Give the Kings fresh, suit-themed outfits, not the same four shirts as before.
+
+1. Foreign Royalty (Very Rare), file names: `badge-foreign-royalty.png` and `banner-foreign-royalty.png`
+   - Earned by: Play a ranked match against a Queen from another Empire.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: A crowned globe with a golf ball orbiting it like a moon.
+   - Banner: A royal jet landing at an overseas course at dusk, banners of faraway Empires lining the runway, the King of Spades stepping down to greet a foreign Queen.
+
+2. Court Cards (Very Rare), file names: `badge-court-cards.png` and `banner-court-cards.png`
+   - Earned by: Turn 12 of the 32 cards face up in Cards Collected.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: Twelve royal cards arranged like a royal court around a crown.
+   - Banner: A royal court assembled on the palace green, Kings and Queens from the cards standing in rows as the King of Hearts takes the throne.
+
+```
+
+---
+
+## Other challenges: Legendary (4 challenges)
+
+### Step 26: Other challenges, Legendary batch 1
+
+```
+LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
+
+Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Mythic ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.
+
+1. Ruler of the Realm (Legendary), file names: `badge-ruler-of-realm.png` and `banner-ruler-of-realm.png`
+   - Earned by: Be the top-rated King in your Kingdom for a whole month.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A crown resting on a map of a Kingdom, a golden number 1 on its front.
+   - Banner: The King of Diamonds on a palace balcony above a sprawling Kingdom of golf courses at golden hour, cheering crowds below and banners in every color. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+
+```
+
+### Step 27: Other challenges, Legendary batch 2
+
+```
+LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
+
+Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Mythic ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.
+
+1. Arranged Marriage (Legendary), file names: `badge-arranged-marriage.png` and `banner-arranged-marriage.png`
+   - Earned by: Win a ranked duos match with a partner from another Empire.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: Two crowns from different lands joined by a golden ribbon, a golf ball tied in the knot.
+   - Banner: A grand royal union on a cliffside green between two Empires, two royals in different traditional finery shaking hands as fireworks burst over the sea. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+
+```
+
+### Step 28: Other challenges, Legendary batch 3
+
+```
+LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
+
+Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Mythic ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.
+
+1. Royal Sweep (Legendary), file names: `badge-royal-sweep.png` and `banner-royal-sweep.png`
+   - Earned by: Beat all eight rulers in ranked: a King and a Queen of every suit.
+   - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
+   - Badge: Eight crowns, four Kings’ and four Queens’, swept into a pile around a golf ball.
+   - Banner: The champion sweeping eight fallen crowns across a marble green with a putter, the four Kings and four Queens watching from the stands. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+
+```
+
+### Step 29: Other challenges, Legendary batch 4
+
+```
+LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
+
+Make the badge, wait for "next", then the banner. Take your time and go big on detail, gold and lighting, a notch below the Mythic ones. Dress the Kings in fresh, suit-themed outfits fit for the moment.
+
+1. Stacked Deck (Legendary), file names: `badge-stacked-deck.png` and `banner-stacked-deck.png`
+   - Earned by: Turn 16 of the 32 cards face up in Cards Collected.
+   - Main King: King of Diamonds (Dirty Diamond Ltd.): golf streetwear, gold chain, cocky smirk; pick a fresh streetwear fit (hoodie, varsity or bomber jacket, oversized tee) with diamond prints
+   - Badge: A tall stack of royal cards topped with a crown and a golf ball.
+   - Banner: A towering pyramid of sixteen royal cards on a golden green, the King of Diamonds placing the last card on top as spotlights sweep the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+
+```
+
+---
+
+## Other challenges: Mythic (3 challenges)
 
 One challenge per message. Ask ChatGPT to pitch the concept first, then make the badge, then the banner. These should feel worth grinding for.
 
-### Step 17: Other challenges, Mythic batch 1
+### Step 30: Other challenges, Mythic batch 1
 
 ```
 MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
@@ -412,7 +721,7 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
 
 ```
 
-### Step 18: Other challenges, Mythic batch 2
+### Step 31: Other challenges, Mythic batch 2
 
 ```
 MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
@@ -424,6 +733,21 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
    - Main King: King of Hearts (Heartbreak Golf Co.): sleek tour athlete, focused and intense; pick a fresh performance outfit in red, black and white with heart details
    - Badge: A towering crown made of fifty smaller crowns, floating above a molten-gold putting green with embers rising.
    - Banner: An impossible floating citadel above the clouds where fifty fallen challengers kneel on terraced greens spiraling up to a single throne, the King of Hearts seated at the top in blazing light, the other three Kings standing guard, a comet streaking across a violet sky. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
+
+```
+
+### Step 32: Other challenges, Mythic batch 3
+
+```
+MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
+
+Before drawing anything, pitch me your concept for the badge and the banner in a few sentences and wait for my OK. Then make the badge, wait for "next", then the banner. Take your time; push the detail, materials and lighting as far as you can, and make it unlike any badge or banner so far. Dress the Kings in brand-new, suit-themed outfits fit for a legendary moment.
+
+1. House of Cards (Mythic), file names: `badge-house-of-cards.png` and `banner-house-of-cards.png`
+   - Earned by: Turn all 32 cards face up in Cards Collected: every King and every Queen, in every look.
+   - Main King: King of Spades (Royal Spade): classic country-club style, calm old-money confidence; pick a fresh preppy outfit (knit, blazer, tweed, rugby) with spade details
+   - Badge: A grand castle built entirely of royal playing cards, a crowned golf ball at its peak.
+   - Banner: An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
 
 ```
 

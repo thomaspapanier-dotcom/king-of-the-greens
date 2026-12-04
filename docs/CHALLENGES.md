@@ -5,7 +5,7 @@ Almost all of them come from **ranked**, where both players confirm the score. O
 
 Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Mythic** (red).
 
-**104 of 132 challenges have their art.** 28 still need a badge and banner.
+**104 of 163 challenges have their art.** 59 still need a badge and banner.
 
 ---
 
@@ -166,7 +166,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ---
 
-## Still missing (28)
+## Still missing (59)
 
 These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 
@@ -231,6 +231,204 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Badge:** A crowned magnifying glass over a single blade of putting-green grass.
 - **Banner:** The King of Clubs on his knees studying the grain of the green with a magnifying glass and a notebook of pressed grass samples.
 - **Files:** `badge-botanist.png`, `banner-botanist.png`
+
+
+### Crown vs. Crown
+
+#### Royal Rivalry · Common
+- **How to complete (Ranked):** Beat a Queen in a ranked match. *Queens: Beat a King in a ranked match.*
+- **Badge:** A King’s crown and a Queen’s crown clashing like swords over a golf ball.
+- **Banner:** A King and a Queen squared off across a putting green at sunset, each reading the other’s line, sparks of rivalry in the air.
+- **Files:** `badge-royal-rivalry.png`, `banner-royal-rivalry.png`
+
+#### Court of Rivals · Rare
+- **How to complete (Ranked):** Beat 10 different Queens in ranked. *Queens: Beat 10 different Kings in ranked.*
+- **Badge:** Ten small crowns set in a ring around a crowned golf ball.
+- **Banner:** A grand hall lined with ten portraits of rival royals, each marked with a small gold check, the King of Spades walking past with his putter on his shoulder.
+- **Files:** `badge-court-of-rivals.png`, `banner-court-of-rivals.png`
+
+#### Usurper · Very Rare
+- **How to complete (Ranked):** Beat a Queen ranked two or more tiers above you. *Queens: Beat a King ranked two or more tiers above you.*
+- **Badge:** A small crown knocking a taller crown off its pedestal.
+- **Banner:** The King of Diamonds climbing the steps of a rival’s throne on a hilltop green, the higher-ranked royal’s crown tumbling down the stairs.
+- **Files:** `badge-usurper.png`, `banner-usurper.png`
+
+#### Mixed Court · Rare
+- **How to complete (Ranked):** Win a 3-player (1v1v1) ranked match against a King and a Queen.
+- **Badge:** A crown, a Queen’s crown and a golf ball fanned out like three cards.
+- **Banner:** Three royals on one green, a King, a Queen and the King of Clubs, who tips his crown as his winning putt drops.
+- **Files:** `badge-mixed-court.png`, `banner-mixed-court.png`
+
+#### Royal Couple · Common
+- **How to complete (Ranked):** Win a ranked duos match with a Queen as your partner. *Queens: Win a ranked duos match with a King as your partner.*
+- **Badge:** Two interlocked rings, one shaped like a King’s crown and one like a Queen’s.
+- **Banner:** A King and a Queen fist-bumping on the green after a duos win, a heart-shaped flag in the cup.
+- **Files:** `badge-royal-couple.png`, `banner-royal-couple.png`
+
+#### Power Couple · Rare
+- **How to complete (Ranked):** Win 25 ranked duos matches with Queens as your partner. *Queens: Win 25 ranked duos matches with Kings as your partner.*
+- **Badge:** A King’s crown and a Queen’s crown side by side on a lightning-bolt shield.
+- **Banner:** A King and a Queen at a glamorous magazine photo shoot on the green, flashbulbs popping, a wall of trophies behind them.
+- **Files:** `badge-power-couple.png`, `banner-power-couple.png`
+
+#### Royal Wedding · Very Rare
+- **How to complete (Ranked):** Win 10 ranked duos matches with the same Queen as your partner. *Queens: Win 10 ranked duos matches with the same King as your partner.*
+- **Badge:** Two wedding rings looped around a golf ball under a crown.
+- **Banner:** A royal wedding on the 18th green: an arch of roses, the King and Queen walking out under putters raised by the other royals.
+- **Files:** `badge-royal-wedding.png`, `banner-royal-wedding.png`
+
+#### Brotherhood (Queens: Sisterhood) · Common
+- **How to complete (Ranked):** Win a ranked duos match with another King as your partner. *Queens: Win a ranked duos match with another Queen as your partner.*
+- **Badge:** Two crowns clasping hands.
+- **Banner:** Two Kings back to back on the green, arms crossed, crowns gleaming, a team banner flying behind them.
+- **Files:** `badge-brotherhood.png`, `banner-brotherhood.png`
+
+#### Battle of the Crowns · Rare
+- **How to complete (Ranked):** Win a ranked duos match, you and a Queen against two Kings. *Queens: Win a ranked duos match, you and a King against two Queens.*
+- **Badge:** A King’s crown and a Queen’s crown on a golden scale, outweighing two crowns on the other side.
+- **Banner:** A King and a Queen standing victorious on a green battlefield of suit banners, two rival royals kneeling, their crowns in the grass.
+- **Files:** `badge-battle-of-crowns.png`, `banner-battle-of-crowns.png`
+
+#### Ruler of the Realm · Legendary
+- **How to complete (Ranked):** Be the top-rated King in your Kingdom for a whole month. *Queens: Be the top-rated Queen in your Kingdom for a whole month.*
+- **Badge:** A crown resting on a map of a Kingdom, a golden number 1 on its front.
+- **Banner:** The King of Diamonds on a palace balcony above a sprawling Kingdom of golf courses at golden hour, cheering crowds below and banners in every color. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-ruler-of-realm.png`, `banner-ruler-of-realm.png`
+
+
+### Royals from Far Away
+
+#### Royal Visit · Common
+- **How to complete (Ranked):** Play a ranked match against a Queen from another Kingdom. *Queens: Play a ranked match against a King from another Kingdom.*
+- **Badge:** A royal carriage with a golf ball for one wheel.
+- **Banner:** A royal carriage pulling up to a clubhouse in a neighboring Kingdom, a Queen stepping out to meet the King of Clubs on the green.
+- **Files:** `badge-royal-visit.png`, `banner-royal-visit.png`
+
+#### Royal Tour · Rare
+- **How to complete (Ranked):** Play a ranked match against a Queen from another Realm. *Queens: Play a ranked match against a King from another Realm.*
+- **Badge:** A crowned hot-air balloon drifting over a putting green.
+- **Banner:** A royal train crossing mountains and plains, the King of Hearts waving from the back car toward a distant Realm’s greens.
+- **Files:** `badge-royal-tour.png`, `banner-royal-tour.png`
+
+#### Foreign Royalty · Very Rare
+- **How to complete (Ranked):** Play a ranked match against a Queen from another Empire. *Queens: Play a ranked match against a King from another Empire.*
+- **Badge:** A crowned globe with a golf ball orbiting it like a moon.
+- **Banner:** A royal jet landing at an overseas course at dusk, banners of faraway Empires lining the runway, the King of Spades stepping down to greet a foreign Queen.
+- **Files:** `badge-foreign-royalty.png`, `banner-foreign-royalty.png`
+
+#### Arranged Marriage · Legendary
+- **How to complete (Ranked):** Win a ranked duos match with a partner from another Empire.
+- **Badge:** Two crowns from different lands joined by a golden ribbon, a golf ball tied in the knot.
+- **Banner:** A grand royal union on a cliffside green between two Empires, two royals in different traditional finery shaking hands as fireworks burst over the sea. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-arranged-marriage.png`, `banner-arranged-marriage.png`
+
+
+### Cross-Suit
+
+#### Time’s Up · Common
+- **How to complete (Ranked):** Beat a King of Spades in a ranked match.
+- **Badge:** A pocket watch with its hands stopped, a spade on its face.
+- **Banner:** The King of Spades, who never hurries, staring at his pocket watch in disbelief as his rival’s putt drops first.
+- **Files:** `badge-times-up.png`, `banner-times-up.png`
+
+#### Checkmate · Common
+- **How to complete (Ranked):** Beat a Queen of Spades in a ranked match.
+- **Badge:** A black chess queen tipped over on a putting green.
+- **Banner:** A giant chessboard laid out as a putting green at dusk, the Queen of Spades’ piece toppled and her rival’s golf ball sitting in the cup.
+- **Files:** `badge-checkmate.png`, `banner-checkmate.png`
+
+#### Skipped a Beat · Common
+- **How to complete (Ranked):** Beat a King of Hearts in a ranked match.
+- **Badge:** A heartbeat line that goes flat into a golf ball.
+- **Banner:** The King of Hearts clutching his chest in mock shock in front of a roaring grandstand as the winning putt drops.
+- **Files:** `badge-skipped-beat.png`, `banner-skipped-beat.png`
+
+#### Off With Her Head · Common
+- **How to complete (Ranked):** Beat a Queen of Hearts in a ranked match.
+- **Badge:** A Queen’s crown knocked off and rolling across the green, a red rose beside it.
+- **Banner:** A storybook rose-garden putting green, the Queen of Hearts’ crown tumbling off as her rival’s putt drops, playing-card guards gasping.
+- **Files:** `badge-off-with-her-head.png`, `banner-off-with-her-head.png`
+
+#### Last Call · Common
+- **How to complete (Ranked):** Beat a King of Clubs in a ranked match.
+- **Badge:** An empty iced-coffee cup with a club on it, the ice melted.
+- **Banner:** Sunset at a laid-back island club, the King of Clubs’ iced coffee tipped over beside the cup as his rival’s ball drops.
+- **Files:** `badge-last-call.png`, `banner-last-call.png`
+
+#### Sour Lemonade · Common
+- **How to complete (Ranked):** Beat a Queen of Clubs in a ranked match.
+- **Badge:** A glass of lemonade with a daisy, the lemon wedge making a sour face.
+- **Banner:** A sunny 1960s country club, the Queen of Clubs puckering at a sour lemonade while her rival celebrates on the green.
+- **Files:** `badge-sour-lemonade.png`, `banner-sour-lemonade.png`
+
+#### Cracked Ice · Common
+- **How to complete (Ranked):** Beat a King of Diamonds in a ranked match.
+- **Badge:** A cracked diamond with a golf ball lodged in it.
+- **Banner:** The King of Diamonds frozen mid-trash-talk under city lights, his diamond chain cracking as his rival’s putt drops.
+- **Files:** `badge-cracked-ice.png`, `banner-cracked-ice.png`
+
+#### Delete the Footage · Common
+- **How to complete (Ranked):** Beat a Queen of Diamonds in a ranked match.
+- **Badge:** A phone on a little gimbal, a red delete button on its screen.
+- **Banner:** A glam resort green at sunset, the Queen of Diamonds lowering her filming phone in shock as her rival’s putt drops.
+- **Files:** `badge-delete-footage.png`, `banner-delete-footage.png`
+
+#### House Divided · Common
+- **How to complete (Ranked):** Beat a player from your own House in a ranked match.
+- **Badge:** A suit symbol split down the middle by a golf ball.
+- **Banner:** Two royals of the same suit facing off across a green split in two, their shared House banner torn down the middle.
+- **Files:** `badge-house-divided.png`, `banner-house-divided.png`
+
+#### Suit Wars · Rare
+- **How to complete (Ranked):** Beat 5 players from Houses of the other color in ranked (red against black).
+- **Badge:** A red heart and a black spade crossed like swords.
+- **Banner:** The red royals and the black royals charging at each other across a vast putting-green battlefield, suit banners flying.
+- **Files:** `badge-suit-wars.png`, `banner-suit-wars.png`
+
+#### Matching Suits · Rare
+- **How to complete (Ranked):** Win a ranked duos match with a Queen from your own House as your partner. *Queens: Win a ranked duos match with a King from your own House as your partner.*
+- **Badge:** A King’s crown and a Queen’s crown marked with the same suit, side by side.
+- **Banner:** A King and a Queen in matching suit colors posing for a royal portrait on the green, their House banner between them.
+- **Files:** `badge-matching-suits.png`, `banner-matching-suits.png`
+
+#### Royal Sweep · Legendary
+- **How to complete (Ranked):** Beat all eight rulers in ranked: a King and a Queen of every suit.
+- **Badge:** Eight crowns, four Kings’ and four Queens’, swept into a pile around a golf ball.
+- **Banner:** The champion sweeping eight fallen crowns across a marble green with a putter, the four Kings and four Queens watching from the stands. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-royal-sweep.png`, `banner-royal-sweep.png`
+
+
+### Card Collecting
+
+#### Starting Hand · Common
+- **How to complete (All modes):** Turn 4 of the 32 cards face up in Cards Collected.
+- **Badge:** Four royal cards fanned out in a hand.
+- **Banner:** A card table set on a putting green at dusk, four royal cards dealt face up beside a golf ball.
+- **Files:** `badge-starting-hand.png`, `banner-starting-hand.png`
+
+#### Card Shark · Rare
+- **How to complete (All modes):** Turn 8 of the 32 cards face up in Cards Collected.
+- **Badge:** A shark fin made of playing cards cutting through a putting green.
+- **Banner:** A smoky riverboat card room, the King of Spades shuffling eight royal cards with a sly grin, a putting-green rug at his feet.
+- **Files:** `badge-card-shark.png`, `banner-card-shark.png`
+
+#### Court Cards · Very Rare
+- **How to complete (All modes):** Turn 12 of the 32 cards face up in Cards Collected.
+- **Badge:** Twelve royal cards arranged like a royal court around a crown.
+- **Banner:** A royal court assembled on the palace green, Kings and Queens from the cards standing in rows as the King of Hearts takes the throne.
+- **Files:** `badge-court-cards.png`, `banner-court-cards.png`
+
+#### Stacked Deck · Legendary
+- **How to complete (All modes):** Turn 16 of the 32 cards face up in Cards Collected.
+- **Badge:** A tall stack of royal cards topped with a crown and a golf ball.
+- **Banner:** A towering pyramid of sixteen royal cards on a golden green, the King of Diamonds placing the last card on top as spotlights sweep the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-stacked-deck.png`, `banner-stacked-deck.png`
+
+#### House of Cards · Mythic
+- **How to complete (All modes):** Turn all 32 cards face up in Cards Collected: every King and every Queen, in every look.
+- **Badge:** A grand castle built entirely of royal playing cards, a crowned golf ball at its peak.
+- **Banner:** An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-house-of-cards.png`, `banner-house-of-cards.png`
 
 
 ### House Loyalty

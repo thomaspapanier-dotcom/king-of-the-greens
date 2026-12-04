@@ -5,6 +5,8 @@
 // `badge` and `banner` describe the final art; docs/CHALLENGE-PROMPTS.md turns them into image prompts.
 // Until that art exists, each challenge shows a plain placeholder tile.
 
+import { currentRuler } from './tones.js';
+
 export const RARITY = {
   common: { label: 'Common', color: '#cfd6dd' },
   rare: { label: 'Rare', color: '#4dabf7' },
@@ -13,7 +15,12 @@ export const RARITY = {
   impossible: { label: 'Mythic', color: '#ff4d4d' }, // the top rarity (its key stays 'impossible')
 };
 
-const c = (id, section, mode, rarity, suit, name, how, badge, banner) => ({ id, section, mode, rarity, suit, name, how, badge, banner });
+// `queen` (optional): { how, name } for players who are Queens, when the King wording doesn't fit them.
+const c = (id, section, mode, rarity, suit, name, how, badge, banner, queen) => {
+  const ch = { id, section, mode, rarity, suit, badge, banner };
+  const pick = (key, king) => ({ get: () => (queen && queen[key] && currentRuler() === 'queen' ? queen[key] : king), enumerable: true });
+  return Object.defineProperties(ch, { name: pick('name', name), how: pick('how', how) });
+};
 
 export const CHALLENGES = [
   // ---------- Compass Putt (one of the few outside ranked) ----------
@@ -498,6 +505,134 @@ export const CHALLENGES = [
     'Make 5,000 putts for par or better, across every game mode.',
     'A golden watering can pouring over a crowned golf ball that is sprouting into a flowering tree, engraved laurels on the rim.',
     'A lush royal garden where every flower bed is a perfect putting green, the King of Hearts in a gardener’s apron tending a giant golden-leafed tree that grows golf balls, the other Kings strolling through hedges trimmed into crowns and suits. LAYOUT: keep the LEFT THIRD calmer (a round badge covers that spot), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.'),
+  // ---------- Crown vs. Crown: Kings and Queens (each has a King and a Queen version) ----------
+  c('royal-rivalry', 'Crown vs. Crown', 'Ranked', 'common', 'hearts', 'Royal Rivalry',
+    'Beat a Queen in a ranked match.',
+    'A King’s crown and a Queen’s crown clashing like swords over a golf ball.',
+    'A King and a Queen squared off across a putting green at sunset, each reading the other’s line, sparks of rivalry in the air.', { how: 'Beat a King in a ranked match.' }),
+  c('court-of-rivals', 'Crown vs. Crown', 'Ranked', 'rare', 'spades', 'Court of Rivals',
+    'Beat 10 different Queens in ranked.',
+    'Ten small crowns set in a ring around a crowned golf ball.',
+    'A grand hall lined with ten portraits of rival royals, each marked with a small gold check, the King of Spades walking past with his putter on his shoulder.', { how: 'Beat 10 different Kings in ranked.' }),
+  c('usurper', 'Crown vs. Crown', 'Ranked', 'very-rare', 'diamonds', 'Usurper',
+    'Beat a Queen ranked two or more tiers above you.',
+    'A small crown knocking a taller crown off its pedestal.',
+    'The King of Diamonds climbing the steps of a rival’s throne on a hilltop green, the higher-ranked royal’s crown tumbling down the stairs.', { how: 'Beat a King ranked two or more tiers above you.' }),
+  c('mixed-court', 'Crown vs. Crown', 'Ranked', 'rare', 'clubs', 'Mixed Court',
+    'Win a 3-player (1v1v1) ranked match against a King and a Queen.',
+    'A crown, a Queen’s crown and a golf ball fanned out like three cards.',
+    'Three royals on one green, a King, a Queen and the King of Clubs, who tips his crown as his winning putt drops.'),
+  c('royal-couple', 'Crown vs. Crown', 'Ranked', 'common', 'hearts', 'Royal Couple',
+    'Win a ranked duos match with a Queen as your partner.',
+    'Two interlocked rings, one shaped like a King’s crown and one like a Queen’s.',
+    'A King and a Queen fist-bumping on the green after a duos win, a heart-shaped flag in the cup.', { how: 'Win a ranked duos match with a King as your partner.' }),
+  c('power-couple', 'Crown vs. Crown', 'Ranked', 'rare', 'diamonds', 'Power Couple',
+    'Win 25 ranked duos matches with Queens as your partner.',
+    'A King’s crown and a Queen’s crown side by side on a lightning-bolt shield.',
+    'A King and a Queen at a glamorous magazine photo shoot on the green, flashbulbs popping, a wall of trophies behind them.', { how: 'Win 25 ranked duos matches with Kings as your partner.' }),
+  c('royal-wedding', 'Crown vs. Crown', 'Ranked', 'very-rare', 'hearts', 'Royal Wedding',
+    'Win 10 ranked duos matches with the same Queen as your partner.',
+    'Two wedding rings looped around a golf ball under a crown.',
+    'A royal wedding on the 18th green: an arch of roses, the King and Queen walking out under putters raised by the other royals.', { how: 'Win 10 ranked duos matches with the same King as your partner.' }),
+  c('brotherhood', 'Crown vs. Crown', 'Ranked', 'common', 'spades', 'Brotherhood',
+    'Win a ranked duos match with another King as your partner.',
+    'Two crowns clasping hands.',
+    'Two Kings back to back on the green, arms crossed, crowns gleaming, a team banner flying behind them.', { how: 'Win a ranked duos match with another Queen as your partner.', name: 'Sisterhood' }),
+  c('battle-of-crowns', 'Crown vs. Crown', 'Ranked', 'rare', 'clubs', 'Battle of the Crowns',
+    'Win a ranked duos match, you and a Queen against two Kings.',
+    'A King’s crown and a Queen’s crown on a golden scale, outweighing two crowns on the other side.',
+    'A King and a Queen standing victorious on a green battlefield of suit banners, two rival royals kneeling, their crowns in the grass.', { how: 'Win a ranked duos match, you and a King against two Queens.' }),
+  c('ruler-of-realm', 'Crown vs. Crown', 'Ranked', 'legendary', 'diamonds', 'Ruler of the Realm',
+    'Be the top-rated King in your Kingdom for a whole month.',
+    'A crown resting on a map of a Kingdom, a golden number 1 on its front.',
+    'The King of Diamonds on a palace balcony above a sprawling Kingdom of golf courses at golden hour, cheering crowds below and banners in every color. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.', { how: 'Be the top-rated Queen in your Kingdom for a whole month.' }),
+  // ---------- Royals from Far Away ----------
+  c('royal-visit', 'Royals from Far Away', 'Ranked', 'common', 'clubs', 'Royal Visit',
+    'Play a ranked match against a Queen from another Kingdom.',
+    'A royal carriage with a golf ball for one wheel.',
+    'A royal carriage pulling up to a clubhouse in a neighboring Kingdom, a Queen stepping out to meet the King of Clubs on the green.', { how: 'Play a ranked match against a King from another Kingdom.' }),
+  c('royal-tour', 'Royals from Far Away', 'Ranked', 'rare', 'hearts', 'Royal Tour',
+    'Play a ranked match against a Queen from another Realm.',
+    'A crowned hot-air balloon drifting over a putting green.',
+    'A royal train crossing mountains and plains, the King of Hearts waving from the back car toward a distant Realm’s greens.', { how: 'Play a ranked match against a King from another Realm.' }),
+  c('foreign-royalty', 'Royals from Far Away', 'Ranked', 'very-rare', 'spades', 'Foreign Royalty',
+    'Play a ranked match against a Queen from another Empire.',
+    'A crowned globe with a golf ball orbiting it like a moon.',
+    'A royal jet landing at an overseas course at dusk, banners of faraway Empires lining the runway, the King of Spades stepping down to greet a foreign Queen.', { how: 'Play a ranked match against a King from another Empire.' }),
+  c('arranged-marriage', 'Royals from Far Away', 'Ranked', 'legendary', 'diamonds', 'Arranged Marriage',
+    'Win a ranked duos match with a partner from another Empire.',
+    'Two crowns from different lands joined by a golden ribbon, a golf ball tied in the knot.',
+    'A grand royal union on a cliffside green between two Empires, two royals in different traditional finery shaking hands as fireworks burst over the sea. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
+  // ---------- Cross-Suit: beat every King and Queen ----------
+  c('times-up', 'Cross-Suit', 'Ranked', 'common', 'spades', 'Time’s Up',
+    'Beat a King of Spades in a ranked match.',
+    'A pocket watch with its hands stopped, a spade on its face.',
+    'The King of Spades, who never hurries, staring at his pocket watch in disbelief as his rival’s putt drops first.'),
+  c('checkmate', 'Cross-Suit', 'Ranked', 'common', 'spades', 'Checkmate',
+    'Beat a Queen of Spades in a ranked match.',
+    'A black chess queen tipped over on a putting green.',
+    'A giant chessboard laid out as a putting green at dusk, the Queen of Spades’ piece toppled and her rival’s golf ball sitting in the cup.'),
+  c('skipped-beat', 'Cross-Suit', 'Ranked', 'common', 'hearts', 'Skipped a Beat',
+    'Beat a King of Hearts in a ranked match.',
+    'A heartbeat line that goes flat into a golf ball.',
+    'The King of Hearts clutching his chest in mock shock in front of a roaring grandstand as the winning putt drops.'),
+  c('off-with-her-head', 'Cross-Suit', 'Ranked', 'common', 'hearts', 'Off With Her Head',
+    'Beat a Queen of Hearts in a ranked match.',
+    'A Queen’s crown knocked off and rolling across the green, a red rose beside it.',
+    'A storybook rose-garden putting green, the Queen of Hearts’ crown tumbling off as her rival’s putt drops, playing-card guards gasping.'),
+  c('last-call', 'Cross-Suit', 'Ranked', 'common', 'clubs', 'Last Call',
+    'Beat a King of Clubs in a ranked match.',
+    'An empty iced-coffee cup with a club on it, the ice melted.',
+    'Sunset at a laid-back island club, the King of Clubs’ iced coffee tipped over beside the cup as his rival’s ball drops.'),
+  c('sour-lemonade', 'Cross-Suit', 'Ranked', 'common', 'clubs', 'Sour Lemonade',
+    'Beat a Queen of Clubs in a ranked match.',
+    'A glass of lemonade with a daisy, the lemon wedge making a sour face.',
+    'A sunny 1960s country club, the Queen of Clubs puckering at a sour lemonade while her rival celebrates on the green.'),
+  c('cracked-ice', 'Cross-Suit', 'Ranked', 'common', 'diamonds', 'Cracked Ice',
+    'Beat a King of Diamonds in a ranked match.',
+    'A cracked diamond with a golf ball lodged in it.',
+    'The King of Diamonds frozen mid-trash-talk under city lights, his diamond chain cracking as his rival’s putt drops.'),
+  c('delete-footage', 'Cross-Suit', 'Ranked', 'common', 'diamonds', 'Delete the Footage',
+    'Beat a Queen of Diamonds in a ranked match.',
+    'A phone on a little gimbal, a red delete button on its screen.',
+    'A glam resort green at sunset, the Queen of Diamonds lowering her filming phone in shock as her rival’s putt drops.'),
+  c('house-divided', 'Cross-Suit', 'Ranked', 'common', 'hearts', 'House Divided',
+    'Beat a player from your own House in a ranked match.',
+    'A suit symbol split down the middle by a golf ball.',
+    'Two royals of the same suit facing off across a green split in two, their shared House banner torn down the middle.'),
+  c('suit-wars', 'Cross-Suit', 'Ranked', 'rare', 'spades', 'Suit Wars',
+    'Beat 5 players from Houses of the other color in ranked (red against black).',
+    'A red heart and a black spade crossed like swords.',
+    'The red royals and the black royals charging at each other across a vast putting-green battlefield, suit banners flying.'),
+  c('matching-suits', 'Cross-Suit', 'Ranked', 'rare', 'diamonds', 'Matching Suits',
+    'Win a ranked duos match with a Queen from your own House as your partner.',
+    'A King’s crown and a Queen’s crown marked with the same suit, side by side.',
+    'A King and a Queen in matching suit colors posing for a royal portrait on the green, their House banner between them.', { how: 'Win a ranked duos match with a King from your own House as your partner.' }),
+  c('royal-sweep', 'Cross-Suit', 'Ranked', 'legendary', 'hearts', 'Royal Sweep',
+    'Beat all eight rulers in ranked: a King and a Queen of every suit.',
+    'Eight crowns, four Kings’ and four Queens’, swept into a pile around a golf ball.',
+    'The champion sweeping eight fallen crowns across a marble green with a putter, the four Kings and four Queens watching from the stands. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
+  // ---------- Card Collecting (Cards Collected, 32 cards: 16 Kings and 16 Queens) ----------
+  c('starting-hand', 'Card Collecting', 'All modes', 'common', 'clubs', 'Starting Hand',
+    'Turn 4 of the 32 cards face up in Cards Collected.',
+    'Four royal cards fanned out in a hand.',
+    'A card table set on a putting green at dusk, four royal cards dealt face up beside a golf ball.'),
+  c('card-shark', 'Card Collecting', 'All modes', 'rare', 'spades', 'Card Shark',
+    'Turn 8 of the 32 cards face up in Cards Collected.',
+    'A shark fin made of playing cards cutting through a putting green.',
+    'A smoky riverboat card room, the King of Spades shuffling eight royal cards with a sly grin, a putting-green rug at his feet.'),
+  c('court-cards', 'Card Collecting', 'All modes', 'very-rare', 'hearts', 'Court Cards',
+    'Turn 12 of the 32 cards face up in Cards Collected.',
+    'Twelve royal cards arranged like a royal court around a crown.',
+    'A royal court assembled on the palace green, Kings and Queens from the cards standing in rows as the King of Hearts takes the throne.'),
+  c('stacked-deck', 'Card Collecting', 'All modes', 'legendary', 'diamonds', 'Stacked Deck',
+    'Turn 16 of the 32 cards face up in Cards Collected.',
+    'A tall stack of royal cards topped with a crown and a golf ball.',
+    'A towering pyramid of sixteen royal cards on a golden green, the King of Diamonds placing the last card on top as spotlights sweep the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
+  c('house-of-cards', 'Card Collecting', 'All modes', 'impossible', 'spades', 'House of Cards',
+    'Turn all 32 cards face up in Cards Collected: every King and every Queen, in every look.',
+    'A grand castle built entirely of royal playing cards, a crowned golf ball at its peak.',
+    'An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
   // ---------- House Loyalty: each House has its own five, earned by days in that House (they only count while you
   // play at least 3 ranked matches in every 120-day period). ----------
   c('dress-code', 'House Loyalty', 'Ranked', 'common', 'spades', 'Dress Code',
@@ -590,8 +725,8 @@ export const SECTIONS = [...new Set(CHALLENGES.map((x) => x.section))];
 export const NO_ROYALS = new Set(['triple-threat', 'downtown', 'silver-lining', 'heart-of-gold', 'crown-jewel']);
 
 // Who can earn it: most count in solo or duos ranked matches; these only count in one.
-const DUO_ONLY = new Set(['two-better', 'dynamic-duo', 'pickup-game', 'shoulder-burden', 'lead-the-way', 'follow-me', 'goose-maverick', 'win-forever', 'scavenger', 'hit-it-end-it', 'immaculate']);
-const SOLO_ONLY = new Set(['even-steven', 'built-for-this', 'full-house', 'damage-control', 'keep-it-tidy', 'spotless', 'clean-sheet']);
+const DUO_ONLY = new Set(['royal-couple', 'power-couple', 'royal-wedding', 'brotherhood', 'battle-of-crowns', 'arranged-marriage', 'matching-suits', 'two-better', 'dynamic-duo', 'pickup-game', 'shoulder-burden', 'lead-the-way', 'follow-me', 'goose-maverick', 'win-forever', 'scavenger', 'hit-it-end-it', 'immaculate']);
+const SOLO_ONLY = new Set(['mixed-court', 'even-steven', 'built-for-this', 'full-house', 'damage-control', 'keep-it-tidy', 'spotless', 'clean-sheet']);
 /** 'duo', 'solo' or 'any' */
 export const playOf = (ch) => (DUO_ONLY.has(ch.id) ? 'duo' : SOLO_ONLY.has(ch.id) || ch.mode === 'Compass Putt' ? 'solo' : 'any'); // Compass Putt isn't a duos game
 
