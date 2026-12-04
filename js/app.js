@@ -152,7 +152,9 @@ function markerInfo(def, g = null) {
     const k = def.sets[0];
     return g.players.length === 1
       ? `${R.markerCount(g)} markers, all ${dn(k)}: ${R.DISTANCES[k].range}`
-      : `One marker per ${coop ? 'team' : 'player'}, all ${dn(k)}: ${R.DISTANCES[k].range}`;
+      : g.players.length > R.markerCount(g)
+        ? `${R.markerCount(g)} markers (whoever is furthest behind sets none), all ${dn(k)}: ${R.DISTANCES[k].range}`
+        : `One marker per ${coop ? 'team' : 'player'}, all ${dn(k)}: ${R.DISTANCES[k].range}`;
   }
   if (def.kind === 'eagle') {
     return `Toss a ball onto the green, then pick between the two holes furthest from it. ${g && R.isCoop(g) ? 'Each team putts 4 balls from that spot, two per teammate.' : 'Everyone putts 3 balls from that spot.'}`;
@@ -968,12 +970,32 @@ function markerCard(g, idx) {
   return `<section class="king-card">
     <div class="king-crown">${ICON.flag}</div>
     <div class="king-body">
-      <div class="king-label">${solo ? 'Your markers:' : `One marker per ${coop ? 'team' : 'player'}:`}</div>
+      <div class="king-label">${solo ? 'Your markers:' : st.noMarker ? `${st.order.filter((id) => id !== st.noMarker).map(nm).join(' and ')} set one each:` : `One marker per ${coop ? 'team' : 'player'}:`}</div>
       <div class="king-name">${n} markers · ${dn(d)} ${R.DISTANCES[d].range}</div>
+      ${st.noMarker ? `<div class="muted small">${nm(st.noMarker)} sets none (${idx === 0 ? 'putting first in Round 1' : 'furthest behind'}) but putts at both.</div>` : ''}
       ${g.checks ? `<div class="muted small">Everyone putts each marker before moving on, all around the same hole. ${coop ? 'The other team scores you' : 'The other player scores you'}; you check it and submit.</div>`
       : `<div class="muted small">${solo ? 'Putt a set at each marker.' : `${names[0]} ${coop ? 'putt' : 'putts'} a set at every marker, then ${names.slice(1).join(', then ')}.`} All around the same hole.</div>`}
     </div>
   </section>`;
+}
+
+/** Three players, two markers: who sets none this round, said before the flip. */
+function noMarkerLine(g, idx, who) {
+  if (idx === 0) return 'Whoever putts first sets no marker this round.';
+  const last = R.trailingAfter(g, idx - 1);
+  return last.length === 1
+    ? `${who(last[0])} is furthest behind, so they set no marker.`
+    : `${last.map(who).join(' and ')} are tied for last: whichever of them putts first sets no marker.`;
+}
+
+/** Three players, two markers: whose marker each one is and who leads off there. */
+function twoMarkerPlan(g, idx, order, who) {
+  const none = R.noMarkerOf(g, idx, order);
+  const lines = [0, 1].map((k) => {
+    const o = R.markerOrderOf(order, none, k);
+    return `Marker ${k + 1} is ${who(o[1])}’s: ${who(o[0])} leads off, then ${who(o[1])}, then ${who(o[2])}.`;
+  });
+  return `${who(none)} sets no marker. ${lines.join(' ')}`;
 }
 
 /** The main game: flip a tee before Rounds 1–3 (who putts first), or for the lead when countback can't settle it. */
@@ -1045,7 +1067,7 @@ function viewRoundFlip(g) {
         <li>${hole}</li>
         <li>Someone flips a tee onto the green. ${coop ? 'The team it points at' : 'Whoever it points at'} putts first.</li>
         ${three ? '<li>That player steps away, and the other two flip again for who putts second.</li>' : ''}
-        <li>${coop ? 'Each team places one marker' : 'Everyone places one marker'}, ${dn(d)} ${R.DISTANCES[d].range} from the hole.</li>
+        <li>${three && R.markerCount(g) < 3 ? `${noMarkerLine(g, idx, who)} The other two each place one marker` : coop ? 'Each team places one marker' : 'Everyone places one marker'}, ${dn(d)} ${R.DISTANCES[d].range} from the hole.</li>
       </ol>
       ${g.sync ? '<p class="muted small">Only one phone needs to do this.</p>' : ''}
     </section>
@@ -1054,7 +1076,9 @@ function viewRoundFlip(g) {
     <div class="rank-list">${list}</div>
     <p class="muted small center">Pointing between two? Flip it again.</p>
     ${done ? `<section class="card callout">${ICON.flag}<div>${g.checks
-      ? (three
+      ? (three && R.markerCount(g) < 3
+        ? twoMarkerPlan(g, idx, [first, second, third], who)
+        : three
         ? `${who(first)} ${coop ? 'putt' : 'putts'} first, at ${who(second)}’s marker, then ${who(second)}, then ${who(third)}. At each marker after that, the next player leads off, so everyone leads once.`
         : `${who(first)} ${coop ? 'putt' : 'putts'} first, at ${who(units.find((p) => p.id !== first).id)}’s marker, then ${who(units.find((p) => p.id !== first).id)} ${coop ? 'putt' : 'putts'} the same marker. At the next marker, ${who(units.find((p) => p.id !== first).id)} ${coop ? 'go' : 'goes'} first.`)
       : `${who(first)} ${coop ? 'putt' : 'putts'} first: a set at every marker${after}.`}</div></section>` : ''}
@@ -3069,8 +3093,9 @@ function viewRules() {
     <p class="muted small">Tap <b>Next</b> to step through it.</p>
     ${fig.toss}
 
-    <h2>2 · One marker each</h2>
-    <p>Everyone places <b>one marker</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. Head to Head and Duos have 2 markers a round (one per team in Duos); three players have 3.</p>
+    <h2>2 · Two markers</h2>
+    <p>Every round has <b>2 markers</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. Head to Head: one each. Duos: one per team.</p>
+    <p><b>Three players?</b> Whoever is <b>furthest behind</b> doesn’t set a marker; the other two set one each. Everyone still putts at both. In Round 1 nobody is behind yet, so whoever putts first sits it out. Tied for last? Countback decides (the worse last round is further behind), and if it’s still level, whichever of them putts first.</p>
     <p class="marker-note"><span class="marker-x" aria-hidden="true"></span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures a marker is a small yellow <b>X</b>.</span></p>
     <p>All the markers go around <b>the same hole</b>, and it can be any hole on the practice green. After each round, the <b>leader</b> (lowest total) may move play to a different hole before the next flip. Tied for the lead? Stay at the same hole.</p>
     ${fig.anyHole}
@@ -3265,7 +3290,14 @@ function orderPopupHtml(pop) {
   if (R.perPlayer(g)) {
     const eagle = def.kind === 'eagle';
     const last = st.order.length - 1;
-    const list = st.order
+    // Three players with two markers: one line per marker (who leads off there), then who sets none.
+    const twoOfThree = !eagle && g.checks && st.noMarker;
+    const list = twoOfThree
+      ? [0, 1].map((k) => {
+        const [lead, owner] = R.markerOrder(g, pop.stage, k);
+        return `<li><span class="pos">${ordinal(k + 1)}</span><span><b>${esc(playerName(g, lead))}${lead === me ? ' (you)' : ''}</b> leads off at marker ${k + 1} (${esc(playerName(g, owner))}’s)</span></li>`;
+      }).join('') + `<li><span class="pos">–</span><span><b>${esc(playerName(g, st.noMarker))}${st.noMarker === me ? ' (you)' : ''}</b> sets no marker (${pop.stage === 0 ? 'putting first in Round 1' : 'furthest behind'})</span></li>`
+      : st.order
       .map((pid, i) => {
         const pos = ordinal(i + 1);
         const name = `${esc(playerName(g, pid))}${pid === me ? ' (you)' : ''}`;

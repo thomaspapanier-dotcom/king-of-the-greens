@@ -486,10 +486,10 @@ const RING_PRESETS = {
     markers: [['S', 125], ['M', 205], ['L', 320]],
     text: `A Remix round (coming soon): one marker in each ring. Everyone putts ${dn('S')}, then ${dn('M')}, then ${dn('L')}.`,
   },
-  // Standard's rounds: one marker per player, all at one distance (two shown: Head to Head).
-  xS: { label: `${dn('S')} round`, show: ['S'], markers: [['S', 130], ['S', 310]], text: `${dn('S')} round: one marker per player, 3–5 ft. Round 1.`, short: `One marker per player, ${dn('S')}, 3–5 ft from the hole.` },
-  xM: { label: `${dn('M')} round`, show: ['M'], markers: [['M', 40], ['M', 205]], text: `${dn('M')} round: one marker per player, 6–9 ft. Round 2.`, short: `One marker per player, ${dn('M')}, 6–9 ft from the hole.` },
-  xL: { label: `${dn('L')} round`, show: ['L'], markers: [['L', 155], ['L', 320]], text: `${dn('L')} round: one marker per player, 10–15 ft. Round 3.`, short: `One marker per player, ${dn('L')}, 10–15 ft from the hole.` },
+  // Standard's rounds: two markers, all at one distance.
+  xS: { label: `${dn('S')} round`, show: ['S'], markers: [['S', 130], ['S', 310]], text: `${dn('S')} round: 2 markers, 3–5 ft. Round 1.`, short: `2 markers, ${dn('S')}, 3–5 ft from the hole.` },
+  xM: { label: `${dn('M')} round`, show: ['M'], markers: [['M', 40], ['M', 205]], text: `${dn('M')} round: 2 markers, 6–9 ft. Round 2.`, short: `2 markers, ${dn('M')}, 6–9 ft from the hole.` },
+  xL: { label: `${dn('L')} round`, show: ['L'], markers: [['L', 155], ['L', 320]], text: `${dn('L')} round: 2 markers, 10–15 ft. Round 3.`, short: `2 markers, ${dn('L')}, 10–15 ft from the hole.` },
 };
 
 function ringsSvg(p) {

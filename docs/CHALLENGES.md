@@ -33,9 +33,9 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ### Money Rounds
 
-- **Flawless Shawty** · Very Rare: One-putt every ball in the Short round (Round 1) of a ranked match: all 6 in a 1 v 1, all 9 in a 1v1v1, all 8 of your team’s in duos.
-- **Dead Center** · Very Rare: Sink almost every ball on the first putt in the Medium round (Round 2) of a ranked match: 5 of 6 in a 1 v 1, 7 of 9 in a 1v1v1, 6 of your team’s 8 in duos.
-- **Long Live the King** · Mythic: Sink most of the balls on the first putt in the Long round (Round 3) of a ranked match: 5 of 6 in a 1 v 1, 6 of 9 in a 1v1v1, 6 of your team’s 8 in duos.
+- **Flawless Shawty** · Very Rare: One-putt every ball in the Short round (Round 1) of a ranked match: all 6 in a 1 v 1 or 1v1v1, all 8 of your team’s in duos.
+- **Dead Center** · Very Rare: Sink almost every ball on the first putt in the Medium round (Round 2) of a ranked match: 5 of 6 in a 1 v 1 or 1v1v1, 6 of your team’s 8 in duos.
+- **Long Live the King** · Mythic: Sink most of the balls on the first putt in the Long round (Round 3) of a ranked match: 5 of 6 in a 1 v 1 or 1v1v1, 6 of your team’s 8 in duos.
 - **Royal Flush** · Mythic: One-putt every ball in a K.O.G. Remix round of a ranked match: all three sets, Short, Medium and Long.
 - **Triple Threat** · Very Rare: One-putt every ball of a Long set (10–15 ft): both birdie balls and the par ball (duos: all 4 of your team’s).
 
@@ -43,18 +43,18 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 - **Even Steven** · Common: Finish a solo ranked match (1 v 1 or 1v1v1) at E or better.
 - **Under the Radar** · Common: Finish a ranked match at −2 or better (duos: −5).
-- **Seeing Red** · Rare: Finish a ranked match at −5 or better (1v1v1: −6, duos: −9).
-- **Lights Out** · Very Rare: Finish a ranked match at −8 or better (1v1v1: −10, duos: −12).
-- **Untouchable** · Mythic: Finish a ranked match at −11 or better (1v1v1: −13, duos: −16).
-- **Damage Control** · Common: Finish a solo ranked match with fewer than 4 bogeys in a 1 v 1, or fewer than 6 in a 1v1v1.
-- **Spotless** · Very Rare: Finish a solo ranked match with fewer than 2 bogeys in a 1 v 1, or fewer than 4 in a 1v1v1.
+- **Seeing Red** · Rare: Finish a ranked match at −5 or better (duos: −9).
+- **Lights Out** · Very Rare: Finish a ranked match at −8 or better (duos: −12).
+- **Untouchable** · Mythic: Finish a ranked match at −11 or better (duos: −16).
+- **Damage Control** · Common: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 4 bogeys.
+- **Spotless** · Very Rare: Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 2 bogeys.
 - **Clean Sheet** · Legendary: Finish a solo ranked match (1 v 1 or 1v1v1) without a single bogey.
 
 ### Beatdowns
 
 - **“I Might Be Him”** · Common: Win a ranked match by 2 or more strokes.
-- **Himothy** · Rare: Win a ranked match by 4 or more strokes (1 v 1: 3 or more).
-- **Him.** · Very Rare: Win a ranked match by 5 or more strokes (1 v 1: 4 or more).
+- **Himothy** · Rare: Win a ranked match by 3 or more strokes (duos: 4 or more).
+- **Him.** · Very Rare: Win a ranked match by 4 or more strokes (duos: 5 or more).
 - **Calculated.** · Common: Win a ranked match by exactly 1 stroke.
 
 ### Upsets
@@ -173,7 +173,7 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 ### Scoring
 
 #### Keep It Tidy · Rare
-- **How to complete (Ranked):** Finish a solo ranked match with fewer than 3 bogeys in a 1 v 1, or fewer than 5 in a 1v1v1.
+- **How to complete (Ranked):** Finish a solo ranked match (1 v 1 or 1v1v1) with fewer than 3 bogeys.
 - **Badge:** A crowned golf ball being polished with a white cloth until it sparkles.
 - **Banner:** The King of Spades in a crisp sweater on a perfectly manicured green at golden hour, wiping his ball clean with a handkerchief, every blade of grass trimmed to perfection.
 - **Files:** `badge-keep-it-tidy.png`, `banner-keep-it-tidy.png`

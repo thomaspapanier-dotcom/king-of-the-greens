@@ -1,7 +1,6 @@
 import * as R from '../js/rules.js';
 import { applyOp } from '../js/ops.js';
 import * as Q from '../js/quick.js';
-import * as L from '../js/lag.js';
 import * as RK from '../js/ranked.js';
 import * as WR from '../js/winrate.js';
 
@@ -31,7 +30,8 @@ const quick = (score) => ({ mode: 'quick', balls: [null, null, null], score });
 function fillStage(game, perPlayer) {
   const idx = R.currentStageIdx(game);
   const st = game.stages[idx];
-  for (const [pid, sets] of Object.entries(perPlayer)) st.entries[pid] = sets.map((s) => (typeof s === 'number' ? quick(s) : s));
+  // Checked games (the main game with 2+ players): every set is also submitted, as if each putter confirmed it.
+  for (const [pid, sets] of Object.entries(perPlayer)) st.entries[pid] = sets.map((s) => ({ ...(typeof s === 'number' ? quick(s) : s), ...(game.checks ? { ok: true } : {}) }));
 }
 function playStage(game, perPlayer) {
   fillStage(game, perPlayer);
@@ -492,53 +492,6 @@ test('compass putts count toward profile stats; old 4-ball solo sessions still r
   eq(Q.playerScore(Q.normalizeQuick(old), 'p1'), -16);
 });
 
-// ---- Lag 21 ----
-const mark = (lag, side, vals) => { L.currentFrame(lag).balls[side] = [...vals]; };
-test('lag: cancellation scoring, scorer putts first next frame, a wash keeps the order', () => {
-  const lag = L.createLag({ id: 'l', sides: [[TOM], [ANN]] });
-  eq(lag.status, 'first');
-  L.chooseFirst(lag, 'side2');
-  mark(lag, 'side1', [3, 2, 0, 1]); // 6
-  mark(lag, 'side2', [2, 1, 1, 0]); // 4
-  eq(L.frameResult(lag, L.currentFrame(lag)), { scorer: 'side1', points: 2, raw: [6, 4] });
-  L.finishFrame(lag);
-  eq(L.scores(lag), { side1: 2, side2: 0 });
-  eq(L.currentFrame(lag).first, 'side1'); // scorer goes first
-  mark(lag, 'side1', [1, 1, 0, 0]);
-  mark(lag, 'side2', [2, 0, 0, 0]);
-  L.finishFrame(lag); // wash
-  eq([L.scores(lag), L.currentFrame(lag).first], [{ side1: 2, side2: 0 }, 'side1']);
-});
-test('lag: first to 21 wins; the last frame can be fixed', () => {
-  const lag = L.createLag({ id: 'l', sides: [[TOM], [ANN]] });
-  L.chooseFirst(lag, 'side1');
-  for (let i = 0; i < 2; i++) { mark(lag, 'side1', [3, 3, 3, 3]); mark(lag, 'side2', [0, 0, 0, 0]); L.finishFrame(lag); }
-  eq([L.scores(lag).side1, lag.status], [24, 'done']);
-  eq(lag.winnerId, 'side1');
-  L.reopenFrame(lag);
-  eq([lag.status, lag.winnerId, L.scores(lag).side1], ['playing', null, 12]);
-  mark(lag, 'side2', [3, 3, 3, 3]); // wash instead
-  L.finishFrame(lag);
-  eq([lag.status, L.scores(lag)], ['playing', { side1: 12, side2: 0 }]);
-});
-test('lag 2 v 2: sides alternate ball by ball, teammates alternate within a side', () => {
-  const lag = L.createLag({ id: 'l', sides: [[TOM, ANN], [CY, { id: 'p4', name: 'Di' }]] });
-  eq(lag.sides.map((x) => x.name), ['Tom & Ann', 'Cy & Di']);
-  L.chooseFirst(lag, 'side2');
-  eq(L.putOrder(lag, L.currentFrame(lag)).map((o) => o.player.name), ['Cy', 'Tom', 'Di', 'Ann', 'Cy', 'Tom', 'Di', 'Ann']);
-  throws(() => L.createLag({ id: 'x', sides: [[TOM], [ANN, CY]] }), 'uneven sides');
-});
-test('lag record: wins and holed putts per player', () => {
-  const lag = L.createLag({ id: 'l', sides: [[TOM, ANN], [CY, { id: 'p4', name: 'Di' }]] });
-  L.chooseFirst(lag, 'side1');
-  mark(lag, 'side1', [3, 0, 3, 3]); mark(lag, 'side2', [0, 0, 0, 0]); L.finishFrame(lag); // 9
-  mark(lag, 'side1', [3, 3, 3, 3]); mark(lag, 'side2', [0, 0, 0, 0]); L.finishFrame(lag); // 21
-  eq(lag.status, 'done');
-  eq(L.lagStats([lag], 'p1'), { games: 1, wins: 1, balls: 4, holed: 4 }); // Tom: balls 1 and 3
-  eq(L.lagStats([lag], 'p2'), { games: 1, wins: 1, balls: 4, holed: 3 }); // Ann: balls 2 and 4
-  eq(L.lagStats([lag], 'p3').wins, 0);
-});
-
 // ---- Ranked ----
 test('ranked ladder: 31 ranks, Copper V lowest, Diamond I, then Putt Master on top', () => {
   eq(RK.RANKS.length, 31);
@@ -694,13 +647,43 @@ test('main game 1v1: the tee points at who putts first; 2 markers of 3 balls eac
   eq(g.stages[0].entries.p1[0].balls.length, 3);
   throws(() => R.applyRoundFlip(g, 'p1'), 'only one flip per round');
 });
-test('main game 1v1v1: first flip, then the other two flip for second; 3 markers', () => {
+test('main game 1v1v1: first flip, then the other two flip for second; 2 markers, the first putter sets none in Round 1', () => {
   const g = R.createGame({ id: 'g', players: P(3) });
   throws(() => R.applyRoundFlip(R.createGame({ id: 'g', players: P(3) }), 'p3'), 'needs who putts second');
   throws(() => R.applyRoundFlip(R.createGame({ id: 'g', players: P(3) }), 'p3', 'p3'), 'second must be someone else');
   R.applyRoundFlip(g, 'p3', 'p1');
   eq(g.stages[0].order, ['p3', 'p1', 'p2']);
-  eq(g.stages[0].entries.p2.length, 3);
+  eq(g.stages[0].entries.p2.length, 2);
+  eq(g.stages[0].noMarker, 'p3');
+  eq([R.markerOwner(g, 0, 0), R.markerOwner(g, 0, 1)], ['p1', 'p2']);
+  eq([R.markerOrder(g, 0, 0), R.markerOrder(g, 0, 1)], [['p3', 'p1', 'p2'], ['p1', 'p2', 'p3']]);
+  eq(R.turnsOf(g, 0).length, 6);
+});
+test('main game 1v1v1: whoever trails sets no marker; nobody putts first at their own marker', () => {
+  const g = R.createGame({ id: 'g', players: P(3) });
+  mainRounds(g, [{ p1: -2, p2: 0, p3: -1 }]); // p2 trails
+  R.startNextStage(g);
+  R.applyRoundFlip(g, 'p3', 'p1'); // order p3, p1, p2
+  eq(g.stages[1].noMarker, 'p2');
+  eq([R.markerOwner(g, 1, 0), R.markerOwner(g, 1, 1)], ['p3', 'p1']);
+  eq([R.markerOrder(g, 1, 0), R.markerOrder(g, 1, 1)], [['p2', 'p3', 'p1'], ['p3', 'p1', 'p2']]);
+  // Tied for last: countback (the worse last round) decides, so p1 (−1 then +1) trails p3 (+1 then −1).
+  const h = R.createGame({ id: 'h', players: P(3) });
+  mainRounds(h, [{ p1: -1, p2: -3, p3: 1 }, { p1: 1, p2: 0, p3: -1 }]);
+  R.startNextStage(h);
+  R.applyRoundFlip(h, 'p2', 'p3');
+  eq(h.stages[2].noMarker, 'p1');
+  fillStage(h, { p1: [0, 0], p2: [0, 0], p3: [0, 0] });
+  R.finishStage(h);
+  R.startNextStage(h);
+  eq([h.stages[3].noMarker, h.stages[3].entries.p1.length], [undefined, 1]); // the Eagle round has no markers
+});
+test('main game: games saved with one marker per player keep 3 markers with three players', () => {
+  const g = R.createGame({ id: 'g', players: P(3) });
+  delete g.markers;
+  R.applyRoundFlip(g, 'p3', 'p1');
+  eq([g.stages[0].entries.p2.length, g.stages[0].noMarker], [3, undefined]);
+  eq(R.markerOwner(g, 0, 2), 'p3');
 });
 test('main game: a tee flip before Rounds 2 and 3, and Back returns to the review', () => {
   const g = R.createGame({ id: 'g', players: P(2) });

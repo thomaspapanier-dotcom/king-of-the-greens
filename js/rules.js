@@ -26,7 +26,10 @@ const legacySpecial = (n, d) => ({ ...special(n, d), id: `R${n}` });
 
 export const FORMATS = {
   // The main game, 4 rounds: all Short, all Medium, all Long, then the Eagle round, so it builds to the finish.
-  // Every player (or Duos team) places ONE marker per round and putts a set at every marker. A tee flip before
+  // Every round has TWO markers and everyone putts a set at each. Head to Head and Duos: one marker per player
+  // or team. Three players: the player furthest behind sets no marker (Round 1: whoever putts first, since nobody
+  // trails yet); the other two set one each. (Games saved before that had one marker per player, 3 with three.)
+  // A tee flip before
   // each of the first three rounds decides who putts first. Play goes marker by marker: the first putter starts
   // at an opponent's marker, then everyone putts that marker; the lead passes on at each marker so everyone leads
   // once. (Games saved before that: the first putter finished the whole round first.) The Eagle round: the
@@ -86,8 +89,8 @@ export const stagesFor = (game) => FORMATS[game.format || 'legacy'].stages;
 export const roundsIn = (game) => FORMATS[game.format || 'legacy'].rounds;
 /** True for the main game: one marker per player (or team), a tee flip every round. */
 export const perPlayer = (game) => Boolean(game && FORMATS[game.format || 'legacy'].perPlayer);
-/** Markers in each of the first three rounds of the main game: one per player or team, at least two. */
-export const markerCount = (game) => Math.max(2, game.players.length);
+/** Markers in each of the first three rounds of the main game: two (games saved before that: one per player, at least two). */
+export const markerCount = (game) => game.markers ?? Math.max(2, game.players.length);
 
 // Ball types and the putt count that scores even (E) for each.
 // Birdie ball: in on the 1st putt = −1, 2nd = E, 3rd = +1 …
@@ -185,12 +188,26 @@ export function stageComplete(game, stageIdx) {
 // an opponent scores the putter, then the putter checks it and submits (one phone: just Submit). If the
 // putter says it's wrong, they send a fix; the scorer accepts it, or the balls in question are putted again.
 
-/** Who putts at marker k, in order: the lead moves on one place at every marker, so everyone leads once. */
+/**
+ * Who putts at marker k, in order: the lead moves on one place at every marker, so everyone leads once.
+ * Three players with two markers: marker k belongs to the k-th player (in flip order) who sets one, and the
+ * player before them putts first there, so nobody leads at their own marker.
+ */
 export function markerOrder(game, idx, k) {
-  const order = game.stages[idx].order;
-  const s = k % order.length;
+  const st = game.stages[idx];
+  return markerOrderOf(st.order, st.noMarker, k);
+}
+/** markerOrder from a round's putting order and who (if anyone) sets no marker. */
+export function markerOrderOf(order, noMarker, k) {
+  let s = k % order.length;
+  if (noMarker) {
+    const owner = order.filter((id) => id !== noMarker)[k % (order.length - 1)];
+    s = (order.indexOf(owner) - 1 + order.length) % order.length;
+  }
   return [...order.slice(s), ...order.slice(0, s)];
 }
+/** Three players, two markers: who would set no marker in round `idx` with this putting order. */
+export const noMarkerOf = (game, idx, order) => noMarkerFor(game, idx, order);
 
 /** Whose marker marker k is: the player (or team) who putts second there, so the first putter plays an opponent's marker. */
 export function markerOwner(game, idx, k) {
@@ -300,6 +317,26 @@ function pushStage(game, idx, kingId, order) {
     entries: Object.fromEntries(order.map((pid) => [pid, blankEntries(def, game)])),
     result: null,
   });
+  if (perPlayer(game) && def.kind !== 'eagle' && order.length > markerCount(game)) game.stages[idx].noMarker = noMarkerFor(game, idx, order);
+}
+
+/**
+ * Three players, two markers: who sets no marker this round. The player furthest behind after the last round
+ * (tied: countback, the worse last round is further behind; still tied: whoever putts first of them).
+ * Round 1, nobody trails yet: whoever putts first.
+ */
+function noMarkerFor(game, idx, order) {
+  if (idx === 0) return order[0];
+  const last = trailingAfter(game, idx - 1);
+  return order.find((id) => last.includes(id));
+}
+
+/** Who is furthest behind after round `idx` (countback breaks a tie; more than one id when it can't). */
+export function trailingAfter(game, idx) {
+  const cmp = countbackCmp(game, idx, totals(game, idx));
+  const ids = game.players.map((p) => p.id);
+  const worst = ids.reduce((w, id) => (cmp(id, w) > 0 ? id : w), ids[0]);
+  return ids.filter((id) => cmp(id, worst) === 0);
 }
 
 /**
@@ -333,6 +370,8 @@ export function createGame({ id, players, teams, course = '', date = new Date().
   };
   // Marker by marker, every set checked by the putter (see markerOrder).
   if (perPlayer(game) && players.length > 1) game.checks = true;
+  // Two markers a round, whatever the number of players.
+  if (perPlayer(game)) game.markers = 2;
   if (players.length === 1) {
     if (perPlayer(game)) {
       pushStage(game, 0, null, [players[0].id]);
