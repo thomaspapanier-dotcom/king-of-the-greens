@@ -153,11 +153,11 @@ export const CHALLENGES = [
     'The King of Spades at a chalkboard covered in putting-line math, tapping in the winning putt by the slimmest margin while his opponent stares at the scoreboard.'),
   // ---------- Upsets ----------
   c('underdog', 'Upsets', 'Ranked', 'very-rare', 'clubs', 'Underdog',
-    'Beat a ranked opponent rated 500–999 Elo higher than you.',
+    'Beat a ranked opponent rated 200–399 Elo higher than you (a full tier above you).',
     'A scrappy bulldog in a crown standing on a golf ball.',
     'A small dog squaring up to four giant Kings on a green at sunset.'),
   c('giant-slayer', 'Upsets', 'Ranked', 'impossible', 'spades', 'Giant Slayer',
-    'Beat a ranked opponent rated 1,000+ Elo higher than you.',
+    'Beat a ranked opponent rated 400+ Elo higher than you (two full tiers above you).',
     'A slingshot loaded with a golf ball.',
     'A toppled giant King statue lying on a green, the challenger standing on top of it.'),
 

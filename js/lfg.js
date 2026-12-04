@@ -465,7 +465,7 @@ export function howHtml(tab, idx = 0) {
         ${i < list.length - 1 ? `<button class="btn primary" data-action="how-slide" data-v="${i + 1}">Next ›</button>` : `<button class="btn primary" data-action="how-slide" data-v="0">Replay</button>`}
       </div>
     </div>
-    <section class="card hw-other"><b>No friends free?</b> Use <b>Find Match / Post Match</b> to play a ranked match against someone near you.
+    <section class="card hw-other"><b>No friends available to play K.O.G.? Find a match...</b> Use <b>Find Match / Post Match</b> to play a ranked match against someone near you.
       <button class="btn wide" data-action="nav" data-view="lfg" data-back="ranked-how">Find Match / Post Match</button></section>
     <p class="muted small lf-example">How ranked could look once it’s live. Example players.</p>`;
 }

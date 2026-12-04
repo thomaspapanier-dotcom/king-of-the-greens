@@ -5,11 +5,11 @@ Almost all of them come from **ranked**, where both players confirm the score. O
 
 Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Mythic** (red).
 
-**104 of 163 challenges have their art.** 59 still need a badge and banner.
+**124 of 163 challenges have their art.** 39 still need a badge and banner.
 
 ---
 
-## Already in the app (104)
+## Already in the app (124)
 
 
 ### Compass Putt
@@ -59,8 +59,8 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ### Upsets
 
-- **Underdog** · Very Rare: Beat a ranked opponent rated 500–999 Elo higher than you.
-- **Giant Slayer** · Mythic: Beat a ranked opponent rated 1,000+ Elo higher than you.
+- **Underdog** · Very Rare: Beat a ranked opponent rated 200–399 Elo higher than you (a full tier above you).
+- **Giant Slayer** · Mythic: Beat a ranked opponent rated 400+ Elo higher than you (two full tiers above you).
 - **Faking.** · Common: Lose a ranked match to a player rated 100 or more Elo below you.
 
 ### Long Range
@@ -164,9 +164,32 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Greensreader** · Very Rare: Make 1,000 putts for par or better, across every game mode.
 - **Master Gardener** · Legendary: Make 5,000 putts for par or better, across every game mode.
 
+### House Loyalty
+
+- **Dress Code** · Common: Reach 30 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Inner Circle** · Rare: Reach 60 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Old Money** · Very Rare: Reach 90 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Founder’s Portrait** · Legendary: Reach 180 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Legacy** · Mythic: Reach 365 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Heartbeat** · Common: Reach 30 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Bleed Red** · Rare: Reach 60 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Heartbreaker** · Very Rare: Reach 90 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Heart of the House** · Legendary: Reach 180 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Lionheart** · Mythic: Reach 365 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Island Time** · Common: Reach 30 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Golden Hour** · Rare: Reach 60 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Four-Leaf** · Very Rare: Reach 90 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Endless Summer** · Legendary: Reach 180 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Paradise Found** · Mythic: Reach 365 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Rough Cut** · Common: Reach 30 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Iced Out** · Rare: Reach 60 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Made Under Pressure** · Very Rare: Reach 90 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Brilliant Cut** · Legendary: Reach 180 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
+- **Priceless** · Mythic: Reach 365 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
+
 ---
 
-## Still missing (59)
+## Still missing (39)
 
 These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 
@@ -429,127 +452,4 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Badge:** A grand castle built entirely of royal playing cards, a crowned golf ball at its peak.
 - **Banner:** An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
 - **Files:** `badge-house-of-cards.png`, `banner-house-of-cards.png`
-
-
-### House Loyalty
-
-#### Dress Code · Common
-- **How to complete (Ranked):** Reach 30 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A neatly folded argyle sweater vest with a black spade on the chest and a putter laid across it.
-- **Banner:** Morning at a stately old country club: the King of Spades straightens his tie at the grand clubhouse doors while a doorman holds one open, spade flags hanging over the entrance and a perfectly striped green out front. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-dress-code.png`, `banner-dress-code.png`
-
-#### Inner Circle · Rare
-- **How to complete (Ranked):** Reach 60 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A heavy brass key with a spade-shaped bow, resting on a navy velvet cushion.
-- **Banner:** Evening in a wood-paneled members’ lounge: a circle of older Spades Kings in blazers hands the King of Spades his own brass locker key, with leather armchairs, a crackling fire, old trophies and a tall window onto the 18th green at golden hour. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-inner-circle.png`, `banner-inner-circle.png`
-
-#### Old Money · Very Rare
-- **How to complete (Ranked):** Reach 90 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A stack of antique gold coins stamped with spades, a small crown and a vintage putter leaning against it.
-- **Banner:** A candlelit black-tie gala on the clubhouse terrace: the King of Spades in a velvet dinner jacket putts on a lantern-lined green under the moon while elegant Kings and Queens watch with champagne coupes, a string quartet plays and a silver spade ice sculpture glitters. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-old-money.png`, `banner-old-money.png`
-
-#### Founder’s Portrait · Legendary
-- **How to complete (Ranked):** Reach 180 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** An ornate gilded picture frame holding the King of Spades’ profile, a spade crest above the frame.
-- **Banner:** A grand clubhouse hall where a towering oil portrait of the King of Spades is unveiled as a velvet curtain draws back; the King stands beneath it while members applaud, with chandeliers, marble floors, gilded portraits of past Spade Kings along the walls and tall windows onto a sunset course. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-founders-portrait.png`, `banner-founders-portrait.png`
-
-#### Legacy · Mythic
-- **How to complete (Ranked):** Reach 365 days in the House of Spades. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** An ancient black-and-silver spade carved like a monument, wrapped in ivy and starlight, a crown floating above it.
-- **Banner:** An otherworldly ancestral estate: the King of Spades walks a putting green that floats among the clouds, held by the roots of a colossal silver oak whose branches carry glowing portraits of crowned Spade Kings through the centuries, a moonlit castle clubhouse beyond and constellations shaped like spades overhead. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-legacy.png`, `banner-legacy.png`
-
-#### Heartbeat · Common
-- **How to complete (Ranked):** Reach 30 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A red heart with a heartbeat pulse line running through it and a golf ball at the line’s peak.
-- **Banner:** Early-morning practice: the King of Hearts in red-and-black training gear drills putts alone on a dewy green, a row of golf balls lined up, a heartbeat line glowing faintly across the dawn sky behind him. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-heartbeat.png`, `banner-heartbeat.png`
-
-#### Bleed Red · Rare
-- **How to complete (Ranked):** Reach 60 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A red heart-shaped drop falling onto a golf ball, two crossed putters behind it.
-- **Banner:** Under stadium lights in the rain: the King of Hearts drains a long putt with his fist clenched and rain flying off his cap, a crowd in red roaring behind the ropes and red banners whipping in the wind. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-bleed-red.png`, `banner-bleed-red.png`
-
-#### Heartbreaker · Very Rare
-- **How to complete (Ranked):** Reach 90 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A cracked red heart with a golf ball punched through its center and a crown above it.
-- **Banner:** Twilight at a packed tournament grandstand: the King of Hearts walks off cool and calm after holing the winning putt while rival Kings stand stunned and heartbroken behind him, red-and-black confetti falling and spotlights sweeping the green. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-heartbreaker.png`, `banner-heartbreaker.png`
-
-#### Heart of the House · Legendary
-- **How to complete (Ranked):** Reach 180 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A glowing ruby heart set in a golden crown, rays of light behind it.
-- **Banner:** Inside a grand red-and-gold hall built for the game: the King of Hearts coaches a circle of young Hearts players on an indoor green, a giant glowing ruby heart hanging above them, trophy cases and red velvet banners all around and golden light pouring through stained-glass windows with heart patterns. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-heart-of-house.png`, `banner-heart-of-house.png`
-
-#### Lionheart · Mythic
-- **How to complete (Ranked):** Reach 365 days in the House of Hearts. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A roaring lion’s head whose fiery mane forms a heart, a crown on top.
-- **Banner:** An epic otherworldly scene: the King of Hearts lines up a putt on a volcanic green under a crimson sky while a giant spectral lion made of fire and stars stands guard behind him, rivers of molten gold below and heart-shaped embers swirling in a storm of light. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-lionheart.png`, `banner-lionheart.png`
-
-#### Island Time · Common
-- **How to complete (Ranked):** Reach 30 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A palm tree whose leaves form a club shape, a golf ball resting in the sand at its base.
-- **Banner:** A sunny beachside putting green: the King of Clubs lounges in a hammock strung between two palms beside the green, iced coffee in hand and sunglasses on his crown, waves rolling in and a club-print flag fluttering. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-island-time.png`, `banner-island-time.png`
-
-#### Golden Hour · Rare
-- **How to complete (Ranked):** Reach 60 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A setting sun with a club-shaped center sinking into the ocean, a putter laid across it.
-- **Banner:** Golden hour on a cliffside green above the ocean: the King of Clubs and friends putt barefoot as the sun sets, string lights overhead, a surfboard leaning on a golf cart, a beach bonfire below and pelicans gliding past. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-golden-hour.png`, `banner-golden-hour.png`
-
-#### Four-Leaf · Very Rare
-- **How to complete (Ranked):** Reach 90 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A shimmering green-and-gold four-leaf clover with a dewdrop golf ball on one leaf.
-- **Banner:** A lush tropical rainforest green after the rain: the King of Clubs holes a lucky long putt that rolls across a carpet of glowing four-leaf clovers, butterflies and parrots bursting into the air, waterfalls behind him and misty golden light. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-four-leaf.png`, `banner-four-leaf.png`
-
-#### Endless Summer · Legendary
-- **How to complete (Ranked):** Reach 180 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A golden sun with a club-shaped center, ringed by laurels and seashells.
-- **Banner:** A grand island resort at sunset: the King of Clubs hosts a lavish beach festival around an island green, Clubs players arriving by sailboat, tiki torches and lanterns glowing, a huge golden club sculpture on the shore and fireworks starting over the water. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-endless-summer.png`, `banner-endless-summer.png`
-
-#### Paradise Found · Mythic
-- **How to complete (Ranked):** Reach 365 days in the House of Clubs. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A floating tropical island shaped like a club, waterfalls spilling off its edges into the clouds, a crown above.
-- **Banner:** An otherworldly floating paradise: the King of Clubs reclines on a putting green atop an island floating in the sky, waterfalls pouring off into the clouds, giant sea turtles and manta rays swimming through the air, a sunset aurora and glowing waves far below. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-paradise-found.png`, `banner-paradise-found.png`
-
-#### Rough Cut · Common
-- **How to complete (Ranked):** Reach 30 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A raw, uncut diamond crystal sitting on a golf tee.
-- **Banner:** A gritty city court: the King of Diamonds in a hoodie putts on a turf green laid over an old basketball court, skateboard at his feet, chain-link fence and graffiti diamonds on the brick walls (no words). LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-rough-cut.png`, `banner-rough-cut.png`
-
-#### Iced Out · Rare
-- **How to complete (Ranked):** Reach 60 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A heavy gold chain with a sparkling diamond-shaped pendant wrapped around a golf ball.
-- **Banner:** Neon night on a city rooftop: the King of Diamonds, dripping in ice, sinks a putt on a rooftop green above glittering skyscrapers, his crew hyped up behind him, chains catching camera flashes and a diamond-shaped neon sign glowing (no words). LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-iced-out.png`, `banner-iced-out.png`
-
-#### Made Under Pressure · Very Rare
-- **How to complete (Ranked):** Reach 90 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A bright diamond forming inside a glowing crack in black rock, a golf ball beside it.
-- **Banner:** Deep inside a glittering diamond mine: the King of Diamonds putts on a green carved into the cave floor, giant crystals glowing in the rock walls, miners with headlamps cheering, rail carts full of gems and beams of light cutting through the dust. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-under-pressure.png`, `banner-under-pressure.png`
-
-#### Brilliant Cut · Legendary
-- **How to complete (Ranked):** Reach 180 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A perfectly cut brilliant diamond throwing rays of light, set in a gold crown.
-- **Banner:** A jaw-dropping penthouse vault: the King of Diamonds putts across a green inside a gleaming vault lined with jewel cases, a giant brilliant-cut diamond on a pedestal throwing rainbow light everywhere, his crew in flashy fits and gold and glass on every surface. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-brilliant-cut.png`, `banner-brilliant-cut.png`
-
-#### Priceless · Mythic
-- **How to complete (Ranked):** Reach 365 days in the House of Diamonds. Days only count while you play at least 3 ranked matches in every 120-day period.
-- **Badge:** A colossal radiant diamond set in molten gold, crowned, with tiny golf balls orbiting it like planets.
-- **Banner:** An otherworldly diamond city: the King of Diamonds skates down a road of glittering crystal toward a putting green on a floating diamond plateau, gemstone skyscrapers all around, a prismatic aurora overhead and giant diamonds orbiting in the sky like moons. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the Kings’ crowns and faces in the upper middle of the frame.
-- **Files:** `badge-priceless.png`, `banner-priceless.png`
 

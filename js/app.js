@@ -446,6 +446,8 @@ function cardTip() {
 }
 
 // ---------- views ----------
+/** Alternate games (K.O.G. Remix, Compass Putt) stay in the app but are hidden from view for now. Set to true to show them. */
+const SHOW_ALT_GAMES = false;
 function viewHome() {
   const g = activeGame();
   let resume = '';
@@ -518,9 +520,10 @@ function viewHome() {
         <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Challenges">
           <img class="challenges-art" src="assets/neon-suits.webp" alt="" draggable="false">
           <span class="sq-label">Challenges</span>
+          <span class="sq-count">${loyaltyEarned().size} of ${CH.CHALLENGES.length} unlocked</span>
         </button>
         ${cardsHomeBox()}
-        <hr class="alt-rule" aria-hidden="true">
+        ${SHOW_ALT_GAMES ? `<hr class="alt-rule" aria-hidden="true">
         <div class="alt-head"><h2>Alternate games</h2></div>
         <button class="choice wide-choice remix-choice locked" disabled aria-disabled="true">
           <span class="remix-scene" aria-hidden="true"></span><span class="mode-lock" aria-hidden="true">${ICON.lock}</span>
@@ -531,7 +534,7 @@ function viewHome() {
           ${COMPASS_SCENE}<span class="mode-lock" aria-hidden="true">${ICON.lock}</span>
           <span class="choice-ico">${ICON.clock}</span>
           <span class="choice-text"><span class="choice-title">Compass Putt <span class="mode-soon">(coming soon)</span></span><span class="choice-sub">A putting game that runs under 20 minutes; Play solo or head-to-head</span><span class="choice-fine">*Does not affect rank</span></span>
-        </button>
+        </button>` : ''}
       </div>
       ${SYNC ? '<button class="btn" data-action="open-join">Join a game</button>' : ''}
       <button class="btn" data-action="nav" data-view="history">Past games</button>
@@ -572,7 +575,7 @@ function viewModes(kind) {
   return `${topbar(ranked ? 'K.O.G. Ranked' : 'K.O.G. Casual')}
   <main class="page">
     ${ranked ? `<p class="muted small">Ranked matches open once accounts are switched on. Until then, see how it works below.</p>` : ''}
-    <div class="play-choices modes">
+    <div class="play-choices modes ${ranked ? 'ranked' : 'casual'}">
       <button class="choice primary art-mode${ranked ? ' locked' : ''}" ${h2h}>${lock}
         ${ranked ? CROWNING_ART : CHILL_H2H_ART}
         <span class="choice-ico">${ICON.person}</span>
@@ -3122,7 +3125,7 @@ function viewRules() {
 
     <h2>5 · Four rounds</h2>
     <p>Every game is <b>4 rounds</b>: Round 1 is all ${dn('S')}, Round 2 all ${dn('M')}, Round 3 all ${dn('L')}, then the 🦅 Eagle round. The putts get longer as the game goes on. Head to Head, that’s 21 balls each.</p>
-    <p class="muted small">Coming soon under Alternate games: <b>K.O.G. Remix</b>, with ${dn('S')}, ${dn('M')} and ${dn('L')} in every round.</p>
+    ${SHOW_ALT_GAMES ? `<p class="muted small">Coming soon under Alternate games: <b>K.O.G. Remix</b>, with ${dn('S')}, ${dn('M')} and ${dn('L')} in every round.</p>` : ''}
     ${fig.special}
 
     <h2>6 · 🦅 Eagle round</h2>
@@ -4340,6 +4343,15 @@ function popArt(el) {
   const r = el.getBoundingClientRect();
   const dust = dustCanvas(el, r); // copy the words before the box starts to fade them
   el.classList.add('revealing');
+  // Head-to-Head and Duos boxes: the picture stays in its box (it just brightens); only the words turn to dust.
+  if (el.matches('.art-mode')) {
+    const stay = document.createElement('div');
+    stay.className = 'art-pop art-stay';
+    Object.assign(stay.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    stay.append(dust);
+    document.body.append(stay);
+    return [stay];
+  }
   const art = el.matches('.art-choice') ? getComputedStyle(el, '::before') : getComputedStyle(el.querySelector('.mode-art') || el);
   if (!art.backgroundImage || art.backgroundImage === 'none') return [];
   const shade = document.createElement('div');

@@ -2111,3 +2111,52 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .house-ch { display: grid; gap: 3px; }
 .house-ch-days { font-size: 12px; opacity: .75; padding-left: 4px; }
 .ob-confirm .legend { text-align: left; }
+
+/* Head-to-Head and Duos boxes: tapping one keeps the picture in its box (it brightens there) while the words turn to
+   dust (popArt in js/app.js). */
+.choice.art-mode.revealing { transform: none; }
+.art-pop.art-stay { background: transparent; box-shadow: none; transition: opacity 0.3s ease; }
+
+/* Head-to-Head and Duos boxes: a polished metal rim, silver in Casual and gold in Ranked */
+.modes .choice.art-mode { border: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); }
+.modes .choice.art-mode::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 3px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.modes.casual .choice.art-mode { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(225, 230, 238, 0.35); }
+.modes.casual .choice.art-mode::after { background: linear-gradient(135deg, #fbfcfd 0%, #9ba2ab 22%, #eef1f4 42%, #7f8690 60%, #dfe3e8 80%, #a7aeb7 100%); }
+.modes.ranked .choice.art-mode { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(245, 196, 70, 0.4); }
+.modes.ranked .choice.art-mode::after { background: linear-gradient(135deg, #fff3b8 0%, #c9962a 22%, #ffe27a 42%, #9c6f12 60%, #f5cf5a 80%, #b8861e 100%); }
+/* Locked Ranked boxes stay grey inside, but their gold rim keeps its color */
+.modes .choice.art-mode.locked { filter: none; opacity: 1; }
+.modes .choice.art-mode.locked > * { filter: grayscale(0.85) brightness(0.7); opacity: 0.85; }
+.modes .choice.art-mode.locked { background: #343835; }
+
+/* Home: Challenges box, redone as a neon sign hung on a dark brick wall at night. The sign's red light spills onto
+   the bricks; the word is lit like a neon tube (white-hot core, red glow), with your count under it. */
+.home .choice.sq-choice.challenges-choice {
+  background:
+    radial-gradient(ellipse 62% 46% at 50% 38%, rgba(255, 46, 66, 0.34), rgba(255, 40, 60, 0.12) 52%, rgba(255, 40, 60, 0) 76%),
+    radial-gradient(ellipse 90% 85% at 50% 45%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.72) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Crect width='48' height='24' fill='%23100b0c'/%3E%3Crect x='1' y='1' width='22' height='10' rx='1' fill='%233a2322'/%3E%3Crect x='25' y='1' width='22' height='10' rx='1' fill='%23321e1d'/%3E%3Crect x='0' y='13' width='10' height='10' rx='1' fill='%232e1c1b'/%3E%3Crect x='12' y='13' width='22' height='10' rx='1' fill='%23402726'/%3E%3Crect x='36' y='13' width='12' height='10' rx='1' fill='%23361f1f'/%3E%3C/svg%3E") 0 0 / 48px 24px repeat,
+    #140e0f;
+  padding: 10px 10px 12px;
+}
+.home .choice.sq-choice .challenges-art { max-height: 58%; margin: auto 0 0; }
+.home .challenges-choice .sq-label {
+  margin: 4px 0 0; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; font-size: 23px; letter-spacing: 0.3px;
+  color: #fff1f2;
+  text-shadow: 0 0 1px #fff, 0 0 3px #ffd6da, 0 0 7px #ff3348, 0 0 14px #ff2a3a, 0 0 26px rgba(255, 42, 58, 0.75), 0 0 40px rgba(255, 42, 58, 0.4);
+  animation: neon-flicker 7s linear infinite;
+}
+.home .sq-count {
+  margin: 2px 0 auto; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+  color: rgba(255, 228, 232, 0.86); text-shadow: 0 1px 2px #000, 0 0 6px rgba(255, 42, 58, 0.45);
+}
+/* Now and then the tube flickers, like a real neon sign */
+@keyframes neon-flicker {
+  0%, 91%, 93.5%, 95%, 100% { opacity: 1; }
+  92%, 94.2% { opacity: 0.55; text-shadow: 0 0 1px #fff, 0 0 4px #ff3348; }
+}
+@media (prefers-reduced-motion: reduce) { .home .challenges-choice .sq-label { animation: none; } }
