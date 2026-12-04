@@ -1,93 +1,393 @@
-"""Draw the K.O.G. card backs (black for Kings, red for Queens) as SVG files in assets/.
+"""Draw the K.O.G. card backs as SVG files in assets/ (black for Kings, red for Queens).
 
-The style follows a classic casino deck back: a white border, a fine white lattice on a colored field,
-a double frame, a suit pip in each corner and a medallion in the middle (ours: a crown over a golf ball
-and crossed putters). Run: python tools/make_card_backs.py
+An original ornate back in the classic casino-deck style: a white border, a twisted-rope band, mirrored
+filigree scrolls and leaves, a crest at the top and bottom and a beaded oval medallion in the middle.
+The whole back turns 180 degrees onto itself like a real deck.
+
+Hidden in the design, for anyone who looks closely:
+  - the background texture is made of tiny golf balls and tees;
+  - the medallion's ring is micro-lettering: KING OF THE GREENS, PUTT FOR THE CROWN;
+  - N, E, S and W sit in the ring (Compass Putt), and "18" flies on the crest's flag;
+  - putters, tees, a crown, a flagstick and the four suits are worked into the scrollwork;
+  - a "marked deck": on each card's own back, the top-left and bottom-right corner flourishes hide its suit
+    and a K or Q. The plain backs (card-back-black.svg, card-back-red.svg) have a decoy rosette there instead.
+
+Run: python tools/make_card_backs.py
 """
+import math
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-COLORS = {'black': ('#17171a', '#2a2a30'), 'red': ('#a8121e', '#c81e2c')}
+W, H = 500, 750
+CX, CY = W / 2, H / 2
 INK = '#fbf6ea'
+COLORS = {'black': ('#141418', '#2b2b33'), 'red': ('#a50f1c', '#c8202e')}
+SUITS = ['spades', 'hearts', 'clubs', 'diamonds']
 
-SUIT = {
-    'heart': 'M12 21C5 15 2 11 2 7.5A4.5 4.5 0 0 1 12 6A4.5 4.5 0 0 1 22 7.5C22 11 19 15 12 21Z',
-    'diamond': 'M12 1.5L20.5 12L12 22.5L3.5 12Z',
-    'spade': 'M12 2C8 7 3 10 3 14A4 4 0 0 0 10.6 16L9 21.5H15L13.4 16A4 4 0 0 0 21 14C21 10 16 7 12 2Z',
-    'club': 'M12 3A4 4 0 0 1 15.6 8.8A4 4 0 1 1 13.4 15.5L15 21.5H9L10.6 15.5A4 4 0 1 1 8.4 8.8A4 4 0 0 1 12 3Z',
+PIP = {
+    'hearts': 'M12 21C5 15 2 11 2 7.5A4.5 4.5 0 0 1 12 6A4.5 4.5 0 0 1 22 7.5C22 11 19 15 12 21Z',
+    'diamonds': 'M12 1.5L20.5 12L12 22.5L3.5 12Z',
+    'spades': 'M12 2C8 7 3 10 3 14A4 4 0 0 0 10.6 16L9 21.5H15L13.4 16A4 4 0 0 0 21 14C21 10 16 7 12 2Z',
+    'clubs': 'M12 3A4 4 0 0 1 15.6 8.8A4 4 0 1 1 13.4 15.5L15 21.5H9L10.6 15.5A4 4 0 1 1 8.4 8.8A4 4 0 0 1 12 3Z',
 }
 
 
-def pip(name, x, y, size, rot=0):
-    s = size / 24
-    return (f'<path d="{SUIT[name]}" fill="{INK}" transform="translate({x} {y}) rotate({rot}) '
-            f'scale({s}) translate(-12 -12)"/>')
+def n(v):
+    return f'{v:.1f}'.rstrip('0').rstrip('.')
 
 
-def back(color):
+def pts(points):
+    """A smooth curve through the points (Catmull-Rom turned into cubic Beziers)."""
+    p = points
+    out = [f'M{n(p[0][0])} {n(p[0][1])}']
+    for i in range(len(p) - 1):
+        p0, p1, p2 = p[max(i - 1, 0)], p[i], p[i + 1]
+        p3 = p[min(i + 2, len(p) - 1)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        out.append(f'C{n(c1[0])} {n(c1[1])} {n(c2[0])} {n(c2[1])} {n(p2[0])} {n(p2[1])}')
+    return ''.join(out)
+
+
+class Art:
+    """Collects SVG for one back. Every ornament is drawn twice: a wide stroke in the field color
+    (so it cuts cleanly through the texture behind it), then the ivory line on top."""
+
+    def __init__(self, base):
+        self.base = base
+        self.out = []
+
+    def add(self, s):
+        self.out.append(s)
+
+    def line(self, d, w=2.2, knock=3.5, fill='none'):
+        self.add(f'<path d="{d}" fill="none" stroke="{self.base}" stroke-width="{n(w + knock)}" stroke-linecap="round" stroke-linejoin="round"/>')
+        self.add(f'<path d="{d}" fill="{fill}" stroke="{INK}" stroke-width="{n(w)}" stroke-linecap="round" stroke-linejoin="round"/>')
+
+    def solid(self, d, knock=3):
+        self.add(f'<path d="{d}" fill="{INK}" stroke="{self.base}" stroke-width="{n(knock)}" stroke-linejoin="round" paint-order="stroke"/>')
+
+    def dot(self, x, y, r):
+        self.add(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r)}" fill="{INK}" stroke="{self.base}" stroke-width="1.6" paint-order="stroke"/>')
+
+    # ---- motifs ----
+    def spiral(self, x, y, R, start, turns=1.35, cw=1, w=2.2):
+        """A curl: starts R out at angle `start` and winds in toward (x, y), ending in a bead."""
+        p, steps = [], max(8, round(turns * 12))
+        for i in range(steps + 1):
+            t = i / steps * turns * 2 * math.pi
+            r = R * math.exp(-0.34 * t)
+            a = start + cw * t
+            p.append((x + r * math.cos(a), y + r * math.sin(a)))
+        self.line(pts(p), w)
+        inner = [(x + (px - x) * 0.72, y + (py - y) * 0.72) for px, py in p[: int(steps * 0.8)]]
+        self.line(pts(inner), w * 0.45, knock=1.2)
+        ex, ey = p[-1]
+        self.dot(ex, ey, w * 1.3)
+        return p[0]
+
+    def leaf(self, x, y, L, ang, wide=0.34):
+        """A teardrop leaf from (x, y) pointing at `ang` degrees, with a vein."""
+        # One shared leaf shape (see LEAF_DEF), stretched to size; its strokes don't stretch.
+        self.add(f'<use href="#lf" transform="translate({n(x)} {n(y)}) rotate({n(ang)}) scale({n(L)} {n(L * wide / .3)})"/>')
+
+    def pip(self, suit, x, y, size, rot=0, color=None):
+        s = size / 24
+        self.add(f'<path d="{PIP[suit]}" fill="{color or INK}" stroke="{self.base}" stroke-width="{n(2.2 / s)}" paint-order="stroke" '
+                 f'transform="translate({n(x)} {n(y)}) rotate({n(rot)}) scale({n(s)}) translate(-12 -12)"/>')
+
+    def ball(self, x, y, r):
+        self.add(f'<circle cx="{n(x)}" cy="{n(y)}" r="{n(r)}" fill="{INK}" stroke="{self.base}" stroke-width="2" paint-order="stroke"/>')
+        for dx, dy in [(-.4, -.35), (.1, -.5), (.45, -.15), (-.5, .15), (0, 0), (.35, .35), (-.15, .5)]:
+            self.add(f'<circle cx="{n(x + dx * r)}" cy="{n(y + dy * r)}" r="{n(r * .13)}" fill="{self.base}" opacity=".55"/>')
+
+    def tee(self, x, y, s, rot):
+        d = 'M-6 0H6L2.2 3.6V15L0 19L-2.2 15V3.6Z'
+        self.add(f'<path d="{d}" fill="{INK}" stroke="{self.base}" stroke-width="{n(2 / s)}" paint-order="stroke" '
+                 f'transform="translate({n(x)} {n(y)}) rotate({n(rot)}) scale({n(s)})"/>')
+
+    def putter(self, x, y, s, rot):
+        self.add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(rot)}) scale({n(s)})">'
+                 f'<path d="M0 0V-44" stroke="{self.base}" stroke-width="{n(4.4 / s)}" stroke-linecap="round"/>'
+                 f'<path d="M0 0V-44" stroke="{INK}" stroke-width="{n(1.7 / s)}" stroke-linecap="round"/>'
+                 f'<rect x="-2.2" y="-52" width="4.4" height="11" rx="1.6" fill="{INK}" stroke="{self.base}" stroke-width="{n(1.5 / s)}" paint-order="stroke"/>'
+                 f'<path d="M-3 -.5H13Q15.5 -.5 15.5 2V3.6H-3.5V.5Q-3.5 -.5 -3 -.5Z" fill="{INK}" stroke="{self.base}" stroke-width="{n(1.6 / s)}" paint-order="stroke"/>'
+                 f'</g>')
+
+    def crown(self, x, y, s):
+        self.add(f'<g transform="translate({n(x)} {n(y)}) scale({n(s)})">'
+                 f'<path d="M-12 4L-14 -9L-6 -2L0 -12L6 -2L14 -9L12 4Z" fill="{INK}" stroke="{self.base}" stroke-width="{n(2 / s)}" paint-order="stroke"/>'
+                 f'<rect x="-12.5" y="3" width="25" height="4" rx="1.2" fill="{INK}" stroke="{self.base}" stroke-width="{n(1.6 / s)}" paint-order="stroke"/>'
+                 f'<circle cy="-13.5" r="2" fill="{INK}"/><circle cx="-14.5" cy="-10.5" r="1.6" fill="{INK}"/><circle cx="14.5" cy="-10.5" r="1.6" fill="{INK}"/>'
+                 f'<circle cy="-3" r="1.6" fill="{self.base}"/></g>')
+
+
+def leaf_def(base):
+    """The leaf every ornament uses: length 1, width .3, with a vein."""
+    return (f'<g id="lf"><path d="M0 0C.25 -.3 .75 -.3 1 0C.75 .165 .25 .165 0 0Z" fill="{INK}" stroke="{base}" stroke-width="2.4" '
+            f'paint-order="stroke" vector-effect="non-scaling-stroke"/>'
+            f'<path d="M.12 0Q.5 -.09 .86 0" fill="none" stroke="{base}" stroke-width="1" vector-effect="non-scaling-stroke"/></g>')
+
+
+def texture(base):
+    """The field: a diagonal lattice; every cell holds a tiny golf ball ringed by four leaves, with a tee
+    at each crossing. From arm's length it reads as lace."""
+    leaf = 'M0 0C1.2 -1.4 3.4 -1.4 4.6 0C3.4 .9 1.2 .9 0 0Z'
+    leaves = ''.join(f'<path d="{leaf}" fill="{INK}" fill-opacity=".85" transform="translate(9 9) rotate({r}) translate(3.6 0)"/>' for r in (0, 90, 180, 270))
+    tee = 'M-1.5 0H1.5L.5 .9V3.4L0 4.2L-.5 3.4V.9Z'
+    tees = ''.join(f'<path d="{tee}" fill="{INK}" fill-opacity=".8" transform="translate({x} {y - 2.1})"/>' for x, y in ((0, 0), (18, 0), (0, 18), (18, 18)))
+    return f'''<pattern id="tex" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0H18M0 0V18" stroke="{INK}" stroke-width=".6" stroke-opacity=".5"/>
+      <path d="M0 9H18M9 0V18" stroke="{INK}" stroke-width=".35" stroke-opacity=".3" stroke-dasharray="1 2"/>
+      {leaves}
+      <circle cx="9" cy="9" r="2.3" fill="{INK}"/>
+      <circle cx="8.3" cy="8.4" r=".38" fill="{base}"/><circle cx="9.8" cy="8.6" r=".38" fill="{base}"/><circle cx="8.9" cy="9.9" r=".38" fill="{base}"/>
+      {tees}
+    </pattern>'''
+
+
+def lace(base):
+    """A scalloped lace band just inside the frame, with a bead in every scallop."""
+    out = []
+    lo, hi = 44, None
+    for (x0, y0, x1, y1, nx, ny) in [(60, 52, W - 60, 52, 0, 1), (60, H - 52, W - 60, H - 52, 0, -1),
+                                     (52, 60, 52, H - 60, 1, 0), (W - 52, 60, W - 52, H - 60, -1, 0)]:
+        L = math.hypot(x1 - x0, y1 - y0)
+        k = round(L / 11)
+        for i in range(k):
+            t0, t1 = i / k, (i + 1) / k
+            ax, ay = x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0
+            bx, by = x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1
+            sweep = 0 if (nx + ny) > 0 else 1
+            if nx:  # vertical edges run the other way round
+                sweep = 1 - sweep
+            out.append(f'<path d="M{n(ax)} {n(ay)}A5.5 5.5 0 0 {sweep} {n(bx)} {n(by)}" fill="none" stroke="{INK}" stroke-width="1.3"/>')
+            mx, my = (ax + bx) / 2 + nx * 2.4, (ay + by) / 2 + ny * 2.4
+            out.append(f'<circle cx="{n(mx)}" cy="{n(my)}" r="1.25" fill="{INK}"/>')
+    out.append(f'<rect x="60" y="60" width="{W - 120}" height="{H - 120}" rx="4" fill="none" stroke="{INK}" stroke-width="1.1"/>')
+    return ''.join(out)
+
+
+def bez(p0, p1, p2, p3, t):
+    u = 1 - t
+    x = u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0]
+    y = u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1]
+    dx = 3 * u * u * (p1[0] - p0[0]) + 6 * u * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0])
+    dy = 3 * u * u * (p1[1] - p0[1]) + 6 * u * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1])
+    return x, y, math.atan2(dy, dx)
+
+
+def vine(a, p0, p1, p2, p3, w=2.6, leaves=5, L=20, curl=0, turn=1, dots=True):
+    """A stem along a curve with leaves on alternating sides, ending in a curl that turns `turn` (+1 or -1)."""
+    a.line(f'M{n(p0[0])} {n(p0[1])}C{n(p1[0])} {n(p1[1])} {n(p2[0])} {n(p2[1])} {n(p3[0])} {n(p3[1])}', w)
+    for i in range(leaves):
+        t = (i + .6) / (leaves + .4)
+        x, y, ang = bez(p0, p1, p2, p3, t)
+        side = 1 if i % 2 == 0 else -1
+        a.leaf(x, y, L * (1 - .25 * t), math.degrees(ang) + side * 55, wide=.3)
+        if dots and i % 2:
+            off = ang - side * math.pi / 2
+            a.dot(x + 9 * math.cos(off), y + 9 * math.sin(off), 1.7)
+    if curl:
+        ex, ey, ang = bez(p0, p1, p2, p3, 1)
+        nrm = ang + turn * math.pi / 2  # the curl's center sits to this side of the stem's end
+        cx, cy = ex + curl * math.cos(nrm), ey + curl * math.sin(nrm)
+        start = math.atan2(ey - cy, ex - cx)
+        a.spiral(cx, cy, curl, start, turns=1.35, cw=turn, w=w * .9)
+
+
+def quadrant(a):
+    """Top-left quarter of the filigree. Mirrored left-right, then the top half turns 180 degrees for the bottom."""
+    # The big sweep from beside the medallion up toward the corner.
+    vine(a, (214, 238), (172, 244), (124, 214), (118, 160), w=3.2, leaves=10, L=25, curl=20, turn=1)
+    # Down the side toward the middle line, curling in.
+    vine(a, (118, 196), (88, 228), (80, 292), (104, 340), w=2.8, leaves=8, L=20, curl=15, turn=-1)
+    # Up toward the crest.
+    vine(a, (126, 150), (128, 116), (146, 98), (170, 94), w=2.4, leaves=6, L=16, curl=11, turn=1)
+    # A slim vine along the left edge.
+    vine(a, (74, 136), (80, 214), (70, 292), (76, 366), w=1.8, leaves=12, L=12, dots=False)
+    # Short sprigs off the main sweep.
+    vine(a, (176, 238), (170, 266), (150, 280), (132, 282), w=1.8, leaves=3, L=13, curl=8, turn=-1)
+    vine(a, (150, 222), (168, 200), (166, 182), (152, 178), w=1.6, leaves=2, L=11, curl=7, turn=-1)
+    # Hidden in the scrollwork: crossed putters over a ball, a tee, a crown and a pip of each suit.
+    a.putter(186, 214, 1, 30)
+    a.putter(206, 214, 1, -30)
+    a.ball(196, 220, 5.2)
+    a.tee(98, 160, .85, 150)
+    a.crown(200, 168, .55)
+    a.pip('clubs', 226, 220, 10)
+    a.pip('spades', 82, 238, 9)
+    a.pip('hearts', 120, 262, 9, -20)
+    a.pip('diamonds', 86, 352, 9)
+    for x, y in [(232, 200), (110, 120), (140, 192), (72, 108), (104, 214)]:
+        a.dot(x, y, 2)
+
+
+def corner_fan(a, x, y, rot):
+    """A quarter-rosette tucked into a corner of the inner frame."""
+    a.add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(rot)})">')
+    for i in range(7):
+        ang = i * 15
+        a.leaf(0, 0, 56 if i % 2 == 0 else 40, ang, wide=.24)
+    a.line('M72 0A72 72 0 0 1 0 72', 1.6)
+    a.line('M80 0A80 80 0 0 1 0 80', .8, knock=1.4)
+    for i in range(9):
+        t = math.radians(i * 11.25)
+        a.dot(76 * math.cos(t), 76 * math.sin(t), 1.6)
+    a.add('</g>')
+
+
+def mark(a, x, y, rot, suit, letter):
+    """The marked-deck corner: a small roundel with the card's suit and K or Q (or a decoy flower)."""
+    a.add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(rot)})">')
+    a.add(f'<circle r="15" fill="{a.base}" stroke="{INK}" stroke-width="1.8"/><circle r="11.5" fill="none" stroke="{INK}" stroke-width=".7"/>')
+    if suit:
+        a.add(f'<text x="-4.6" y="1.6" font-family="Georgia, serif" font-size="11" font-weight="700" fill="{INK}" text-anchor="middle">{letter}</text>')
+        a.pip(suit, 4.4, 3.2, 9)
+    else:
+        for i in range(4):
+            a.leaf(0, 0, 9, 45 + i * 90, wide=.4)
+        a.dot(0, 0, 2.2)
+    a.add('</g>')
+
+
+def crest(a):
+    """Top crest on the center line: a cartouche with a flagstick flying 18, a cup and a ball."""
+    a.add(f'<path d="M250 76C222 76 200 96 200 124C200 156 226 178 250 196C274 178 300 156 300 124C300 96 278 76 250 76Z" '
+          f'fill="{a.base}" stroke="{INK}" stroke-width="2.6"/>')
+    a.add(f'<path d="M250 85C228 85 209 101 209 124C209 151 231 170 250 185C269 170 291 151 291 124C291 101 272 85 250 85Z" '
+          f'fill="none" stroke="{INK}" stroke-width=".9"/>')
+    a.add(f'<ellipse cx="250" cy="164" rx="16" ry="4" fill="{INK}"/><ellipse cx="250" cy="164" rx="10" ry="2.2" fill="{a.base}"/>')
+    a.add(f'<path d="M248 164V98" stroke="{INK}" stroke-width="2.2"/>')
+    a.add(f'<path d="M249 99C258 96 266 104 278 100V120C266 124 258 116 249 119Z" fill="{INK}"/>')
+    a.add(f'<text x="263.5" y="114" font-family="Georgia, serif" font-size="11" font-weight="700" fill="{a.base}" text-anchor="middle">18</text>')
+    a.ball(270, 160, 4.6)
+    for side in (-1, 1):
+        a.line(f'M{n(250 + side * 50)} 126C{n(250 + side * 66)} 112 {n(250 + side * 70)} 92 {n(250 + side * 58)} 80', 2.2)
+        a.spiral(250 + side * 64, 92, 10, math.pi * (0.2 if side > 0 else 0.8), turns=1.15, cw=-side, w=1.8)
+        a.leaf(250 + side * 50, 150, 20, 90 - side * 60)
+    a.crown(250, 64, .8)
+
+
+def medallion(a):
+    """The center: a beaded oval with micro-lettering, a rosette of suits and a crowned golf ball."""
+    rx, ry = 96, 124
+    for i in range(64):
+        t = i / 64 * 2 * math.pi
+        hx, hy = CX + (rx + 12) * math.cos(t), CY + (ry + 12) * math.sin(t)
+        nx, ny = (ry + 12) * math.cos(t), (rx + 12) * math.sin(t)  # outward normal of the ellipse
+        a.leaf(hx, hy, 17 if i % 2 == 0 else 10, math.degrees(math.atan2(ny, nx)), wide=.3)
+        if i % 2:
+            a.dot(CX + (rx + 30) * math.cos(t), CY + (ry + 30) * math.sin(t), 1.6)
+    a.add(f'<ellipse cx="{CX}" cy="{CY}" rx="{rx + 10}" ry="{ry + 10}" fill="{a.base}" stroke="{INK}" stroke-width="3"/>')
+    a.add(f'<ellipse cx="{CX}" cy="{CY}" rx="{rx + 3}" ry="{ry + 3}" fill="none" stroke="{INK}" stroke-width="1"/>')
+    for i in range(72):
+        t = i / 72 * 2 * math.pi
+        a.add(f'<circle cx="{n(CX + (rx + 6.5) * math.cos(t))}" cy="{n(CY + (ry + 6.5) * math.sin(t))}" r="1.25" fill="{INK}"/>')
+    # Micro-lettering around the inside of the ring.
+    tr_x, tr_y = rx - 7, ry - 7
+    a.add(f'<path id="ring" d="M{n(CX)} {n(CY - tr_y)}A{n(tr_x)} {n(tr_y)} 0 0 1 {n(CX)} {n(CY + tr_y)}A{n(tr_x)} {n(tr_y)} 0 0 1 {n(CX)} {n(CY - tr_y)}" fill="none"/>')
+    a.add(f'<text font-family="Georgia, serif" font-size="7.4" letter-spacing="1.1" fill="{INK}"><textPath href="#ring">'
+          'KING OF THE GREENS ✦ PUTT FOR THE CROWN ✦ KING OF THE GREENS ✦ PUTT FOR THE CROWN ✦ KING OF THE GREENS ✦</textPath></text>')
+    a.add(f'<ellipse cx="{CX}" cy="{CY}" rx="{rx - 14}" ry="{ry - 14}" fill="url(#tex2)" stroke="{INK}" stroke-width="1.4"/>')
+    for i in range(40):
+        t = i / 40 * 2 * math.pi
+        ex, ey = CX + (rx - 14) * math.cos(t), CY + (ry - 14) * math.sin(t)
+        a.leaf(ex, ey, 9, math.degrees(math.atan2((rx - 14) * math.sin(t), (ry - 14) * math.cos(t))) + 180, wide=.35)
+    # Compass letters at the four points, just inside the lettering.
+    for ch, dx, dy in [('N', 0, -(ry - 24)), ('S', 0, ry - 24), ('W', -(rx - 24), 0), ('E', rx - 24, 0)]:
+        a.add(f'<text x="{n(CX + dx)}" y="{n(CY + dy + 3.4)}" font-family="Georgia, serif" font-size="10" font-weight="700" fill="{INK}" text-anchor="middle">{ch}</text>')
+    # Rosette: eight long petals, the four suits at the diagonal tips, curls between.
+    for i in range(8):
+        ang = i * 45 - 90
+        L = 84 if i in (0, 4) else 64 if i in (2, 6) else 60
+        a.leaf(CX, CY, L, ang, wide=.24)
+    for i in range(16):
+        a.leaf(CX, CY, 48, i * 22.5 + 11.25, wide=.26)
+    for i in range(24):
+        t = i / 24 * 2 * math.pi
+        a.dot(CX + 56 * math.cos(t), CY + 62 * math.sin(t), 1.5)
+    for suit, ang in zip(['spades', 'hearts', 'clubs', 'diamonds'], [-45, 45, 135, -135]):
+        t = math.radians(ang)
+        a.pip(suit, CX + 58 * math.cos(t), CY + 74 * math.sin(t), 16, ang + 90)
+    for i in range(4):
+        t = math.radians(i * 90)
+        a.spiral(CX + 40 * math.cos(t + .5), CY + 46 * math.sin(t + .5), 9, t + 2.4, turns=1.1, cw=1, w=1.6)
+    # A ring of paired curls just inside the lettering.
+    for i in range(12):
+        t = (i + .5) / 12 * 2 * math.pi
+        px, py = CX + (rx - 34) * math.cos(t), CY + (ry - 34) * math.sin(t)
+        a.spiral(px, py, 7, t + 1.2, turns=1.05, cw=1, w=1.4)
+        a.spiral(px, py, 7, t - 1.2 + math.pi, turns=1.05, cw=-1, w=1.4)
+    # Center: a golf ball wearing a crown.
+    a.add(f'<circle cx="{CX}" cy="{CY}" r="29" fill="{a.base}" stroke="{INK}" stroke-width="2"/>')
+    a.add(f'<circle cx="{CX}" cy="{CY}" r="33" fill="none" stroke="{INK}" stroke-width=".8" stroke-dasharray="1.5 2.2"/>')
+    a.ball(CX, CY + 5, 15)
+    a.crown(CX, CY - 15, .72)
+
+
+def side_tees(a):
+    """Tees lying on the middle line at each side, pointing in at the medallion."""
+    for side in (-1, 1):
+        x = CX + side * 160
+        a.tee(x, CY, 1.4, 90 * side)  # head out at the edge, peg pointing in
+        a.dot(CX + side * 150, CY - 16, 2)
+        a.dot(CX + side * 150, CY + 16, 2)
+
+
+def back(color, suit=None):
     base, light = COLORS[color]
-    W, H = 240, 360
-    cx, cy = W / 2, H / 2
-    # Corner pips point inward, like the flourishes on a real deck (top half upright, bottom half turned).
-    corners = [('spade', 38, 40, 0), ('heart', W - 38, 40, 0), ('club', 38, H - 40, 180), ('diamond', W - 38, H - 40, 180)]
-    # Small medallions above and below the center, mirrored: a golf ball in a diamond.
-    def small_medal(y, rot):
-        return (f'<g transform="translate({cx} {y}) rotate({rot})">'
-                f'<path d="M0 -24L18 0L0 24L-18 0Z" fill="{base}" stroke="{INK}" stroke-width="1.6"/>'
-                f'<path d="M0 -18L13 0L0 18L-13 0Z" fill="none" stroke="{INK}" stroke-width=".8"/>'
-                f'<circle r="6.5" fill="{INK}"/>'
-                f'<g fill="{base}" opacity=".45"><circle cx="-2.2" cy="-2" r="1"/><circle cx="2" cy="-2.6" r="1"/>'
-                f'<circle cx="-2.6" cy="2" r="1"/><circle cx="1.6" cy="1.8" r="1"/><circle cx="4" cy=".2" r=".9"/></g>'
-                f'</g>')
-    # Scrollwork along each side of the frame: a row of little arches.
-    arches = ''.join(f'<path d="M{x} 30q5 -7 10 0" />' for x in range(30, 210, 10))
-    arches_b = ''.join(f'<path d="M{x} 330q5 7 10 0" />' for x in range(30, 210, 10))
-    arches_l = ''.join(f'<path d="M30 {y}q-7 5 0 10" />' for y in range(54, 306, 10))
-    arches_r = ''.join(f'<path d="M210 {y}q7 5 0 10" />' for y in range(54, 306, 10))
+    letter = 'Q' if color == 'red' else 'K'
+    a = Art(base)
+    q = Art(base)
+    quadrant(q)
+    corner_fan(q, 52, 52, 0)
+    top = Art(base)
+    crest(top)
+    m = Art(base)
+    medallion(m)
+    side_tees(m)
+    mark(m, 78, 78, 0, suit, letter)
+    mark(m, W - 78, H - 78, 180, suit, letter)
+    mark(m, W - 78, 78, 0, None, letter)
+    mark(m, 78, H - 78, 0, None, letter)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">
   <defs>
-    <pattern id="lat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <path d="M0 0H9M0 0V9" stroke="{INK}" stroke-width=".7" stroke-opacity=".55"/>
+    {texture(base)}
+    {leaf_def(base)}
+    <pattern id="ropeH" width="11" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(40 28)">
+      <path d="M0 6C2.75 1.5 2.75 1.5 5.5 6S8.25 10.5 11 6M0 6C2.75 10.5 2.75 10.5 5.5 6S8.25 1.5 11 6" fill="none" stroke="{INK}" stroke-width="1.5"/>
     </pattern>
-    <pattern id="ros" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="translate(6 6)">
-      <g fill="{INK}" fill-opacity=".8" transform="translate(9 9)">
-        <ellipse rx="1.3" ry="3.2"/><ellipse rx="3.2" ry="1.3"/><circle r="1.1" fill="{base}"/>
-      </g>
+    <pattern id="ropeV" width="12" height="11" patternUnits="userSpaceOnUse" patternTransform="translate(28 40)">
+      <path d="M6 0C1.5 2.75 1.5 2.75 6 5.5S10.5 8.25 6 11M6 0C10.5 2.75 10.5 2.75 6 5.5S1.5 8.25 6 11" fill="none" stroke="{INK}" stroke-width="1.5"/>
     </pattern>
-    <radialGradient id="glow" cx=".5" cy=".5" r=".6">
-      <stop offset="0" stop-color="{light}"/><stop offset="1" stop-color="{base}"/>
-    </radialGradient>
+    <pattern id="tex2" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0H9M0 0V9" stroke="{INK}" stroke-width=".5" stroke-opacity=".4"/><circle cx="4.5" cy="4.5" r=".9" fill="{INK}" fill-opacity=".7"/>
+    </pattern>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="{light}"/><stop offset="1" stop-color="{base}"/></radialGradient>
+    <g id="q">{''.join(q.out)}</g>
+    <g id="half"><use href="#q"/><use href="#q" transform="translate({W} 0) scale(-1 1)"/>{''.join(top.out)}</g>
   </defs>
-  <rect width="{W}" height="{H}" rx="14" fill="#fffdf7"/>
-  <rect x="11" y="11" width="{W - 22}" height="{H - 22}" rx="7" fill="url(#glow)"/>
-  <rect x="11" y="11" width="{W - 22}" height="{H - 22}" rx="7" fill="url(#lat)"/>
-  <rect x="11" y="11" width="{W - 22}" height="{H - 22}" rx="7" fill="url(#ros)"/>
-  <rect x="18" y="18" width="{W - 36}" height="{H - 36}" rx="5" fill="none" stroke="{INK}" stroke-width="1.8"/>
-  <rect x="22.5" y="22.5" width="{W - 45}" height="{H - 45}" rx="3" fill="none" stroke="{INK}" stroke-width=".8"/>
-  <g fill="none" stroke="{INK}" stroke-width=".9" stroke-opacity=".9">{arches}{arches_b}{arches_l}{arches_r}</g>
-  {''.join(f'<circle cx="{x}" cy="{y}" r="15" fill="{base}" stroke="{INK}" stroke-width="1.2"/>' + pip(n, x, y, 17, r) for n, x, y, r in corners)}
-  {small_medal(86, 0)}{small_medal(H - 86, 180)}
-  <g transform="translate({cx} {cy})">
-    <ellipse rx="52" ry="58" fill="{base}" stroke="{INK}" stroke-width="2"/>
-    <ellipse rx="46" ry="52" fill="none" stroke="{INK}" stroke-width=".9"/>
-    <g fill="{INK}">{''.join(f'<circle cx="{round(49 * __import__("math").cos(a / 18 * 3.14159), 2)}" cy="{round(55 * __import__("math").sin(a / 18 * 3.14159), 2)}" r="1.3"/>' for a in range(36))}</g>
-    <g stroke="{INK}" stroke-width="3" stroke-linecap="round">
-      <path d="M-26 34L18 -6"/><path d="M26 34L-18 -6"/>
-    </g>
-    <g fill="{INK}"><rect x="-31" y="30" width="11" height="5" rx="1.5" transform="rotate(-42 -26 33)"/>
-      <rect x="20" y="30" width="11" height="5" rx="1.5" transform="rotate(42 26 33)"/></g>
-    <path d="M-24 -6L-28 -34L-13 -20L0 -40L13 -20L28 -34L24 -6Z" fill="{INK}"/>
-    <rect x="-25" y="-8" width="50" height="7" rx="2" fill="{INK}"/>
-    <g fill="{base}"><circle cx="0" cy="-23" r="3"/><circle cx="-14" cy="-14" r="2"/><circle cx="14" cy="-14" r="2"/>
-      <rect x="-21" y="-6.3" width="42" height="3.6" rx="1.2" opacity=".55"/></g>
-    <g fill="{INK}"><circle cx="-28" cy="-36" r="2.6"/><circle cx="0" cy="-42.5" r="3"/><circle cx="28" cy="-36" r="2.6"/></g>
-    <circle cy="22" r="13" fill="{INK}"/>
-    <g fill="{base}" opacity=".35">{''.join(f'<circle cx="{dx}" cy="{22 + dy}" r="1.5"/>' for dx, dy in [(-5, -5), (0, -7), (5, -5), (-7, 0), (-2, -1), (3, -1), (8, 1), (-5, 5), (0, 5), (5, 6)])}</g>
-  </g>
+  <rect width="{W}" height="{H}" rx="26" fill="#fffdf6"/>
+  <rect x="20" y="20" width="{W - 40}" height="{H - 40}" rx="12" fill="url(#glow)"/>
+  <rect x="40" y="28" width="{W - 80}" height="12" fill="url(#ropeH)"/>
+  <rect x="40" y="{H - 40}" width="{W - 80}" height="12" fill="url(#ropeH)"/>
+  <rect x="28" y="40" width="12" height="{H - 80}" fill="url(#ropeV)"/>
+  <rect x="{W - 40}" y="40" width="12" height="{H - 80}" fill="url(#ropeV)"/>
+  <rect x="25" y="25" width="{W - 50}" height="{H - 50}" rx="9" fill="none" stroke="{INK}" stroke-width="1.2"/>
+  <rect x="44" y="44" width="{W - 88}" height="{H - 88}" rx="6" fill="{base}" stroke="{INK}" stroke-width="2.4"/>
+  <rect x="60" y="60" width="{W - 120}" height="{H - 120}" rx="4" fill="url(#tex)"/>
+  {lace(base)}
+  <use href="#half"/>
+  <use href="#half" transform="rotate(180 {CX} {CY})"/>
+  {''.join(m.out)}
 </svg>
 '''
 
 
-for color in COLORS:
-    (ROOT / f'assets/card-back-{color}.svg').write_text(back(color), encoding='utf8')
-    print(f'assets/card-back-{color}.svg')
+if __name__ == '__main__':
+    for color in COLORS:
+        (ROOT / f'assets/card-back-{color}.svg').write_text(back(color), encoding='utf8')
+        for suit in SUITS:
+            (ROOT / f'assets/card-back-{color}-{suit}.svg').write_text(back(color, suit), encoding='utf8')
+    print('10 card backs written to assets/')

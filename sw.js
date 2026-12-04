@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so KOG works on the course with no signal.
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'kog-v162';
+const VERSION = 'kog-v163';
 const SHELL = [
   './',
   './index.html',
@@ -27,6 +27,14 @@ const SHELL = [
   './assets/neon-suits.webp',
   './assets/card-back-black.svg',
   './assets/card-back-red.svg',
+  './assets/card-back-black-spades.svg',
+  './assets/card-back-black-hearts.svg',
+  './assets/card-back-black-clubs.svg',
+  './assets/card-back-black-diamonds.svg',
+  './assets/card-back-red-spades.svg',
+  './assets/card-back-red-hearts.svg',
+  './assets/card-back-red-clubs.svg',
+  './assets/card-back-red-diamonds.svg',
   './assets/neon-left.webp',
   './assets/neon-right.webp',
   './assets/cards/king-spades.webp',

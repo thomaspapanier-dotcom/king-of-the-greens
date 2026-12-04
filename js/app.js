@@ -2180,7 +2180,7 @@ function viewCards() {
         ? `<button class="cc-card up" data-action="cc-open" data-id="${id}" aria-label="${cardLabel(id)}"><img src="${cardFor(ruler, look, suit)}" alt="" draggable="false"></button>`
         : `<button class="cc-card down${ui.ccPeek?.has(id) ? ' peek' : ''}" data-action="cc-peek" data-id="${id}" aria-pressed="${!!ui.ccPeek?.has(id)}" aria-label="${cardLabel(id)}: locked. Play someone with this card to unlock it.">
             <span class="cc-inner">
-              <img class="cc-back" src="assets/card-back-${ruler === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false">
+              <img class="cc-back" src="assets/card-back-${ruler === 'queen' ? 'red' : 'black'}-${suit}.svg" alt="" draggable="false">
               <span class="cc-front"><img src="${cardFor(ruler, look, suit)}" alt="" draggable="false" loading="lazy"><span class="cc-lock">${ICON.lock}<b>Locked</b></span></span>
             </span>
           </button>`;
