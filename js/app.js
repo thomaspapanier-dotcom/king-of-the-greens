@@ -2383,8 +2383,8 @@ function viewOnboard() {
   } else if (ob.step === 'deck') {
     const pick = ([v, n]) => `<button class="ob-deck${ob.deck === v ? ' on' : ''}" data-action="ob-deck" data-v="${v}"><img src="${cardFor(ruler, v, 'hearts')}" alt="" draggable="false"><b>${Ruler} ${n}</b></button>`;
     body = `${back('ruler')}<h1>Choose your deck</h1>
-      <p class="ob-sub">Three looks for your ${Ruler}s. It’s the same game whichever you pick.</p>
-      <div class="ob-decks">${TN.TONES.map(pick).join('')}</div>
+      <p class="ob-sub">${TN.looksFor(ruler).length === 4 ? 'Four' : 'Three'} looks for your ${Ruler}s. It’s the same game whichever you pick.</p>
+      <div class="ob-decks${TN.looksFor(ruler).length === 4 ? ' four' : ''}">${TN.looksFor(ruler).map(pick).join('')}</div>
       <p class="muted small ob-note">*You can change your deck at any time.</p>`;
   } else {
     const pick = (s) => `<button class="ob-house" data-action="ob-house" data-v="${s}"><img src="${cardFor(ruler, ob.deck, s)}" alt="" draggable="false"><b>${SUIT_NAME[s]}</b></button>`;
@@ -2498,7 +2498,7 @@ function viewChallenges() {
     <section class="ch-sheet card-sheet" role="dialog" aria-label="${rulerWord()} of ${ui.cardOpen}" data-action="ch-stay">
       <div class="ch-grab" aria-hidden="true"></div>
       <img class="card-big" src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`)}" alt="${rulerWord()} of ${ui.cardOpen}" draggable="false">
-      <div class="card-looks" role="group" aria-label="Look">${TN.TONES.map(([v]) => `<button class="card-look" data-action="king-tone" data-v="${v}" aria-pressed="${TN.currentTone() === v}"><img src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`, v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`).join('')}</div>
+      <div class="card-looks${TN.looksFor().length === 4 ? ' four' : ''}" role="group" aria-label="Look">${TN.looksFor().map(([v]) => `<button class="card-look" data-action="king-tone" data-v="${v}" aria-pressed="${TN.currentTone() === v}"><img src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`, v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`).join('')}</div>
       <p class="muted small">Picking a look changes all four ${rulerWord()}s, and their badges and banners as that art comes in.</p>
       <button class="btn primary wide" data-action="ch-close">Close</button>
     </section>
@@ -2538,7 +2538,7 @@ function versionPicker(ch) {
     return `<button class="ver-opt" data-action="art-pick" data-v="${v}" data-id="${ch.id}" aria-pressed="${cur === v}" ${ready ? '' : 'disabled'}>
       <img src="${ready ? TN.art(banner, v) : banner}" alt="" draggable="false"><span>${TN.lookName(v)}</span>${ready ? '' : '<small>coming soon</small>'}</button>`;
   };
-  return `<div class="ver-pick"><div class="ver-head">Wear it as</div><div class="ver-opts">${TN.TONES.map(opt).join('')}</div>
+  return `<div class="ver-pick"><div class="ver-head">Wear it as</div><div class="ver-opts${TN.looksFor().length === 4 ? ' four' : ''}">${TN.looksFor().map(opt).join('')}</div>
     <p class="muted small">Unlock it once and it’s yours in every ${rulerWord()} version.</p></div>`;
 }
 
@@ -2833,8 +2833,8 @@ function kingLookSettings() {
   const opt = ([v]) => `<button class="seg-opt look-opt" data-action="king-tone" data-v="${v}" aria-pressed="${t === v}"><img src="${TN.art('assets/cards/king-spades.webp', v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`;
   return `<div class="section-head"><h2>How your ${rulerWord()}s look</h2></div>
     <section class="card look-card">
-      <div class="seg-wide look-opts" role="group" aria-label="How your Kings look">${TN.TONES.map(opt).join('')}</div>
-      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. Only their skin changes; everything else in the art stays the same. ${t === 'white' ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
+      <div class="seg-wide look-opts" role="group" aria-label="How your ${rulerWord()}s look">${TN.looksFor().map(opt).join('')}</div>
+      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Only their skin changes; everything else in the art stays the same.'} ${t === 'white' ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
     </section>`;
 }
 

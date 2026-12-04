@@ -1916,3 +1916,8 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-opencard { margin: 12px 0 4px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(245, 215, 110, 0.45); background: rgba(245, 215, 110, 0.06); }
 .lb-opencard b { color: #f5d76e; }
 .lb-opencard p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+
+/* Queens have a fourth look (v4) */
+.ob-decks.four, .card-looks.four, .ver-opts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ob-decks.four .ob-deck { padding: 6px; }
+.ob-decks.four .ob-deck b { font-size: 12.5px; }

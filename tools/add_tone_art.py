@@ -19,12 +19,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = pathlib.Path(r'C:/Users/thoma/OneDrive/Desktop/KOG Images')
 KEEP = ROOT / 'assets/originals/tones'
 KEEP.mkdir(parents=True, exist_ok=True)
-TONES = ('brown', 'black')
-NAME = re.compile(r'(queen-)?(king-(?:spades|hearts|clubs|diamonds)|(?:spades|hearts|clubs|diamonds)|badge-[a-z0-9-]+?|banner-[a-z0-9-]+?)(?:-(brown|black))?')
+TONES = ('brown', 'black')  # King and Queen looks
+QTONES = TONES + ('eastasian',)  # Queen v4 is Queens only
+NAME = re.compile(r'(queen-)?(king-(?:spades|hearts|clubs|diamonds)|(?:spades|hearts|clubs|diamonds)|badge-[a-z0-9-]+?|banner-[a-z0-9-]+?)(?:-(brown|black|eastasian))?')
 
 # A file in "Generated" wins over one with the same name in the main folder (e.g. the picked Queen cards).
 found = {}
-for folder in (SRC, SRC / 'Generated'):
+for folder in (SRC, SRC / 'Generated', SRC / 'Generated/queen-cards-v4'):
     if folder.exists():
         for f in sorted(folder.glob('*.png')):
             found[f.name] = f
@@ -37,6 +38,8 @@ if True:
         queen, name, tone = m.groups()
         if queen and name.startswith('king-'):
             continue
+        if tone == 'eastasian' and not queen:
+            continue  # Kings don't have v4
         if not queen and not tone:
             continue  # an original: tools/add_challenge_art.py handles those
         is_card = queen and name in ('spades', 'hearts', 'clubs', 'diamonds') or name.startswith('king-')
@@ -90,13 +93,13 @@ toned = {t: sorted(strip(k, t) for k in keys(f'cards/king-*-{t}.webp') + keys(f'
 # Queen art, keyed by the King picture it stands in for ('challenges/banner-north', 'cards/king-spades')
 to_king = lambda k: k.replace('challenges/queen-', 'challenges/').replace('cards/queen-', 'cards/king-')
 queened = {
-    'white': sorted(to_king(k) for k in keys('cards/queen-*.webp') + keys('challenges/queen-*.webp') if not re.search(r'-(brown|black)$', k)),
-    **{t: sorted(to_king(strip(k, t)) for k in keys(f'cards/queen-*-{t}.webp') + keys(f'challenges/queen-*-{t}.webp')) for t in TONES},
+    'white': sorted(to_king(k) for k in keys('cards/queen-*.webp') + keys('challenges/queen-*.webp') if not re.search(r'-(brown|black|eastasian)$', k)),
+    **{t: sorted(to_king(strip(k, t)) for k in keys(f'cards/queen-*-{t}.webp') + keys(f'challenges/queen-*-{t}.webp')) for t in QTONES},
 }
 js = (ROOT / 'js/tones.js').read_text(encoding='utf8')
 for t in TONES:
     js = re.sub(rf"  {t}: new Set\(\[.*?\]\),", f"  {t}: new Set([{', '.join(repr(k) for k in toned[t])}]),", js, count=1, flags=re.S)
-qblock = 'export const QUEENED = {\n' + ''.join(f"  {t}: new Set([{', '.join(repr(k) for k in queened[t])}]),\n" for t in ('white', *TONES)) + '};'
+qblock = 'export const QUEENED = {\n' + ''.join(f"  {t}: new Set([{', '.join(repr(k) for k in queened[t])}]),\n" for t in ('white', *QTONES)) + '};'
 js = re.sub(r'export const QUEENED = \{.*?\n\};', qblock, js, flags=re.S)
 (ROOT / 'js/tones.js').write_text(js, encoding='utf8')
 
