@@ -27,9 +27,10 @@ The website can keep running for friends who already use it.
 
 ## 2. What you'll need to do (only you can)
 
-1. **Join the Apple Developer Program: $99 a year.** Do this first; everything else waits on it.
-   - **As a person:** quickest, about a day. The App Store shows your own name as the seller.
-   - **As a company:** the App Store shows the company name (for example 2Cozy Co, if that's the company you'd sell under). It needs a free **D-U-N-S number** for the company, which can take 1–2 weeks. Start early if you go this way.
+1. **Join the Apple Developer Program: $99 a year, as yourself** (decided December 4, 2026). Do this first; everything else waits on it.
+   - Easiest on your iPhone: install Apple's free **Apple Developer** app, sign in with your Apple ID (it needs two-factor sign-in turned on), tap **Account → Enroll Now**, and follow the steps. Use your legal name exactly as on your ID.
+   - Pay the $99 in the app. Approval usually takes a day or two, and Apple emails you.
+   - The App Store will show your own name as the seller. If you form a company later, Apple can move the account over to it.
 2. **Get a way to build iPhone apps.** Apple only lets iPhone apps be built on a Mac (with its free Xcode program). This computer is Windows, so pick one:
    - **A Mac mini** (about $600 new, less refurbished). This is the most reliable choice: I can build, test and send updates from it directly. **Recommended.**
    - **A cloud build service** (for example Codemagic, free for small use): the app is built on a Mac in the cloud. This is cheaper, but slower to fix problems and harder to test the camera feature.
@@ -112,7 +113,7 @@ This is the hardest and least certain piece, so it's **built first, as a test, i
 
 | When | What |
 |---|---|
-| **December 2026** | You: join the Apple Developer Program and pick a Mac mini or cloud builds. Me: finish the game rules and help switch on accounts (Supabase). |
+| **December 2026** | You: join the Apple Developer Program (as yourself) and pick a Mac mini or cloud builds. Me: finish the game rules and help switch on accounts (Supabase). |
 | **January 2027** | The app shell running on your iPhone through TestFlight. Sign in with Apple. **Zero the hole test**: does it measure well enough? |
 | **February 2027** | Subscription and free trial (in Apple's test mode). Founding 500. Delete account. Push notifications. Ranked matches over live sync. Privacy policy and support pages. |
 | **March 2027** | Beta with friends on TestFlight (Apple does a quick check before outside testers can join). Fix what they find. Listing, screenshots, demo account. **Send to Apple by March 31.** |
@@ -137,7 +138,7 @@ This is the hardest and least certain piece, so it's **built first, as a test, i
 
 ## 8. To decide
 
-1. **Join Apple as yourself or as a company?** (Company: start the D-U-N-S number now.)
+1. ~~Join Apple as yourself or as a company?~~ **Decided: as yourself.**
 2. **Mac mini or cloud builds?** (Recommended: Mac mini.)
 3. **Google Play too?** The same Capacitor app can build for Android ($25 once). Launch both together, or iPhone first?
 4. **Countries:** the US only at launch, or everywhere Apple sells?
