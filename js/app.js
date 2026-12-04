@@ -14,6 +14,7 @@ import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
 import * as CH from './challenges.js';
 import * as TN from './tones.js';
+import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards } from './leaderboards.js';
 
 // Per-device preferences (theme, sound).

@@ -469,11 +469,11 @@ input {
 .choice-title { font-size: 17px; font-weight: 750; margin-top: 10px; }
 .choice-sub { font-size: 13px; opacity: 0.8; }
 
-/* Ranked / Casual: a faint picture behind the words */
+/* Ranked / Casual: a faint picture behind the words (js/menuart.js picks one of two each visit) */
 .art-choice { position: relative; overflow: hidden; isolation: isolate; min-height: 150px; }
 .art-choice::before { content: ""; position: absolute; inset: 0; z-index: -1; background-repeat: no-repeat; pointer-events: none; }
-.art-ranked::before { background-image: url("../assets/menu-ranked.webp"); background-size: cover; background-position: center 35%; opacity: 0.22; }
-.art-casual::before { background-image: url("../assets/menu-casual.webp"); background-size: cover; background-position: center 40%; opacity: 0.22; }
+.art-ranked::before { background-image: var(--art-ranked); background-size: cover; background-position: center 35%; opacity: 0.22; }
+.art-casual::before { background-image: var(--art-casual); background-size: cover; background-position: center 40%; opacity: 0.22; }
 .art-choice .choice-ico, .art-choice .choice-title, .art-choice .choice-sub { text-shadow: 0 1px 2px color-mix(in srgb, var(--surface) 60%, transparent); }
 .art-ranked .choice-title, .art-ranked .choice-sub { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
 .modes { grid-template-columns: 1fr; }
@@ -502,18 +502,18 @@ input {
 .choice.wide-choice .choice-sub { opacity: 0.85; }
 .choice-fine { font-size: 10.5px; opacity: 0.65; margin-top: 3px; font-style: italic; }
 .choice-ico.ico-red { background: color-mix(in srgb, #e03131 14%, transparent); color: #e03131; }
-/* Quickplay: faint compass-rose green behind the words */
+/* Compass Putt: a faint compass-rose green behind the words (two pictures, one picked each visit) */
 .quick-choice { position: relative; overflow: hidden; isolation: isolate; }
-.compass-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("../assets/quickplay-compass.webp") center 55% / cover no-repeat; opacity: 0.3; }
+.compass-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--art-compass) center 50% / cover no-repeat; opacity: 0.3; }
 .modes .choice { min-height: 132px; }
 
 /* Ranked mode boxes: faint pictures behind the words */
 .choice.art-mode { position: relative; overflow: hidden; isolation: isolate; }
 .mode-art { position: absolute; z-index: -1; pointer-events: none; }
-.mode-art.duos-banner { inset: 0; background: url("../assets/duos-banner.webp") center 45% / cover no-repeat; opacity: 0.28; }
-.mode-art.h2h-banner { inset: 0; background: url("../assets/h2h-banner.webp") center 40% / cover no-repeat; opacity: 0.28; }
-.mode-art.casual-h2h { inset: 0; background: url("../assets/casual-h2h.webp") center 38% / cover no-repeat; opacity: 0.28; }
-.mode-art.casual-duos { inset: 0; background: url("../assets/casual-duos.webp") center 45% / cover no-repeat; opacity: 0.28; }
+.mode-art.duos-banner { inset: 0; background: var(--art-ranked-duos) center 50% / cover no-repeat; opacity: 0.28; }
+.mode-art.h2h-banner { inset: 0; background: var(--art-ranked-h2h) center 50% / cover no-repeat; opacity: 0.28; }
+.mode-art.casual-h2h { inset: 0; background: var(--art-casual-h2h) center 50% / cover no-repeat; opacity: 0.28; }
+.mode-art.casual-duos { inset: 0; background: var(--art-casual-duos) center 50% / cover no-repeat; opacity: 0.28; }
 
 /* Opening splash: the Kings crest pops up, the title fades in, then it all fades away (~3.8s).
    Pure CSS so it works even before the app's code loads; a tap skips it. */
@@ -1716,9 +1716,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .marker-x::before { transform: translate(-50%, -50%) rotate(45deg); }
 .marker-x::after { transform: translate(-50%, -50%) rotate(-45deg); }
 
-/* Alternate games: K.O.G. Remix (coming soon), the four Kings faint behind the words */
+/* Alternate games: K.O.G. Remix (coming soon), a Remix picture faint behind the words */
 .remix-choice { position: relative; overflow: hidden; isolation: isolate; }
-.remix-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("../assets/four-kings.webp") center 35% / cover no-repeat; opacity: 0.3; }
+.remix-scene { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--art-remix) center 50% / cover no-repeat; opacity: 0.3; }
 
 /* Phones are narrower than the background picture: show its full width (so no King or Queen at the edge
    gets cut off) and continue its sunset sky above and its grass below. */

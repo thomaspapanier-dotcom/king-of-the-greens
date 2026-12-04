@@ -6,6 +6,7 @@ import { rankBadge } from './badges.js';
 import { badgeHtml, bannerClass } from './flair.js';
 import * as CH from './challenges.js';
 import * as TN from './tones.js';
+import { menuArt } from './menuart.js';
 import { kingdomName as KINGDOM_NAME } from './kingdoms.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -349,8 +350,8 @@ function slides1v1() {
     {
       title: 'Start a ranked match', text: `On the practice green, open <b>KOG Ranked → Head-to-Head</b> and invite ${friend.tag}.`,
       screen: `${mkTop('KOG Ranked')}
-        <div class="mk-mode on"><img src="assets/h2h-banner.webp" alt="">${tap}<b>Head-to-Head</b></div>
-        <div class="mk-mode"><img src="assets/duos-banner.webp" alt=""><b>Duos · 2 v 2</b></div>
+        <div class="mk-mode on"><img src="${menuArt('ranked-h2h')}" alt="">${tap}<b>Head-to-Head</b></div>
+        <div class="mk-mode"><img src="${menuArt('ranked-duos')}" alt=""><b>Duos · 2 v 2</b></div>
         <div class="mk-sheet"><div class="mk-grab"></div><b>Invite to a ranked match</b>
           <div class="mk-input search">🔍 mcc</div>
           <div class="mk-row">${plate(friend, { badge: 18, ball: 13 })}<span class="mk-pill">Invite${tap}</span></div></div>`,
