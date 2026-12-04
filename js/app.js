@@ -2243,6 +2243,22 @@ function viewWinBalls() {
 // ---------- first open: account, Ruler, deck and House ----------
 // Beta: nothing is locked in. Settings → "Start setup over" runs it again.
 const SUIT_NAME = { spades: 'Spades', hearts: 'Hearts', clubs: 'Clubs', diamonds: 'Diamonds' };
+/** Each ruler's legend: who they are, told from their card. The same for every look (v1 to v4). */
+const LEGEND = {
+  king: {
+    spades: 'They say the King of Spades has never hurried a putt in his life. He reads a green the way his grandfather taught him: slowly, in silence, one hand in his pocket, as if the hole will wait for him. It always does. Kings sworn to Spades win quietly, and expect to.',
+    hearts: 'It’s said the King of Hearts can hear his own heartbeat over a roaring crowd, and putts in the space between two beats. He’s on the green before sunrise and the last to leave it. Kings sworn to Hearts play every putt like it’s for the title.',
+    clubs: 'Nobody has ever seen the King of Clubs in a hurry. He crouches, sips his iced coffee, squints down the line, and somehow the ball always finds the cup, as if the green just likes him. Kings sworn to Clubs play loose, laugh often, and win anyway.',
+    diamonds: 'The King of Diamonds skated onto the green like he owned it, and by sundown he did. He talks the whole round and backs up every word, chain swinging as the ball drops. Kings sworn to Diamonds were made under pressure, and it shows.',
+  },
+  queen: {
+    spades: 'The Queen of Spades runs the club, and everyone knows it. She has read the green, the wind and you before you finish your practice stroke, and she’s already three moves ahead. Queens sworn to Spades never raise their voice. They don’t have to.',
+    hearts: 'The Queen of Hearts hates losing more than she loves winning, and she has done very little losing. She crouches over every putt like it owes her something, then knocks it in without blinking. The rose in her visor is the only soft thing about her game. Queens sworn to Hearts never concede a putt.',
+    clubs: 'The Queen of Clubs will pour you a lemonade, compliment your stroke and then beat you by four. She learned on old wooden putters and still swears they roll truer. Queens sworn to Clubs win with a smile, and you’ll thank them for it.',
+    diamonds: 'The Queen of Diamonds walks every green like a runway, and she’s filming, because she already knows how this ends. Every putt is a highlight; every miss somehow ends up on someone else’s reel. Queens sworn to Diamonds don’t chase the spotlight. It follows them.',
+  },
+};
+const legendOf = (suit) => LEGEND[TN.currentRuler() === 'queen' ? 'queen' : 'king'][suit] || '';
 const DECK_SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
 const cardFor = (ruler, deck, suit) => TN.art(`assets/cards/king-${suit}.webp`, deck, ruler);
 /** Your card (Ruler + deck + House), shown in Settings. */
@@ -2735,6 +2751,7 @@ function viewChallenges() {
       <div class="ch-grab" aria-hidden="true"></div>
       <img class="card-big" src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`)}" alt="${rulerWord()} of ${ui.cardOpen}" draggable="false">
       <div class="card-looks${TN.looksFor().length === 4 ? ' four' : ''}" role="group" aria-label="Look">${TN.looksFor().map(([v]) => `<button class="card-look" data-action="king-tone" data-v="${v}" aria-pressed="${TN.currentTone() === v}"><img src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`, v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`).join('')}</div>
+      <p class="legend">${legendOf(ui.cardOpen)}</p>
       <p class="muted small">Picking a look changes all four ${rulerWord()}s, and their badges and banners as that art comes in.</p>
       <button class="btn primary wide" data-action="ch-close">Close</button>
     </section>
@@ -3082,6 +3099,7 @@ function viewSettings() {
     <section class="card ruler-card">
       <span class="ruler-pic"><img src="${myCard()}" alt="" draggable="false">${sworn().sworn ? '<span class="sworn-seal" title="Sworn">✦</span>' : ''}</span>
       <div><b>${rulerWord()} · House of ${SUIT_NAME[getPref('kog.house', 'spades')]}</b>
+      <p class="legend">${legendOf(getPref('kog.house', 'spades'))}</p>
       <span class="muted small">Your Ruler and House are set when you join. Beta: you can start the setup over to try the other choices. Picking a different House starts your days over, and once you’re Sworn there’s a ${SWITCH_WAIT_DAYS}-day wait.</span>
       <button class="btn small-btn" data-action="ob-restart">Start setup over (beta)</button></div>
     </section>

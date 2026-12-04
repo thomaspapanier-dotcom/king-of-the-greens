@@ -112,6 +112,7 @@ These four rules are enough to make any House challenge safe, so we can be as cr
 - **Earned stays earned.** A card that turned face up is saved, so switching later never takes it away.
 - Players from before this start at day 0, and their own card went back face down.
 - **The House Loyalty challenges are in the app** (Challenges → House Loyalty, your own House's five first): each House has five of its own, so 20 in all. They're earned for real from your days, and saved: if a missed 120-day period starts your days over, or you switch House, your badges and banners stay. Their art is being made in ChatGPT (prompts in [CHALLENGE-PROMPTS.md](CHALLENGE-PROMPTS.md)).
+- **Every ruler has a legend** (`LEGEND` in js/app.js): two or three sentences about who that King or Queen is, told from their card's outfit and pose, ending with a line about the House. It shows on the ruler card in Settings and on the big card view, and is the same for every look.
 - Not built yet: House challenges counting only Sworn opponents. It needs accounts and ranked play, and the dates live on the phone until then.
 
 ### House Loyalty badges

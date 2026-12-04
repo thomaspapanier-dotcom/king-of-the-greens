@@ -1687,7 +1687,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ob-confirm img { width: 120px; aspect-ratio: 2 / 3; border-radius: 10px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55); }
 .ob-confirm h2 { margin: 0; font: 800 22px/1.2 Georgia, serif; color: #f5d76e; }
 .ob-confirm p { margin: 0; }
-.ruler-card { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; }
+.ruler-card { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; }
 .ruler-card img { width: 64px; aspect-ratio: 2 / 3; border-radius: 6px; }
 .ruler-card > div { display: grid; gap: 6px; justify-items: start; }
 
@@ -2086,3 +2086,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ruler-pic { position: relative; display: block; flex: none; }
 .ruler-pic .sworn-seal { position: absolute; right: -6px; bottom: -6px; }
 .ob-warn { padding: 8px 10px; border-radius: 10px; background: rgba(201, 162, 39, 0.12); border: 1px solid rgba(201, 162, 39, 0.45); }
+
+/* A ruler's legend, on the ruler card and the big card view. */
+.legend { margin: 6px 0 8px; font-style: italic; font-size: 14px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
