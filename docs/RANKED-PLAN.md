@@ -72,5 +72,5 @@ Diamond players who don't play a ranked match for 4 weeks start losing a little 
 1. Supabase project, sign-in, unique gamertags, profiles with photos. Live sync is already built.
 2. Ranked matches over live sync with mutual confirmation, plus the server-side rating update using `js/ranked.js`.
 3. Location check-in and the LFG feed with filters, booking, locking and penalties.
-4. Native app (Capacitor) for push notifications, background location, contacts and the App Store. This needs the Apple Developer Program ($99/yr).
+4. Native app (Capacitor) for push notifications, background location, contacts and the App Store. This needs the Apple Developer Program ($99/yr). Full plan and timeline: [APP-STORE-PLAN.md](APP-STORE-PLAN.md).
 5. Identity verification for the check mark, paid renames, green-difficulty ratings.
