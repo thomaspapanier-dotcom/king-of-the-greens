@@ -5,7 +5,7 @@ Looks in the KOG Images folder and its "Generated" folder (where tools/make_art_
   queen-<suit>.png, queen-<suit>-<tone>.png  ->  assets/cards/queen-<suit>[-<tone>].webp
   badge-<id>-<tone>.png, banner-<id>-<tone>.png               (Kings in Brown or Black)
   queen-badge-<id>[-<tone>].png, queen-banner-<id>[-<tone>].png  (Queens in White, Brown or Black)
-where <tone> is brown or black. Converts them like the originals, keeps the PNGs in assets/originals/tones,
+where <tone> is brown, black or eastasian. (The realistic Kings come in with tools/add_real_kings.py.) Converts them like the originals, keeps the PNGs in assets/originals/tones,
 rewrites the lists in js/tones.js from what's on disk, lists the files in sw.js and bumps its version.
 Run: python tools/add_tone_art.py
 """
@@ -19,8 +19,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = pathlib.Path(r'C:/Users/thoma/OneDrive/Desktop/KOG Images')
 KEEP = ROOT / 'assets/originals/tones'
 KEEP.mkdir(parents=True, exist_ok=True)
-TONES = ('brown', 'black')  # King and Queen looks
-QTONES = TONES + ('eastasian',)  # Queen v4 is Queens only
+TONES = ('brown', 'black', 'eastasian')  # King and Queen looks v2, v3, v4
+QTONES = TONES
 NAME = re.compile(r'(queen-)?(king-(?:spades|hearts|clubs|diamonds)|(?:spades|hearts|clubs|diamonds)|badge-[a-z0-9-]+?|banner-[a-z0-9-]+?)(?:-(brown|black|eastasian))?')
 
 # A file in "Generated" wins over one with the same name in the main folder (e.g. the picked Queen cards).
@@ -38,8 +38,6 @@ if True:
         queen, name, tone = m.groups()
         if queen and name.startswith('king-'):
             continue
-        if tone == 'eastasian' and not queen:
-            continue  # Kings don't have v4
         if not queen and not tone:
             continue  # an original: tools/add_challenge_art.py handles those
         is_card = queen and name in ('spades', 'hearts', 'clubs', 'diamonds') or name.startswith('king-')
@@ -104,7 +102,7 @@ js = re.sub(r'export const QUEENED = \{.*?\n\};', qblock, js, flags=re.S)
 (ROOT / 'js/tones.js').write_text(js, encoding='utf8')
 
 sw = (ROOT / 'sw.js').read_text(encoding='utf8')
-sw = re.sub(r"  '\./assets/(?:cards|challenges)/(?:queen-[^']+|[^']+-(?:brown|black))\.webp',\r?\n", '', sw)
+sw = re.sub(r"  '\./assets/(?:cards|challenges)/(?:queen-[^']+|[^']+-(?:brown|black|eastasian))\.webp',\r?\n", '', sw)
 files = sorted({p for t in TONES for p in (f'{k}-{t}.webp' for k in toned[t])}
                | {k.replace('challenges/', 'challenges/queen-').replace('cards/king-', 'cards/queen-') + ('' if t == 'white' else f'-{t}') + '.webp'
                   for t in queened for k in queened[t]})

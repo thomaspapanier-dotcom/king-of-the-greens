@@ -2092,7 +2092,7 @@ const myCard = () => cardFor(TN.currentRuler(), TN.currentTone(), getPref('kog.h
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
 const cardId = (ruler, suit, look) => `${ruler}-${suit}-${look}`;
 const cardName = (ruler, suit) => `${ruler === 'queen' ? 'Queen' : 'King'} of ${SUIT_NAME[suit]}`;
-/** Every card there is: one row per look (Kings v1–v3, then Queens v1–v4), four suits each. */
+/** Every card there is: one row per look (Kings v1–v4, then Queens v1–v4), four suits each. */
 const cardRows = () => ['king', 'queen'].flatMap((ruler) => TN.looksFor(ruler).map(([look]) => ({ ruler, look })));
 const allCardIds = () => new Set(cardRows().flatMap(({ ruler, look }) => SUITS.map((s) => cardId(ruler, s, look))));
 const myCardId = () => cardId(TN.currentRuler(), getPref('kog.house', 'spades'), TN.currentTone());
@@ -2719,7 +2719,7 @@ function kingLookSettings() {
   return `<div class="section-head"><h2>How your ${rulerWord()}s look</h2></div>
     <section class="card look-card">
       <div class="seg-wide look-opts" role="group" aria-label="How your ${rulerWord()}s look">${TN.looksFor().map(opt).join('')}</div>
-      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Only their skin changes; everything else in the art stays the same.'} ${TN.lookReady(t) ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
+      <p class="muted small">Pick a look for the ${rulerWord()}s on the cards, badges and banners. ${TN.currentRuler() === 'queen' ? 'Each look is a different woman; her outfit, pose and scene stay the same.' : 'Each look is a different man; his outfit, pose and scene stay the same.'} ${TN.lookReady(t) ? '' : `The ${TN.lookName(t)} art is still being made, so pictures that aren’t ready yet show ${rulerWord()} v1 for now.`}</p>
     </section>`;
 }
 
@@ -3131,7 +3131,7 @@ const actions = {
   },
   'cp-ruler': (d) => {
     ui.cardPick.ruler = d.v;
-    if (!TN.looksFor(d.v).some(([v]) => v === ui.cardPick.look)) ui.cardPick.look = 'white'; // Kings have no v4
+    if (!TN.looksFor(d.v).some(([v]) => v === ui.cardPick.look)) ui.cardPick.look = 'white';
     render();
   },
   'cp-house': (d) => {
