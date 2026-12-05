@@ -4806,6 +4806,18 @@ if (SYNC) {
   poll();
 }
 
+// A conquest picture missing in your deck shows the same picture from another deck instead of a broken image: first
+// its v1 version, then the v1 King's. (The Claude app copy has a file limit, so it only carries some decks' pictures.)
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  const src = img.getAttribute('src') || '';
+  if (!src.includes('assets/challenges/')) return;
+  let next = src.replace(/-(brown|black|eastasian)\.webp$/, '.webp');
+  if (next === src) next = src.replace('assets/challenges/queen-', 'assets/challenges/');
+  if (next !== src) img.src = next;
+}, true);
+
 // Offline support where the host allows service workers (not inside a claude.ai preview).
 try {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
