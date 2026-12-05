@@ -518,7 +518,6 @@ function viewHome() {
           <span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span>
         </button>
         <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Conquests">
-          <img class="challenges-art" src="assets/neon-suits.webp" alt="" draggable="false">
           <span class="sq-label">Conquests</span>
           <span class="sq-count">${loyaltyEarned().size} of ${CH.CHALLENGES.length} unlocked</span>
         </button>
@@ -4320,7 +4319,7 @@ document.addEventListener('click', (e) => {
   const fn = actions[el.dataset.action];
   if (!fn) return;
   // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
-  if (el.matches('.art-choice, .choice.art-mode, .lb-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 2500), pop: popArt(el) };
     return;
   }
