@@ -2189,6 +2189,13 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
 .q-word { display: inline-block; }
+/* iPhone Safari doesn't carry the title's gold through to letters in their own box (the crowned K, the crossed-out
+   King), so they'd go see-through; give each its own copy of the gold. */
+.hero-title .t-crowned, .hero-title .q-king {
+  background: linear-gradient(180deg, #fff6c9 0%, #f5d76e 45%, #c9961d 100%); -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.hero-title .q-queen .t-crowned { background: none; color: inherit; } /* the Q of the lipstick Queen stays red */
 .q-queen .t-crown { width: 0.68em; bottom: 80%; transform: translateX(-40%) rotate(-16deg); }
 .t-greens {
   background: linear-gradient(180deg, #e9ffc9 0%, #8fe07f 42%, #33a852 100%); -webkit-background-clip: text; background-clip: text;
