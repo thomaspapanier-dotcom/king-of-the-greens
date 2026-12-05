@@ -2228,8 +2228,16 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   justify-content: flex-end; gap: 1px; padding: 8px 14px 7px;
   background: linear-gradient(to bottom, rgba(10, 6, 3, 0) 40%, rgba(10, 6, 3, 0.6) 70%, rgba(8, 5, 2, 0.9) 100%),
     url('../assets/leaderboards-banner.webp') center / cover no-repeat, #0b0b0b;
-  border: 2px solid #e9c46a;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(240, 180, 80, 0.45), inset 0 0 0 1px rgba(255, 236, 180, 0.35);
+  border: 1px solid #fff4dc;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 -2px 12px rgba(224, 24, 47, 0.45);
+}
+/* The rim matches the word: card red along the top fading to black along the bottom, with a thin white edge
+   outside it (the border) so the black half still shows against the dark page. */
+.home .choice.wide-choice.lb-choice::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; padding: 4px; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  background: linear-gradient(180deg, #e0182f 0%, #d4142c 30%, #121212 62%, #121212 100%);
 }
 /* "LEADERBOARDS": all full capitals, red on top fading to black underneath, over a white-ink outline. iPhone Safari
    won't draw a shadow filter around faded (clipped) letters, so the outline is a second copy of the word behind it,
