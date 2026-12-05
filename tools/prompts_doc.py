@@ -49,33 +49,15 @@ out = []
 add = out.append
 add('# Challenge art: prompts for ChatGPT')
 add('')
-add('Each challenge gets a **badge** (square) and a **banner** (wide). Send these to ChatGPT in order:')
-add('the setup message first, then one batch at a time. Easy ones go fast; the higher the rarity, the more time ChatGPT should take.')
+add('Only the conquests that are still missing their badge and banner are listed here. Each one needs a **badge** (square) and a **banner** (wide).')
 add('')
 counts = {r: sum(1 for i in items if i['rarity'] == r) for r in ORDER}
-add(f'**Still to make:** {counts["common"]} Common, {counts["rare"]} Rare, {counts["very-rare"]} Very Rare, {counts["legendary"]} Legendary, {counts["impossible"]} Mythic ({len(items)} challenges, {2 * len(items)} images). {total - len(items)} of {total} challenges already have their art and aren’t listed here.')
+add(f'**Still to make:** {counts["common"]} Common, {counts["rare"]} Rare, {counts["very-rare"]} Very Rare, {counts["legendary"]} Legendary, {counts["impossible"]} Mythic ({len(items)} challenges, {2 * len(items)} images), easiest first.')
 add('')
 loyal = [i for i in items if i['section'] == 'House Loyalty']
 if loyal:
     add(f'**House Loyalty first ({len(loyal)} challenges, {2 * len(loyal)} images):** every House has its own five, for 30, 60, 90, 180 and 365 days Sworn. They come first below, from Common up to Mythic, then the other challenges that still need art.')
     add('')
-have = [i for i in all_items if i['id'] in done]
-add(f'**Already in the app ({len(have)}):** ' + ' · '.join(i['name'] for i in have))
-add('')
-add(f'**Still missing ({len(items)}):** everything below, easiest first.')
-add('')
-add('**Halfway point: switch up the fits.** Most of the art so far has the Kings in the same four shirts. Paste this into your ChatGPT chat once, before the next batch:')
-add('')
-add('```')
-add("OUTFITS: Switch up the Kings' fits from image to image. Keep each King's face, crown and personality, and keep every outfit suit-themed and true to his brand, but don't keep repeating the same four shirts. King of Spades (Royal Spade): cable-knit sweaters, cardigans, blazers, tweed vests, rugby shirts, pullovers with subtle spade argyle. King of Hearts (Heartbreak Golf Co.): mock necks, tour polos, quarter-zips, windbreakers and rain jackets in red, black and white with heart graphics. King of Diamonds (Dirty Diamond Ltd.): hoodies, varsity and bomber jackets, oversized tees, track jackets, bucket hats, loud diamond prints. King of Clubs (Clubs2Cozy): linen shirts, knit polos, cozy cardigans, overshirts, joggers and shorts in coastal colors with club or palm prints.")
-add('```')
-add('')
-add('**New rarity: Legendary.** If your ChatGPT chat already has the setup message, paste this once before the next batch:')
-add('')
-add('```')
-add('RARITY UPDATE: There is a new rarity between Very Rare and Mythic. LEGENDARY: lavish, one notch below Mythic. ' + TIER['legendary'][1][len('Lavish, one notch below Mythic. '):] + ' MYTHIC is now the very top and should be the most exotic, detailed art in the game: ' + TIER['impossible'][1][len('The most exotic, detailed art in the game. '):])
-add('```')
-add('')
 add('**Tips**')
 add('- Use one ChatGPT chat for everything, so it remembers the style and the Kings.')
 add('- When an image comes out right, save it with the file name shown (for example `badge-north.png`). Send them to me in groups and I’ll drop them into the app.')
@@ -83,7 +65,7 @@ add('- If one comes out wrong, reply with what to fix (for example "keep everyth
 add('')
 add('---')
 add('')
-add('## Step 1: setup message (send once, with images attached; skip it if your ChatGPT chat already has it)')
+add('## Step 1: setup message (only if you start a new ChatGPT chat; skip it if your chat already has it)')
 add('')
 add('Attach the 4 new King cards plus the emblem, logo and graphic images from the KOG Images folder, then send:')
 add('')
@@ -119,7 +101,7 @@ add('```')
 add('')
 step = 2
 loyal_ids = {i['id'] for i in loyal}
-for part, title in ((loyal, 'House Loyalty'), ([i for i in items if i['id'] not in loyal_ids], 'Other challenges')):
+for part, title in ((loyal, 'House Loyalty'), ([i for i in items if i['id'] not in loyal_ids], 'Missing art')):
   if not part:
     continue
   add('---')
@@ -167,14 +149,5 @@ for part, title in ((loyal, 'House Loyalty'), ([i for i in items if i['id'] not 
             add('')
         add('```')
         add('')
-add('---')
-add('')
-add('## Bonus: new pose for the King of Clubs')
-add('')
-add('The King of Spades, King of Diamonds and King of Clubs cards all lean cross-legged on a putter. Send this with the King of Clubs card attached:')
-add('')
-add('```')
-add('Redraw this King of Clubs playing card in exactly the same style, card layout, colors, outfit and face, but change his pose: he is crouched down behind a golf ball on the green, reading the putt, holding his putter up in front of one eye to plumb-bob the line. His iced coffee sits on the grass next to him and his sunglasses are still on his crown. Keep the beach, palm trees, sunset, flag and ball basket.')
-add('```')
 (root / 'docs/CHALLENGE-PROMPTS.md').write_text('\n'.join(out) + '\n', encoding='utf8')
 print(counts, step - 1)

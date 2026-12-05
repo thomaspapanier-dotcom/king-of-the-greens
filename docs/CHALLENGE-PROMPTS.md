@@ -1,25 +1,8 @@
 # Challenge art: prompts for ChatGPT
 
-Each challenge gets a **badge** (square) and a **banner** (wide). Send these to ChatGPT in order:
-the setup message first, then one batch at a time. Easy ones go fast; the higher the rarity, the more time ChatGPT should take.
+Only the conquests that are still missing their badge and banner are listed here. Each one needs a **badge** (square) and a **banner** (wide).
 
-**Still to make:** 14 Common, 14 Rare, 4 Very Rare, 4 Legendary, 3 Mythic (39 challenges, 78 images). 124 of 163 challenges already have their art and aren’t listed here.
-
-**Already in the app (124):** The North Remembers · West Coast, Best Coast · East Coast, Beast Coast · The Deep South · Never Lost · Built for This · Off the Record · The Bird with Big Wings · Birds of Prey · King of the Skies · Flawless Shawty · Dead Center · Long Live the King · Royal Flush · Triple Threat · Even Steven · Under the Radar · Seeing Red · Lights Out · Untouchable · Damage Control · Spotless · Clean Sheet · “I Might Be Him” · Himothy · Him. · Calculated. · Underdog · Giant Slayer · Faking. · From Way Downtown · Sharpshooter · Deadly Sniper · Iso · Not So Fast · Wire to Wire · Regicide · Comeback King · Ice Cold · Smooth Operator · Back from the Dead · Sudden Death · King Clutch · Two Is Better · Dynamic Duo · Full House · Pickup Game · Shoulder the Burden · I’ll Lead the Way · Follow Me to Victory · Goose & Maverick · We’re Gonna Win Forever · Scavenger · You Hit It, I’ll End It · Fresh Blood · Silver Lining · Heart of Gold · Platinum Plated · Diamond Hands · Putt Master · Hat Trick · Heater · Dynasty · Four of a Kind · Stranger Danger · New Faces · Social Butterfly · Royal Court · Triple Digits · Iron Man · Dawn Patrol · Crown Jewel · Worthy Opponent · Run the Gauntlet · Throne Breaker · Away Game · Fellow Traveler · A Long Way from Home · Foreign Soil · Ivy League · Southern Hospitality · Heartland · Desert Heat · Altitude Adjustment · Pacific Time · Coast to Coast · Defend the Throne · Kingdom Hopper · Realm Raider · The Conqueror · High King · Fifty Crowns · Field Trip · Birdwatcher · Flock Together · Bird Sanctuary · Par for the Course · Steady Eddie · Tap-In Machine · Middle Child · Long Distance Relationship · Eagle Scout · Greensreader · Master Gardener · Dress Code · Inner Circle · Old Money · Founder’s Portrait · Legacy · Heartbeat · Bleed Red · Heartbreaker · Heart of the House · Lionheart · Island Time · Golden Hour · Four-Leaf · Endless Summer · Paradise Found · Rough Cut · Iced Out · Made Under Pressure · Brilliant Cut · Priceless
-
-**Still missing (39):** everything below, easiest first.
-
-**Halfway point: switch up the fits.** Most of the art so far has the Kings in the same four shirts. Paste this into your ChatGPT chat once, before the next batch:
-
-```
-OUTFITS: Switch up the Kings' fits from image to image. Keep each King's face, crown and personality, and keep every outfit suit-themed and true to his brand, but don't keep repeating the same four shirts. King of Spades (Royal Spade): cable-knit sweaters, cardigans, blazers, tweed vests, rugby shirts, pullovers with subtle spade argyle. King of Hearts (Heartbreak Golf Co.): mock necks, tour polos, quarter-zips, windbreakers and rain jackets in red, black and white with heart graphics. King of Diamonds (Dirty Diamond Ltd.): hoodies, varsity and bomber jackets, oversized tees, track jackets, bucket hats, loud diamond prints. King of Clubs (Clubs2Cozy): linen shirts, knit polos, cozy cardigans, overshirts, joggers and shorts in coastal colors with club or palm prints.
-```
-
-**New rarity: Legendary.** If your ChatGPT chat already has the setup message, paste this once before the next batch:
-
-```
-RARITY UPDATE: There is a new rarity between Very Rare and Mythic. LEGENDARY: lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover. MYTHIC is now the very top and should be the most exotic, detailed art in the game: Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
-```
+**Still to make:** 14 Common, 14 Rare, 4 Very Rare, 4 Legendary, 3 Mythic (39 challenges, 78 images), easiest first.
 
 **Tips**
 - Use one ChatGPT chat for everything, so it remembers the style and the Kings.
@@ -28,7 +11,7 @@ RARITY UPDATE: There is a new rarity between Very Rare and Mythic. LEGENDARY: la
 
 ---
 
-## Step 1: setup message (send once, with images attached; skip it if your ChatGPT chat already has it)
+## Step 1: setup message (only if you start a new ChatGPT chat; skip it if your chat already has it)
 
 Attach the 4 new King cards plus the emblem, logo and graphic images from the KOG Images folder, then send:
 
@@ -64,13 +47,13 @@ Reply "Ready" if you understand.
 
 ---
 
-# Other challenges (39 challenges)
+# Missing art (39 challenges)
 
 ---
 
-## Other challenges: Common (14 challenges)
+## Missing art: Common (14 challenges)
 
-### Step 2: Other challenges, Common batch 1
+### Step 2: Missing art, Common batch 1
 
 ```
 Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
@@ -103,7 +86,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 3: Other challenges, Common batch 2
+### Step 3: Missing art, Common batch 2
 
 ```
 Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
@@ -136,7 +119,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 4: Other challenges, Common batch 3
+### Step 4: Missing art, Common batch 3
 
 ```
 Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
@@ -169,7 +152,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 5: Other challenges, Common batch 4
+### Step 5: Missing art, Common batch 4
 
 ```
 Common challenges. Rarity look: Simple and clean. Badge: one bold symbol, 2–3 colors plus gold, a plain brushed-silver rim. Banner: one clear scene in daylight, not busy.
@@ -192,9 +175,9 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ---
 
-## Other challenges: Rare (14 challenges)
+## Missing art: Rare (14 challenges)
 
-### Step 6: Other challenges, Rare batch 1
+### Step 6: Missing art, Rare batch 1
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -221,7 +204,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 7: Other challenges, Rare batch 2
+### Step 7: Missing art, Rare batch 2
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -248,7 +231,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 8: Other challenges, Rare batch 3
+### Step 8: Missing art, Rare batch 3
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -275,7 +258,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 9: Other challenges, Rare batch 4
+### Step 9: Missing art, Rare batch 4
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -302,7 +285,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 10: Other challenges, Rare batch 5
+### Step 10: Missing art, Rare batch 5
 
 ```
 Rare challenges. Rarity look: More detail. Badge: polished sapphire-blue enamel rim with small gold accents and a bit of shine. Banner: richer lighting (golden hour or night), more props and depth.
@@ -325,9 +308,9 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ---
 
-## Other challenges: Very Rare (4 challenges)
+## Missing art: Very Rare (4 challenges)
 
-### Step 11: Other challenges, Very Rare batch 1
+### Step 11: Missing art, Very Rare batch 1
 
 ```
 Very Rare challenges. Rarity look: Intricate. Badge: amethyst-purple rim set with small gemstones and a soft purple glow, layered details. Banner: dramatic cinematic lighting, two or more Kings, lots of hidden details.
@@ -348,7 +331,7 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ```
 
-### Step 12: Other challenges, Very Rare batch 2
+### Step 12: Missing art, Very Rare batch 2
 
 ```
 Very Rare challenges. Rarity look: Intricate. Badge: amethyst-purple rim set with small gemstones and a soft purple glow, layered details. Banner: dramatic cinematic lighting, two or more Kings, lots of hidden details.
@@ -371,9 +354,9 @@ For each one, make the badge, then the banner (one image per reply, wait for "ne
 
 ---
 
-## Other challenges: Legendary (4 challenges)
+## Missing art: Legendary (4 challenges)
 
-### Step 13: Other challenges, Legendary batch 1
+### Step 13: Missing art, Legendary batch 1
 
 ```
 LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
@@ -388,7 +371,7 @@ Make the badge, wait for "next", then the banner. Take your time and go big on d
 
 ```
 
-### Step 14: Other challenges, Legendary batch 2
+### Step 14: Missing art, Legendary batch 2
 
 ```
 LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
@@ -403,7 +386,7 @@ Make the badge, wait for "next", then the banner. Take your time and go big on d
 
 ```
 
-### Step 15: Other challenges, Legendary batch 3
+### Step 15: Missing art, Legendary batch 3
 
 ```
 LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
@@ -418,7 +401,7 @@ Make the badge, wait for "next", then the banner. Take your time and go big on d
 
 ```
 
-### Step 16: Other challenges, Legendary batch 4
+### Step 16: Missing art, Legendary batch 4
 
 ```
 LEGENDARY challenge. Rarity look: Lavish, one notch below Mythic. Badge: a polished gold rim with engraved laurels, a few cut gems and a warm golden glow, with fine detail throughout. Banner: a grand, cinematic scene with rich golden lighting, several Kings and plenty of story details to discover.
@@ -435,11 +418,11 @@ Make the badge, wait for "next", then the banner. Take your time and go big on d
 
 ---
 
-## Other challenges: Mythic (3 challenges)
+## Missing art: Mythic (3 challenges)
 
 One challenge per message. Ask ChatGPT to pitch the concept first, then make the badge, then the banner. These should feel worth grinding for.
 
-### Step 17: Other challenges, Mythic batch 1
+### Step 17: Missing art, Mythic batch 1
 
 ```
 MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
@@ -454,7 +437,7 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
 
 ```
 
-### Step 18: Other challenges, Mythic batch 2
+### Step 18: Missing art, Mythic batch 2
 
 ```
 MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
@@ -469,7 +452,7 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
 
 ```
 
-### Step 19: Other challenges, Mythic batch 3
+### Step 19: Missing art, Mythic batch 3
 
 ```
 MYTHIC challenge. Rarity look: The most exotic, detailed art in the game. Badge: a crimson-and-molten-gold rim with intricate filigree, embedded rubies, floating embers and a living aura, like a relic from another world. Banner: a breathtaking, otherworldly scene (surreal settings, impossible architecture, wild weather or celestial skies) with extreme detail in every corner and spectacular lighting. Each one must look completely unlike every other badge and banner.
@@ -484,12 +467,3 @@ Before drawing anything, pitch me your concept for the badge and the banner in a
 
 ```
 
----
-
-## Bonus: new pose for the King of Clubs
-
-The King of Spades, King of Diamonds and King of Clubs cards all lean cross-legged on a putter. Send this with the King of Clubs card attached:
-
-```
-Redraw this King of Clubs playing card in exactly the same style, card layout, colors, outfit and face, but change his pose: he is crouched down behind a golf ball on the green, reading the putt, holding his putter up in front of one eye to plumb-bob the line. His iced coffee sits on the grass next to him and his sunglasses are still on his crown. Keep the beach, palm trees, sunset, flag and ball basket.
-```
