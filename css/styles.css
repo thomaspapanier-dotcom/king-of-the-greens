@@ -2217,6 +2217,31 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 @media (prefers-reduced-motion: reduce) { .home .choice.art-ranked::after { animation: none; } }
 .home .art-casual .try-pill { z-index: 4; } /* the Play now pill sits on top of the silver rim */
 
+/* Home: Leaderboards box. No neon: the same gold edge as How to play and Conquests, the words low on a dark shade
+   with the line under them sitting close, and the name inked in card red and black with a thin cream edge. */
+.home .choice.wide-choice.lb-choice {
+  justify-content: flex-end; gap: 1px; padding: 8px 14px 7px;
+  background: linear-gradient(to bottom, rgba(10, 6, 3, 0) 40%, rgba(10, 6, 3, 0.6) 70%, rgba(8, 5, 2, 0.9) 100%),
+    url('../assets/leaderboards-banner.webp') center / cover no-repeat, #0b0b0b;
+  border: 2px solid #e9c46a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(240, 180, 80, 0.45), inset 0 0 0 1px rgba(255, 236, 180, 0.35);
+}
+.home .lb-choice .lb-title {
+  font-size: 30px; font-weight: 400; letter-spacing: 0.5px; line-height: 1; text-shadow: none;
+  filter: drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
+}
+.lb-title i { font-style: normal; }
+.lb-title[data-ink="alt"] i:nth-child(odd), .lb-title[data-ink="word"] i:nth-child(-n+6) { color: #d4142c; }
+.lb-title[data-ink="alt"] i:nth-child(even), .lb-title[data-ink="word"] i:nth-child(n+7) { color: #121212; }
+/* Royal King draws its letters high in the line (partly above the box), so the box gets 8px more room on top and
+   the cut sits at the middle of the small capitals: 15px down at 30px. */
+.lb-title[data-ink="half"] {
+  padding-top: 8px; margin-top: -8px;
+  background: linear-gradient(180deg, #d4142c 0 15px, #121212 15px 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lb-title[data-ink="half"] i { color: transparent; }
+.home .lb-choice .lb-sub { font-size: 12px; font-weight: 600; color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
+
 /* Conquests: under the four cards, which deck you're using and a nudge to tap a card to switch it */
 .ch-deck-hint { margin: 8px 0 0; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.78); text-shadow: 0 1px 2px #000; }
 .ch-deck-hint b { color: #f5d76e; }
