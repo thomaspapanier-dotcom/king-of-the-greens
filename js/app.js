@@ -474,7 +474,7 @@ function viewHome() {
   }
   return `<main class="page home">
     <div class="hero hero-open">
-      <h1 class="hero-title">${TN.currentRuler() === 'queen' ? `<span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg><span class="q-queen">Queen${LIPS}</span></span>` : '<span>King</span>'} <span class="ht-of">of the</span> <span>Greens</span></h1>
+      <h1 class="hero-title" aria-label="${TN.currentRuler() === 'queen' ? 'Queen' : 'King'} of the Greens">${TN.currentRuler() === 'queen' ? `<span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span>` : `<span>${crowned('K')}ing</span>`} <span class="ht-of">of the</span> ${T_GREENS}</h1>
       <div class="hero-kog" aria-label="K.O.G.">K.O.G.</div>
       <p class="hero-irl">A real-life putting game for 1–4 players</p>
     </div>
@@ -2594,10 +2594,15 @@ function applyBackground() {
 }
 
 const LIPS = `<svg class="lips" viewBox="0 0 60 34" aria-hidden="true"><path d="M2 16C8 8 16 3 24 6c3 1 5 3 6 4 1-1 3-3 6-4 8-3 16 2 22 10-12-1-20 0-28 1C22 16 14 15 2 16Z"/><path d="M3 18c11 0 19 1 27 1s16-1 27-1c-5 9-15 14-27 14S8 27 3 18Z"/><path class="crease" d="M12 22l2 5M20 23l1 6M28 24v6M36 23l-1 6M44 22l-2 5M16 11l1 3M42 11l-1 3"/></svg>`;
-/** "King of the Greens", or for Queens the same title with King crossed out in lipstick and "Queen" written above it. */
+/** A little gold crown sitting on a capital letter of the title (the K of King, the Q of Queen). */
+const T_CROWN = `<svg class="t-crown" viewBox="0 0 24 17" aria-hidden="true"><path d="M3 15 1.6 5.4 7.4 10 12 2.6 16.6 10 22.4 5.4 21 15Z"/><rect x="3" y="14" width="18" height="2.8" rx="1.1"/><circle cx="1.6" cy="4.6" r="1.6"/><circle cx="12" cy="1.8" r="1.7"/><circle cx="22.4" cy="4.6" r="1.6"/></svg>`;
+const crowned = (ch) => `<span class="t-crowned">${ch}${T_CROWN}</span>`;
+const T_GREENS = '<span class="t-greens">Greens</span>';
+const T_QUEEN = `<span class="q-queen"><span class="q-word">${crowned('Q')}ueen</span>${LIPS}</span>`;
+/** "King of the Greens", or for Queens the same title with King crossed out in lipstick and "Queen" written above it. with King crossed out in lipstick and "Queen" written above it. */
 function titleHtml(cls, animate) {
-  if (TN.currentRuler() !== 'queen') return `<h1 class="${cls}">King of the Greens</h1>`;
-  return `<h1 class="${cls} q-title${animate ? ' q-anim' : ''}" aria-label="Queen of the Greens"><span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg><span class="q-queen">Queen${LIPS}</span></span> of the Greens</h1>`;
+  if (TN.currentRuler() !== 'queen') return `<h1 class="${cls}" aria-label="King of the Greens">${crowned('K')}ing of the ${T_GREENS}</h1>`;
+  return `<h1 class="${cls} q-title${animate ? ' q-anim' : ''}" aria-label="Queen of the Greens"><span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span> of the ${T_GREENS}</h1>`;
 }
 /** The opening screen: your card behind the title (tap to skip). */
 function showIntro() {
