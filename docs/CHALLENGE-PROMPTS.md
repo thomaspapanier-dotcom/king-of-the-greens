@@ -4,9 +4,14 @@ Only the conquests that are still missing their badge and banner are listed here
 
 **Still to make:** 14 Common, 14 Rare, 4 Very Rare, 4 Legendary, 3 Mythic (39 challenges, 78 images), easiest first.
 
+**Where to save them** (so I can pick them up without you sending anything):
+- Save every finished image straight into the **KOG Images** folder in OneDrive (OneDrive › Desktop › KOG Images), not in a folder inside it.
+- Name it exactly as shown in its batch: `badge-<name>.png` or `banner-<name>.png` (for example `badge-checkmate.png`). Lowercase, with dashes, and `.png` at the end.
+- On iPhone: open the image in ChatGPT, tap Share, then Save to Files, pick OneDrive › Desktop › KOG Images, and rename it before you tap Save.
+- Then tell me "challenge art is in". I bring in every badge that has its banner beside it, so save both before telling me.
+
 **Tips**
 - Use one ChatGPT chat for everything, so it remembers the style and the Kings.
-- When an image comes out right, save it with the file name shown (for example `badge-north.png`). Send them to me in groups and I’ll drop them into the app.
 - If one comes out wrong, reply with what to fix (for example "keep everything, but make the crown gold") instead of starting over.
 
 ---
