@@ -108,7 +108,32 @@ JOBS = {
                   'Compass Putt: a high view of a round green with a golden compass rose inlaid in the grass and the hole '
                   'at its center. The four stand at the north, east, south and west points, each lining up a putt toward '
                   'the middle, golf balls rolling along dotted lines. Golden late-afternoon light.'),
+    # Conquests box on the home screen (square): the start of a conquest. The last image is the suits sign, painted on a flag.
+    'conquests-a': ('1024x1024', [('K', 'v3', 'spades'), ('Q', 'v1', 'hearts'), ('K', 'v2', 'clubs'), ('Q', 'v4', 'diamonds')],
+                    'The start of a conquest. The four stand side by side at the foot of a long, winding old red-brick road, '
+                    'seen from behind at a three-quarter angle, looking up the road at what lies ahead, putters in hand, '
+                    'ready. Right beside them at the start of the road, a tall wooden flagpole flies a big cream cloth '
+                    'flag rippling in the wind, painted with the emblem from the last image: the four card suits (spade, '
+                    'heart, club, diamond) linked in a row, the spade and club in black and the heart and diamond in red, '
+                    'painted like a royal banner, NOT neon and NOT glowing. The brick road climbs up and over rolling hills '
+                    'toward a distant castle on a summit, and along the way it is a gauntlet of golf obstacles: deep sand '
+                    'bunkers, a narrow plank bridge over a water hazard, steep tilted greens, a spinning windmill, a stone '
+                    'tunnel and rocky switchbacks. Dramatic golden-hour sky with long shadows. Keep the bottom fifth of the '
+                    'picture simple (bricks and grass), because words will go there later.'),
+    'conquests-b': ('1024x1024', [('Q', 'v2', 'spades'), ('K', 'v4', 'hearts'), ('Q', 'v3', 'clubs'), ('K', 'v1', 'diamonds')],
+                    'Running the gauntlet. The four stand at the entrance of a grand old stone archway at the start of a '
+                    'long brick road, sizing up the gauntlet ahead: two Kings with arms folded, two Queens pointing up the '
+                    'road. Above the archway a large cream cloth flag hangs from a pole, painted with the emblem from the '
+                    'last image: the four card suits (spade, heart, club, diamond) linked in a row, the spade and club in '
+                    'black and the heart and diamond in red, painted like a royal banner, NOT neon and NOT glowing. Beyond '
+                    'the arch the brick road runs a gauntlet of putting obstacles, one after another, into the distance: '
+                    'water hazards, sand traps, a narrow ridge, swinging pendulums, steep slopes and a dark forest, '
+                    'ending at a golden trophy on a far hilltop. Stormy, dramatic sky breaking into golden light. Keep the '
+                    'bottom fifth of the picture simple (bricks and grass), because words will go there later.'),
 }
+# Extra pictures sent after the cards (the suits sign for the Conquests flag).
+SIGN = OUT / 'suits-sign.png'
+EXTRA_REFS = {'conquests-a': [SIGN], 'conquests-b': [SIGN]}
 
 BOARD = [('K', 'hearts', '-8'), ('Q', 'spades', '-6'), ('K', 'clubs', '-5'), ('Q', 'diamonds', '-4'),
          ('K', 'spades', '-3'), ('Q', 'hearts', '-2'), ('K', 'diamonds', '-1'), ('Q', 'clubs', 'E')]
@@ -135,6 +160,8 @@ def prompt(name):
         return leaderboard_prompt()
     size, people, scene = JOBS[name]
     refs = ' '.join(f'Image {i + 1} is {label(p)}.' for i, p in enumerate(people))
+    if name in EXTRA_REFS:
+        refs += f' Image {len(people) + 1} (the last image) is the emblem of four card suits; it is not a person.'
     return (f'{refs}\nPaint a new scene with {"these " + str(len(people)) + " people" if len(people) > 1 else "this person"}: '
             f'{scene} Exactly {len(people)} {"people" if len(people) > 1 else "person"} in the picture, each one only once. ' + STYLE + RULES + (' ' + WIDE if size == '1536x1024' else ''))
 
@@ -146,7 +173,7 @@ def files(name):
             from PIL import Image
             Image.open(m.ROOT / 'assets/leaderboards-banner.webp').convert('RGB').save(src)
         return [src, card(('K', 'v4', 'hearts')), card(('Q', 'v4', 'diamonds'))]
-    return [card(p) for p in JOBS[name][1]]
+    return [card(p) for p in JOBS[name][1]] + EXTRA_REFS.get(name, [])
 
 
 def run(key, name):

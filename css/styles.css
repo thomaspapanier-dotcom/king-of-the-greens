@@ -1,3 +1,6 @@
+/* The app's font: Royal King (bought by Tommy, assets/fonts). It has one weight, so the browser isn't allowed to
+   fake bold or italic versions of it (those smear its fine details). */
+@font-face { font-family: "Royal King"; src: url("../assets/fonts/RoyalKing-Regular.otf") format("opentype"); font-display: swap; }
 :root {
   --bg: #f2f4ef;
   --surface: #ffffff;
@@ -2168,3 +2171,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 /* Conquests: under the four cards, which deck you're using and a nudge to tap a card to switch it */
 .ch-deck-hint { margin: 8px 0 0; text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.78); text-shadow: 0 1px 2px #000; }
 .ch-deck-hint b { color: #f5d76e; }
+
+/* Royal King for every word in the app, headings and paragraphs alike (it overrides the older per-box fonts). */
+*, *::before, *::after { font-family: "Royal King", Georgia, "Times New Roman", serif !important; font-synthesis: none; }
