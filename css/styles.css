@@ -2231,6 +2231,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   filter: drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
 }
 .lb-title i { font-style: normal; }
+/* Every letter the same height: all full capitals (Royal King makes lowercase into smaller capitals), a touch
+   smaller so the word still fits. */
+.home .lb-choice .lb-title[data-ink="alt"], .home .lb-choice .lb-title[data-ink="word"] { text-transform: uppercase; font-size: 26px; letter-spacing: 1px; }
 .lb-title[data-ink="alt"] i:nth-child(odd), .lb-title[data-ink="word"] i:nth-child(-n+6) { color: #d4142c; }
 .lb-title[data-ink="alt"] i:nth-child(even), .lb-title[data-ink="word"] i:nth-child(n+7) { color: #121212; }
 /* Royal King draws its letters high in the line (partly above the box), so the box gets 8px more room on top and
