@@ -141,6 +141,17 @@ JOBS = {
                 'curved arrows and dotted ball paths, no words. Close, candid, photo-like framing with soft light on '
                 'their faces. Keep the bottom fifth of the picture simple and dark (the desk top), because words will go '
                 'there later.'),
+    # The film room again with a different cast (howto-a shared its four with conquests-a).
+    'howto-c': ('1024x1024', [('K', 'v4', 'hearts'), ('Q', 'v2', 'spades'), ('K', 'v1', 'diamonds'), ('Q', 'v3', 'clubs')],
+                'The film room. A dim, moody clubhouse strategy room with dark charcoal walls and a warm hanging lamp. '
+                'The King of Hearts stands in front on the right, leaning forward over a big wooden desk with both hands '
+                'planted flat on it, arms straight, staring hard at a large screen just out of frame on the left with a '
+                'sharp, skeptical squint, as if studying every detail. Behind him, sitting low around the desk, the Queen '
+                'of Spades, the King of Diamonds and the Queen of Clubs stare at the same screen, wide-eyed and amazed. '
+                'On the desk: a scorecard, a putter, golf balls and a small chalkboard sketch of a putting green with '
+                'curved arrows and dotted ball paths, no words. Close, candid, photo-like framing with soft light on '
+                'their faces. Keep the bottom fifth of the picture simple and dark (the desk top), because words will go '
+                'there later.'),
     'howto-b': ('1024x1024', [('K', 'v1', 'spades'), ('K', 'v3', 'clubs')],
                 'The K.O.G. help desk. A bright, clean, modern room with tall white windows and a light wood counter. The '
                 'two Kings stand side by side behind the counter, leaning in over an open silver laptop: the King of '
