@@ -513,7 +513,6 @@ function viewHome() {
           <span class="lb-title">Leaderboards</span><span class="lb-sub">See how you fare against the competition.</span>
         </button>
         <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
-          <span class="choice-ico">${ICON.card}</span>
           <span class="choice-title">How to play</span>
           <span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span>
         </button>
@@ -4324,7 +4323,7 @@ document.addEventListener('click', (e) => {
   const fn = actions[el.dataset.action];
   if (!fn) return;
   // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
-  if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice, .home .rules-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 2500), pop: popArt(el) };
     return;
   }

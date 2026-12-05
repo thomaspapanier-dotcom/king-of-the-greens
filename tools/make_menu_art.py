@@ -130,6 +130,26 @@ JOBS = {
                     'water hazards, sand traps, a narrow ridge, swinging pendulums, steep slopes and a dark forest, '
                     'ending at a golden trophy on a far hilltop. Stormy, dramatic sky breaking into golden light. Keep the '
                     'bottom fifth of the picture simple (bricks and grass), because words will go there later.'),
+    # How to play box on the home screen (square): studying the game. Words go over the bottom fifth.
+    'howto-a': ('1024x1024', [('K', 'v3', 'spades'), ('Q', 'v1', 'hearts'), ('K', 'v2', 'clubs'), ('Q', 'v4', 'diamonds')],
+                'The film room. A dim, moody clubhouse strategy room with dark charcoal walls and a round ceiling light. '
+                'The King of Spades stands in front on the right, leaning forward over a big wooden desk with both hands '
+                'planted flat on it, arms straight, staring hard at a large screen just out of frame on the left with a '
+                'sharp, skeptical squint, as if studying every detail. Behind him, sitting low around the desk, the Queen '
+                'of Hearts, the King of Clubs and the Queen of Diamonds stare at the same screen, wide-eyed and amazed. '
+                'On the desk: a scorecard, a putter, golf balls and a small chalkboard sketch of a putting green with '
+                'curved arrows and dotted ball paths, no words. Close, candid, photo-like framing with soft light on '
+                'their faces. Keep the bottom fifth of the picture simple and dark (the desk top), because words will go '
+                'there later.'),
+    'howto-b': ('1024x1024', [('K', 'v1', 'spades'), ('K', 'v3', 'clubs')],
+                'The K.O.G. help desk. A bright, clean, modern room with tall white windows and a light wood counter. The '
+                'two Kings stand side by side behind the counter, leaning in over an open silver laptop: the King of '
+                'Spades on the left frowns at the screen in concentration, and the King of Clubs on the right points at '
+                'the screen with one hand, mid-sentence, explaining. Both wear matching royal-blue crew-neck staff '
+                't-shirts with a small white emblem on the chest of the four card suits (spade, heart, club, diamond) in '
+                'a row, and white-and-black lanyards with staff badges, their gold crowns on their heads. No fruit, no '
+                'tech company logos, no store names. Close, candid framing with soft daylight. Keep the bottom fifth of '
+                'the picture simple (the counter top), because words will go there later.'),
 }
 # Extra pictures sent after the cards (the suits sign for the Conquests flag).
 SIGN = OUT / 'suits-sign.png'
