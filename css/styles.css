@@ -1937,6 +1937,8 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 /* Let the boxes below really slide up (the browser would otherwise hold them still by scrolling the page). */
 .home, .home * { overflow-anchor: none; }
 .irl-head { padding-right: 30px; }
+/* "Played on a real practice green, not on your phone" underlined in red, so nobody misses it. */
+.irl-line { text-decoration-line: underline; text-decoration-color: #e0182f; -webkit-text-decoration-color: #e0182f; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
 .irl-x {
   position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; padding: 0;
   display: grid; place-items: center; background: rgba(245, 215, 110, 0.14); color: #f5d76e; font-size: 20px; font-weight: 700; line-height: 1;
@@ -2229,18 +2231,22 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   border: 2px solid #e9c46a;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(240, 180, 80, 0.45), inset 0 0 0 1px rgba(255, 236, 180, 0.35);
 }
-/* "LEADERBOARDS": all full capitals, red on top fading to black underneath, with a thin cream edge and a dark shadow
-   so it stands off the picture. The edge and shadow go on the outer span; the red-to-black fill on the inner one. */
+/* "LEADERBOARDS": all full capitals, red on top fading to black underneath, over a white-ink outline. iPhone Safari
+   won't draw a shadow filter around faded (clipped) letters, so the outline is a second copy of the word behind it,
+   in white with a thick white stroke and a dark shadow; the faded copy sits exactly on top. */
 .home .lb-choice .lb-title {
-  font-size: 27px; font-weight: 400; letter-spacing: 1px; line-height: 1; text-transform: uppercase; text-shadow: none;
-  filter: drop-shadow(0 0 0.7px #fff3d0) drop-shadow(0 0 0.7px #fff3d0) drop-shadow(0 0 0.7px #fff3d0)
-    drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 6px rgba(0, 0, 0, 0.55));
+  display: grid; font-size: 27px; font-weight: 400; letter-spacing: 1px; line-height: 1; text-transform: uppercase; text-shadow: none;
 }
+.lb-title > .lb-ink { grid-area: 1 / 1; }
 /* The box is exactly the font's height (0.781em above the line, 0.256em below); the capitals run from 0.083em to
    0.781em down it, so the red holds to about a third of the way down the letters and turns black past two thirds. */
-.lb-ink {
-  display: inline-block; line-height: 1.037; color: transparent;
-  background: linear-gradient(180deg, #e0182f 0, #d4142c 0.3em, #121212 0.62em, #121212 100%);
+.lb-ink { display: inline-block; line-height: 1.037; }
+.lb-glow {
+  color: #fff; -webkit-text-stroke: 4px #fff; paint-order: stroke fill;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.85), 0 0 8px rgba(0, 0, 0, 0.5);
+}
+.lb-front {
+  color: transparent; background: linear-gradient(180deg, #e0182f 0, #d4142c 0.3em, #121212 0.62em, #121212 100%);
   -webkit-background-clip: text; background-clip: text;
 }
 .home .lb-choice .lb-sub { font-size: 12px; font-weight: 600; color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9); }

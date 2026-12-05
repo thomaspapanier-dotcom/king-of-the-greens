@@ -485,7 +485,7 @@ function viewHome() {
         <label class="coach-never"><input type="checkbox" id="irl-never"> Don’t show this again</label>
         <div class="irl-coach-btns"><button class="btn small-btn ghost" data-action="irl-keep">Keep it</button><button class="btn small-btn primary" data-action="irl-hide">Hide</button></div>
       </div>` : ''}
-      <div class="irl-head"><span class="irl-pill">In person</span><span>Played on a real practice green, not on your phone</span></div>
+      <div class="irl-head"><span class="irl-pill">In person</span><span class="irl-line">Played on a real practice green, not on your phone</span></div>
       <ol class="irl-steps">
         <li><span class="irl-ico">${ICON.flag}</span><b>Meet at a practice green</b><span>Any course’s putting green, before your tee time</span></li>
         <li><span class="irl-ico">${IRL_PUTTER}</span><b>Putt for real</b><span>Your own putter and golf balls, real holes, real pressure</span></li>
@@ -507,7 +507,7 @@ function viewHome() {
           <span class="choice-title">K.O.G. Casual</span>
         </button>
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards">
-          <span class="lb-title"><span class="lb-ink">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
+          <span class="lb-title"><span class="lb-ink lb-glow" aria-hidden="true">Leaderboards</span><span class="lb-ink lb-front">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
         </button>
         <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
           <span class="choice-title">How to play</span>
