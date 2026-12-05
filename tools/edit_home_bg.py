@@ -80,7 +80,28 @@ LOOK = CARDS + (
     '4. Everything else stays exactly as it is, including the crowd watching the King of Hearts.\n'
     'No letters or words anywhere, no real brand names or logos. One single picture.'
 )
-PROMPTS = {'layout': LAYOUT, 'aim': AIM, 'look': LOOK}
+# Two people in the grandstand were the same King of Clubs and Queen of Diamonds who putt at the front: swap them for
+# two others. Images 6 and 7 are their cards (sent after the four players').
+STANDS = CARDS + (
+    'Image 6 is the King of Spades (a Black man) and image 7 is the Queen of Diamonds (an East Asian woman).\n'
+    'Right now two people watching in the wooden grandstand are copies of the two players crouching and kneeling at the '
+    'front left (the King of Clubs and the Queen of Diamonds). Keep those two players at the front exactly as they are, '
+    'and replace only their two copies up in the grandstand:\n'
+    '1. The bearded man in the green shirt sitting in the grandstand, in the middle row on the left, hand at his chin: '
+    'replace him with the King of Spades from image 6, looking exactly like his card (face, white hair and beard, gold '
+    'crown, cream argyle sweater vest over a navy polo, khakis). Same seat, same size, same pose: leaning forward, hand '
+    'at his chin, watching the King of Hearts putt.\n'
+    '2. The woman in the red and white diamond outfit with the fur collar, standing at the right end of the grandstand '
+    'by the railing: replace her with the Queen of Diamonds from image 7, with her face, crown and red and white diamond '
+    'outfit from the card, but with NO sunglasses (her eyes show), and her long hair jet black with one bold white '
+    'streak running down the front, framing her face. Same place, same size, watching the King of Hearts putt.\n'
+    '3. Nobody else changes: the King of Hearts, the Queen of Spades, the King of Clubs and the Queen of Diamonds at '
+    'the front, and every other spectator stay exactly as they are.\n'
+    'Do not copy the card frames or corner letters. No letters or words anywhere, no real brand names or logos. One '
+    'single picture.'
+)
+STANDS_CARDS = [('K', 'v3', 'spades'), ('Q', 'v4', 'diamonds')]
+PROMPTS = {'layout': LAYOUT, 'aim': AIM, 'look': LOOK, 'stands': STANDS}
 
 
 def main():
@@ -88,7 +109,7 @@ def main():
     which = sys.argv[4] if len(sys.argv) > 4 else 'layout'
     pic = hb.OUT / f'{src}.png'
     assert pic.exists(), pic
-    files = [pic] + [mm.card(p) for p in hb.PLAYERS]
+    files = [pic] + [mm.card(p) for p in hb.PLAYERS] + ([mm.card(p) for p in STANDS_CARDS] if which == 'stands' else [])
     assert all(f.exists() for f in files)
     fx.PROMPT, fx.EXTRA = PROMPTS[which], ''
     key = m.api_key()
