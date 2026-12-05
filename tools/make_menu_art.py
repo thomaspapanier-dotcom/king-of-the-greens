@@ -56,7 +56,11 @@ JOBS = {
     'ranked-b': ('1024x1024', [('K', 'v4', 'clubs'), ('Q', 'v3', 'diamonds')],
                  'Ranked play. A tense showdown on a championship green: the Queen crouches to read the line of her putt '
                  'while the King stands across the hole, arms folded, watching. A tall gold trophy waits on a pedestal '
-                 'beside the green, a big crowd in the stands behind them.'),
+                 'beside the green. Behind them the grandstands are packed with a big crowd of Kings and Queens: every '
+                 'spectator wears a gold crown and suit-themed golf clothes (spades, hearts, clubs, diamonds), painted in '
+                 'the same illustrated style as the two players, with no ordinary or photo-like people anywhere. Keep both '
+                 'players whole: the standing King from the top of his crown to his shoes, with open sky above his crown, '
+                 'and the Queen from crown to shoes.'),
     'casual-a': ('1024x1024', [('K', 'v1', 'hearts'), ('Q', 'v2', 'diamonds'), ('K', 'v4', 'spades'), ('Q', 'v3', 'clubs')],
                  'Casual play. The four hang out on a clubhouse patio in wicker armchairs around a little table with a bowl '
                  'of golf balls and iced drinks, laughing and joking, putters leaning on the chairs. Ivy-covered stone '
@@ -70,8 +74,9 @@ JOBS = {
                      'a lake and big trees behind them.'),
     'ranked-h2h-b': ('1536x1024', [('Q', 'v2', 'diamonds'), ('K', 'v4', 'clubs')],
                      'Ranked head-to-head. One Queen against one King: she has just holed a putt and points at the cup, '
-                     'while he shakes his head with a grin, putter on his shoulder. Championship green with a crowd and '
-                     'flags behind them, golden hour.'),
+                     'while he shakes his head with a grin, putter on his shoulder. Championship green with flags and a '
+                     'crowd of Kings and Queens behind them (every spectator in a gold crown and suit-themed golf clothes, '
+                     'painted in the same illustrated style, no ordinary or photo-like people), golden hour.'),
     'ranked-duos-a': ('1536x1024', [('K', 'v2', 'hearts'), ('Q', 'v4', 'spades'), ('Q', 'v1', 'diamonds'), ('K', 'v3', 'clubs')],
                       'Ranked duos: two teams of two. On the left, the King of Hearts and the Queen of Spades crouch '
                       'together reading the green; on the right, the Queen of Diamonds lines up a putt while the King of '
@@ -233,7 +238,7 @@ def run(key, name):
 
 
 # For the wide pictures: where the people are, as the middle of the strip kept (pixels down a 1024-tall picture).
-STRIP_MIDDLE = {'ranked-h2h-a': 565, 'ranked-h2h-b': 520, 'ranked-duos-a': 505, 'ranked-duos-b': 524, 'casual-h2h-a': 544,
+STRIP_MIDDLE = {'ranked-h2h-a': 565, 'ranked-h2h-b': 560, 'ranked-duos-a': 505, 'ranked-duos-b': 524, 'casual-h2h-a': 544,
                 'casual-h2h-b': 509, 'casual-duos-a': 529, 'casual-duos-b': 530, 'remix-a': 550, 'remix-b': 559,
                 'compass-a': 579, 'compass-b': 575}
 
