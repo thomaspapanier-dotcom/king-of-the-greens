@@ -4818,6 +4818,9 @@ try {
     if (queen) {
       splash.classList.add('queen');
       splash.querySelector('.splash-title').outerHTML = titleHtml('splash-title', true);
+    } else {
+      // The same crowned K and green "Greens" as the home title (filled in place, so its fade-in carries on).
+      splash.querySelector('.splash-title').innerHTML = `${crowned('K')}ing of the ${T_GREENS}`;
     }
     const done = () => splash.remove();
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
