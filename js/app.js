@@ -500,14 +500,11 @@ function viewHome() {
       <div class="play-choices">
         <button class="choice primary art-choice art-ranked" data-action="nav" data-view="ranked-modes">
           <span class="choice-ico">${ICON.crown}</span>
-          <span class="choice-title">K.O.G. Ranked <span class="soon-tag">(coming soon)</span></span>
-          <span class="choice-sub">Climb from the depths of Copper V to Putt Master</span>
+          <span class="choice-title">K.O.G. Ranked</span>
         </button>
         <button class="choice art-choice art-casual try-me" data-action="nav" data-view="casual-modes">
           <span class="try-pill" aria-hidden="true">▶ Play now · Beta</span>
-          <span class="choice-ico">${ICON.flag}</span>
           <span class="choice-title">K.O.G. Casual</span>
-          <span class="choice-sub">Just for fun on the practice green, solo or with friends</span>
         </button>
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards">
           <span class="lb-title">Leaderboards</span><span class="lb-sub">See how you fare against the competition.</span>
