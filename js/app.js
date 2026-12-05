@@ -448,9 +448,6 @@ function cardTip() {
 // ---------- views ----------
 /** Alternate games (K.O.G. Remix, Compass Putt) stay in the app but are hidden from view for now. Set to true to show them. */
 const SHOW_ALT_GAMES = false;
-/** How "Leaderboards" is inked on the home box: 'alt' (every other letter red, then black), 'word' (Leader in red,
- *  boards in black) or 'half' (the whole word cut across the middle: red on top, black underneath). */
-const LB_INK = 'alt';
 function viewHome() {
   const g = activeGame();
   let resume = '';
@@ -510,7 +507,7 @@ function viewHome() {
           <span class="choice-title">K.O.G. Casual</span>
         </button>
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards">
-          <span class="lb-title" data-ink="${LB_INK}" aria-label="Leaderboards">${[...'Leaderboards'].map((c) => `<i>${c}</i>`).join('')}</span><span class="lb-sub">See how you fare against the competition.</span>
+          <span class="lb-title"><span class="lb-ink">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
         </button>
         <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
           <span class="choice-title">How to play</span>

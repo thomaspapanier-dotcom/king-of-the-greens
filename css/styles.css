@@ -1,6 +1,9 @@
 /* The app's font: Royal King (bought by Tommy, assets/fonts). It has one weight, so the browser isn't allowed to
    fake bold or italic versions of it (those smear its fine details). */
-@font-face { font-family: "Royal King"; src: url("../assets/fonts/RoyalKing-Regular.otf") format("opentype"); font-display: swap; }
+/* The overrides pin the font's height to its own hhea numbers, which iPhones already use; Windows browsers would
+   otherwise read much taller "win" numbers and place the letters differently. */
+@font-face { font-family: "Royal King"; src: url("../assets/fonts/RoyalKing-Regular.otf") format("opentype"); font-display: swap;
+  ascent-override: 78.1%; descent-override: 25.6%; line-gap-override: 0%; }
 :root {
   --bg: #f2f4ef;
   --surface: #ffffff;
@@ -2226,23 +2229,20 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   border: 2px solid #e9c46a;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), 0 0 10px rgba(240, 180, 80, 0.45), inset 0 0 0 1px rgba(255, 236, 180, 0.35);
 }
+/* "LEADERBOARDS": all full capitals, red on top fading to black underneath, with a thin cream edge and a dark shadow
+   so it stands off the picture. The edge and shadow go on the outer span; the red-to-black fill on the inner one. */
 .home .lb-choice .lb-title {
-  font-size: 30px; font-weight: 400; letter-spacing: 0.5px; line-height: 1; text-shadow: none;
-  filter: drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 0 0.6px #fff6dc) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.75));
+  font-size: 27px; font-weight: 400; letter-spacing: 1px; line-height: 1; text-transform: uppercase; text-shadow: none;
+  filter: drop-shadow(0 0 0.7px #fff3d0) drop-shadow(0 0 0.7px #fff3d0) drop-shadow(0 0 0.7px #fff3d0)
+    drop-shadow(0 2px 2px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 6px rgba(0, 0, 0, 0.55));
 }
-.lb-title i { font-style: normal; }
-/* Every letter the same height: all full capitals (Royal King makes lowercase into smaller capitals), a touch
-   smaller so the word still fits. */
-.home .lb-choice .lb-title[data-ink="alt"], .home .lb-choice .lb-title[data-ink="word"] { text-transform: uppercase; font-size: 26px; letter-spacing: 1px; }
-.lb-title[data-ink="alt"] i:nth-child(odd), .lb-title[data-ink="word"] i:nth-child(-n+6) { color: #d4142c; }
-.lb-title[data-ink="alt"] i:nth-child(even), .lb-title[data-ink="word"] i:nth-child(n+7) { color: #121212; }
-/* Royal King draws its letters high in the line (partly above the box), so the box gets 8px more room on top and
-   the cut sits at the middle of the small capitals: 15px down at 30px. */
-.lb-title[data-ink="half"] {
-  padding-top: 8px; margin-top: -8px;
-  background: linear-gradient(180deg, #d4142c 0 15px, #121212 15px 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+/* The box is exactly the font's height (0.781em above the line, 0.256em below); the capitals run from 0.083em to
+   0.781em down it, so the red holds to about a third of the way down the letters and turns black past two thirds. */
+.lb-ink {
+  display: inline-block; line-height: 1.037; color: transparent;
+  background: linear-gradient(180deg, #e0182f 0, #d4142c 0.3em, #121212 0.62em, #121212 100%);
+  -webkit-background-clip: text; background-clip: text;
 }
-.lb-title[data-ink="half"] i { color: transparent; }
 .home .lb-choice .lb-sub { font-size: 12px; font-weight: 600; color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
 
 /* Conquests: under the four cards, which deck you're using and a nudge to tap a card to switch it */
