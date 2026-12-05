@@ -4363,18 +4363,34 @@ function popArt(el) {
   img.className = 'art-pop-img';
   img.style.backgroundImage = art.backgroundImage;
   img.style.backgroundPosition = art.backgroundPosition;
-  pop.append(img, dust);
+  // The words keep the box's shape and sit along the bottom of the picture as it grows, so they never stretch.
+  const words = document.createElement('div');
+  words.className = 'art-pop-words';
+  words.style.aspectRatio = `${r.width} / ${r.height}`;
+  words.append(dust);
+  pop.append(img, words);
   Object.assign(pop.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: getComputedStyle(el).borderRadius });
   document.body.append(shade, pop);
-  // Where it grows to: as wide as the screen allows (keeping the box's shape), in the middle.
+  // Where it grows to: the whole picture in its own shape (a square picture in a wide box would lose heads and feet),
+  // as big as the screen allows, in the middle.
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  let w = Math.min(vw - 24, 620), h = (w * r.height) / r.width;
-  if (h > vh * 0.7) { h = vh * 0.7; w = (h * r.width) / r.height; }
+  const ratio = artRatio(art.backgroundImage) || r.width / r.height;
+  let w = Math.min(vw - 24, 620), h = w / ratio;
+  if (h > vh * 0.7) { h = vh * 0.7; w = h * ratio; }
   pop.getBoundingClientRect(); // start the move from the box
   Object.assign(pop.style, { left: `${(vw - w) / 2}px`, top: `${(vh - h) / 2}px`, width: `${w}px`, height: `${h}px` });
   pop.classList.add('open');
   shade.classList.add('on');
   return [shade, pop];
+}
+
+/** Width over height of the (last) picture in a background, from the copy the page already loaded; 0 if not known. */
+function artRatio(bg) {
+  const urls = [...(bg || '').matchAll(/url\("?([^")]+)"?\)/g)];
+  if (!urls.length) return 0;
+  const im = new Image();
+  im.src = urls[urls.length - 1][1];
+  return im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0;
 }
 
 /** A canvas laid over the picture with the box's words, icons and tags drawn on it; after a moment they blow away as

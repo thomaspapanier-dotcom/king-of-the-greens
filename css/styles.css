@@ -2069,6 +2069,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .art-pop-img { position: absolute; inset: 0; border-radius: inherit; background-size: cover; background-repeat: no-repeat; transition: filter 0.5s ease; }
 .art-pop.open .art-pop-img { filter: brightness(1.12) saturate(1.1); }
 .art-pop-dust { position: absolute; pointer-events: none; }
+.art-pop-words { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
 .art-shade.out, .art-pop.out { opacity: 0; }
 
 /* Sworn: loyalty to your House */
