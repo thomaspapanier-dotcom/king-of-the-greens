@@ -2447,8 +2447,10 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-e { color: #c5a3ff; }
 .pc-sc td.pc-e-cell { background: rgba(132, 94, 247, 0.06); }
 /* The round being played glows: tap it to score. */
-.pc-rd.now { background: rgba(255, 216, 77, 0.18); box-shadow: 0 0 0 2px #ffd84d inset; animation: pc-rd-glow 1.3s ease-in-out infinite; }
-@keyframes pc-rd-glow { 0%, 100% { box-shadow: 0 0 0 2px #ffd84d inset, 0 0 6px 1px rgba(255, 216, 77, 0.5); } 50% { box-shadow: 0 0 0 2px #fff3b0 inset, 0 0 16px 4px rgba(255, 216, 77, 0.95); } }
+.pc-rd.now { background: rgba(255, 216, 77, 0.18); box-shadow: 0 0 0 2px #ffd84d inset; }
+/* "Enter score" in small gold type just above the ring of the round being played. */
+.pc-enter { display: block; height: 11px; margin: 0 -8px 2px; font: 800 7.5px/11px system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #ffd84d; white-space: nowrap; text-align: center; }
+.pc-sc thead th:not(:has(.pc-enter)) { padding-top: 17px; }
 /* Duos: both teammates' cards joined in one border, red for one team, black for the other. */
 .pc-team { margin-bottom: 22px; padding: 6px; border-radius: 20px; }
 .pc-team.pc-red { background: linear-gradient(160deg, #9b1717, #560808); box-shadow: 0 6px 18px rgba(86, 8, 8, 0.45); }
@@ -2465,7 +2467,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-team-tot.over { color: #ffa94d; }
 .pc-team .pc { border-radius: 12px; }
 .pc-team .pc + .pc { margin-top: 6px; }
-@media (prefers-reduced-motion: reduce) { .pc-arrow, .pc-rd.now { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pc-arrow { animation: none; } }
 
 /* Duos teams: one card back in the team's color (never a suit), then the players and each one's own House pip. */
 .team-cards.team-back img, .team-cards.team-back img:first-child, .team-cards.team-back img:last-child { transform: rotate(-6deg); border-radius: 3px; aspect-ratio: 2 / 3; object-fit: cover; }

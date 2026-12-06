@@ -1711,7 +1711,7 @@ function pcCard(g, person, unit, up) {
     const tone = d.kind === 'eagle' ? 'pc-e' : COL_TONE[d.sets[0]] || '';
     const word = d.kind === 'eagle' ? 'Eagle' : R.DISTANCES[d.sets[0]].name;
     const top = d.kind === 'eagle' ? '🦅' : d.col;
-    return `<th class="${tone}"><button class="pc-rd${now ? ' now' : ''}${done ? ' done' : ''}" data-action="open-round" data-game="${g.id}" data-i="${i}" ${g.stages[i] ? '' : 'disabled'} aria-label="${now ? `Score ${esc(roundName(d))}` : `Open ${esc(roundName(d))}`}"><b>${top}${done ? ICON.lock : ''}</b><small>${word}</small></button></th>`;
+    return `<th class="${tone}">${now ? '<span class="pc-enter" aria-hidden="true">Enter score</span>' : ''}<button class="pc-rd${now ? ' now' : ''}${done ? ' done' : ''}" data-action="open-round" data-game="${g.id}" data-i="${i}" ${g.stages[i] ? '' : 'disabled'} aria-label="${now ? `Score ${esc(roundName(d))}` : `Open ${esc(roundName(d))}`}"><b>${top}${done ? ICON.lock : ''}</b><small>${word}</small></button></th>`;
   }).join('');
   const body = Array.from({ length: nRows }, (_, r) => {
     const cells = stages.map((d, i) => {
@@ -1780,7 +1780,7 @@ function viewBoard(g) {
   return `${topbar(stageTitle(def, g), 'home', liveButton(g))}
   <main class="page pc-page">
     ${requestsPanel(g)}
-    <p class="pc-hint">${complete ? `Everyone has putted ${esc(roundName(def))}.` : `Tap the glowing <b>${where}</b> to score it.`}</p>
+    <p class="pc-hint">${complete ? `Everyone has putted ${esc(roundName(def))}.` : `Tap <b>Enter score</b> on ${where}.`}</p>
     ${blocks.join('')}
   </main>
   ${complete ? `<footer class="dock"><button class="btn primary big" data-action="finish-stage">Finish ${roundName(def)}</button></footer>` : ''}`;
