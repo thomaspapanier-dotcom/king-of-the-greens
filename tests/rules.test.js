@@ -3,6 +3,9 @@ import { applyOp } from '../js/ops.js';
 import * as Q from '../js/quick.js';
 import * as RK from '../js/ranked.js';
 import * as WR from '../js/winrate.js';
+import * as RY from '../js/royal.js';
+import * as FL from '../js/flags.js';
+import * as KG from '../js/kingdoms.js';
 
 const results = [];
 function test(name, fn) {
@@ -815,6 +818,35 @@ test('main game Duos stats: each teammate gets their own balls, par ball include
   eq(ryan.byDist.S.par, [0, 1]);
   eq(ryan.byDist.S.birdie, [1, 1]);
   eq(tommy.byDist.S.birdie, [2, 2]);
+});
+
+test('Royal Court scores: color by the number, sign and label, empty when unplayed', () => {
+  eq(RY.royalScore(null), '');
+  eq(RY.royalScore(undefined), '');
+  const neg = RY.royalScore(-3);
+  if (!neg.includes('rs-neg') || !neg.includes('−3') || !neg.includes('aria-label="minus 3"')) throw new Error(neg);
+  const pos = RY.royalScore(12, { size: 'total' });
+  if (!pos.includes('rs-pos') || !pos.includes('+12') || !pos.includes('rs-total') || !pos.includes('aria-label="plus 12"')) throw new Error(pos);
+  const even = RY.royalScore(0);
+  if (!even.includes('rs-even') || !even.includes('>E<') || !even.includes('aria-label="Even"')) throw new Error(even);
+  // Wider numbers get a wider box, so +12 and -100 are never squeezed.
+  const w = (h) => Number(h.match(/viewBox="0 4 ([\d.]+)/)[1]);
+  if (!(w(RY.royalScore(-100)) > w(RY.royalScore(12)) && w(RY.royalScore(12)) > w(RY.royalScore(3)))) throw new Error('widths');
+});
+
+test('Royal Team Total: plaque tone and label follow the total', () => {
+  if (!RY.royalTeamTotal(-7).includes('rtt-neg') || !RY.royalTeamTotal(-7).includes('Team total: minus 7')) throw new Error('neg');
+  if (!RY.royalTeamTotal(3).includes('rtt-pos')) throw new Error('pos');
+  if (!RY.royalTeamTotal(0).includes('rtt-even')) throw new Error('even');
+  if (!RY.royalTeamTotal(null).includes('no score yet')) throw new Error('none');
+});
+
+test('Flag bars: every Empire has one, with its rating and a spoken name', () => {
+  for (const code of Object.keys(KG.EMPIRES)) {
+    const bar = FL.flagBar(code, 1500, KG.EMPIRES[code].country);
+    if (!FL.flagBarArt(code)) throw new Error(`no flag for ${code}`);
+    if (!bar.includes('>1500<') || !bar.includes(`aria-label="${KG.EMPIRES[code].country} flag, rating 1500"`)) throw new Error(code);
+  }
 });
 
 const out = document.getElementById('out');

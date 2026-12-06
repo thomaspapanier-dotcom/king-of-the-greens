@@ -8,7 +8,7 @@ import * as PM from './realmpaint.js';
 import { EMPIRE_MAPS } from './empiremaps.js';
 import { EMPIRE_PAINT } from './empirepaint.js';
 import { mountGlobe } from './globe.js';
-import { flagImg } from './flags.js';
+import { flagImg, flagBar } from './flags.js';
 import { ME, PEOPLE, plate, rankByName, addPlayers } from './lfg.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -474,11 +474,11 @@ export function leaderboardsHtml(st) {
       </li>`).join('')}</ol>`;
   } else if (tab === 'empires') {
     const list = [...EMPIRE_ROWS].sort((a, b) => b.avg - a.avg);
-    body = `<ol class="lb-table">${list.map((e, i) => `<li class="${!world && e.code === st.empire ? 'me' : ''}" data-action="lb-map" data-v="empire:${e.code}">
+    // Each Empire is its flag as a painted nameplate with the average Elo on it; the name and counts sit under it.
+    body = `<ol class="lb-table lb-empires">${list.map((e, i) => `<li class="lb-empire${!world && e.code === st.empire ? ' me' : ''}" data-action="lb-map" data-v="empire:${e.code}">
         <span class="lb-pos">${i + 1}</span>
-        <span class="lb-name"><b>${flagImg(e.code, 13)} ${esc(e.name)}</b><small>${esc(e.country)} · ${e.realms.length} Realms · ${e.kingdoms} Kingdoms${e.code === KG.empireOf(HOME) ? ' · <em>Your Empire</em>' : ''}</small></span>
-        <span class="lb-num"><b>${e.avg}</b><small>avg Elo</small></span>
-        <span class="lb-num"><b>${e.players.toLocaleString()}</b><small>players</small></span>
+        <span class="lb-ebar">${flagBar(e.code, e.avg, e.country)}
+          <small><b>${esc(e.name)}</b> · ${esc(e.country)} · ${e.players.toLocaleString()} players · ${e.realms.length} Realms · ${e.kingdoms} Kingdoms${e.code === KG.empireOf(HOME) ? ' · <em>Your Empire</em>' : ''}</small></span>
       </li>`).join('')}</ol>${OPEN_NOTE}`;
   } else {
     const list = REALM_ROWS.filter((r) => world || r.empire === st.empire).sort((a, b) => b.avg - a.avg);

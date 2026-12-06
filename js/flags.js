@@ -97,3 +97,80 @@ export function flagImage(code) {
   }
   return images[code].complete && images[code].naturalWidth ? images[code] : null;
 }
+
+// ---------- CountryFlagBar: an Empire's flag as a long nameplate bar ----------
+// A flag can't simply be stretched to a long bar: leaves, stars and crests would squash. Each flag says how it
+// grows (in its own 30 × 20 frame):
+//   (none)            stretch: bands and crosses that run the whole way just get longer
+//   fly: x            the hoist (0..x) stays true to shape; the plain fly past x is lengthened
+//   center: color     the whole flag sits true to shape in the middle; its field color fills both ends
+//   em: [...]         the field is lengthened, then each emblem is put back true to shape on top:
+//                     { box: [x0, y0, x1, y1], fill: field color under it, at: 'hoist' | fraction along the bar,
+//                       pad: how far past the box to paint over (default 0.9; 0 where the box sits inside a band) }
+const BAR = {
+  US: { fly: 12 },
+  CA: { em: [{ box: [10, 3.8, 21.6, 16.2], fill: '#fff', at: 0.5 }] },
+  AU: { em: [{ box: [0, 0, 15, 10], fill: '#012169', at: 'hoist' }, { box: [4.8, 12.3, 10.2, 17.7], fill: '#012169', at: 'hoist' },
+    { box: [17.4, 2.4, 27.6, 18.1], fill: '#012169', at: 0.55 }] },
+  NZ: { em: [{ box: [0, 0, 15, 10], fill: '#012169', at: 'hoist' }, { box: [17.5, 2.6, 27.3, 18], fill: '#012169', at: 0.55 }] },
+  JP: { center: '#fff' },
+  KR: { center: '#fff' },
+  SE: { fly: 14 },
+  DK: { fly: 14 },
+  NO: { fly: 15 },
+  CN: { fly: 13.4 },
+  ZA: { fly: 16 },
+  MX: { em: [{ box: [12, 7.2, 18, 13.8], fill: '#fff', at: 0.5 }] },
+  AR: { em: [{ box: [12.4, 7.4, 17.6, 12.6], fill: '#fff', at: 0.5, pad: 0 }] },
+  IN: { em: [{ box: [12, 6.9, 18, 13.1], fill: '#fff', at: 0.5, pad: 0 }] },
+  AE: { fly: 7.5 },
+};
+// Bars are drawn 20 tall and BAR_W long; the CSS keeps the same shape (aspect-ratio) on every screen.
+export const BAR_W = 168;
+const sub = (x, y, w, h, vb, draw, keep = true) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}"`
+  + `${keep ? '' : ' preserveAspectRatio="none"'} overflow="hidden">${draw}</svg>`;
+
+/** Just the flag, filling a BAR_W × 20 bar (no frame, no number). */
+export function flagBarArt(code) {
+  const draw = DRAW[code];
+  if (!draw) return '';
+  const W = BAR_W;
+  const how = BAR[code] || {};
+  if (how.fly != null) {
+    const x = how.fly;
+    // The lengthened fly goes first, tucked a hair under the hoist so no seam shows where they meet.
+    return sub(x - 0.6, 0, W - x + 0.6, 20, `${x} 0 ${30 - x} 20`, draw, false) + sub(0, 0, x, 20, `0 0 ${x} 20`, draw);
+  }
+  if (how.center) return `<rect width="${W}" height="20" fill="${how.center}"/>` + sub((W - 30) / 2, 0, 30, 20, '0 0 30 20', draw);
+  let out = sub(0, 0, W, 20, '0 0 30 20', draw, false);
+  for (const e of how.em || []) {
+    const [x0, y0, x1, y1] = e.box;
+    const k = W / 30; // how much the field was lengthened
+    // Paint over the stretched emblem, a little past its box: strokes (the Union Jack's) spill over the edge.
+    const p = e.pad ?? 0.9;
+    const cx0 = Math.max(0, x0 - p), cy0 = Math.max(0, y0 - p), cx1 = Math.min(30, x1 + p), cy1 = Math.min(20, y1 + p);
+    out += `<rect x="${cx0 * k}" y="${cy0}" width="${(cx1 - cx0) * k}" height="${cy1 - cy0}" fill="${e.fill}"/>`;
+    const w = x1 - x0;
+    const at = e.at === 'hoist' ? x0 : e.at * W - w / 2;
+    out += sub(at, y0, w, y1 - y0, `${x0} ${y0} ${w} ${y1 - y0}`, draw);
+  }
+  return out;
+}
+
+/**
+ * CountryFlagBar: the Empire's flag as a painted nameplate, brass rivets at the ends and its rating in white
+ * serif numerals toward the right. name is for screen readers (the bar itself carries no words).
+ */
+export function flagBar(code, rating, name = '') {
+  const W = BAR_W;
+  const art = flagBarArt(code);
+  const label = `${name ? `${name} flag` : 'Flag'}${rating != null ? `, rating ${rating}` : ''}`;
+  const rivet = (x) => `<circle cx="${x}" cy="10" r="1.25" fill="#c9a24a" stroke="#4a3210" stroke-width=".35"/><circle cx="${x - 0.35}" cy="9.6" r=".4" fill="#f3dd9a"/>`;
+  const num = rating == null ? ''
+    : `<text class="fb-o" x="${W - 6.5}" y="14.4">${rating}</text><text class="fb-f" x="${W - 6.5}" y="14.4">${rating}</text>`;
+  return `<svg class="flag-bar" viewBox="0 0 ${W} 20" role="img" aria-label="${label}">`
+    + `<defs><linearGradient id="fb-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/>`
+    + `<stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>`
+    + `${art || `<rect width="${W}" height="20" fill="#3a3a3a"/>`}`
+    + `<rect width="${W}" height="20" fill="url(#fb-sheen)"/>${rivet(2.6)}${rivet(W - 2.6)}${num}</svg>`;
+}

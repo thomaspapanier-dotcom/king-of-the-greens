@@ -16,6 +16,7 @@ import * as CH from './challenges.js';
 import * as TN from './tones.js';
 import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards } from './leaderboards.js';
+import { royalScore, royalTeamTotal } from './royal.js';
 
 // Per-device preferences (theme, sound).
 function getPref(key, fallback) {
@@ -1673,14 +1674,6 @@ function personSetScore(g, i, team, k, personId) {
   return any ? sum : null;
 }
 const COL_TONE = { S: 'pc-s', M: 'pc-m', L: 'pc-l' };
-/** A score in Tommy's drawn digits: green and gold under par, red and black over, E for even. */
-function scoreArt(n) {
-  if (n == null) return '';
-  if (n === 0) return '<span class="sd sd-even" role="img" aria-label="Even">E</span>';
-  const kind = n < 0 ? 'under' : 'over';
-  const digits = String(Math.abs(n)).split('').map((d) => `<i class="dg d${d}"></i>`).join('');
-  return `<span class="sd sd-${kind}" role="img" aria-label="${fs(n)}"><i class="sd-sign ${n < 0 ? 'minus' : 'plus'}"></i>${digits}</span>`;
-}
 /** A player's scorecard: their banner stretched down behind the table, rounds across, markers down. */
 function pcCard(g, person, unit, up) {
   const c = plateFor(g, person);
@@ -1726,16 +1719,16 @@ function pcCard(g, person, unit, up) {
       if (d.kind === 'eagle') {
         if (r > 0) return '';
         const v = roundVal(i);
-        return `<td rowspan="${nRows}" class="pc-e-cell ${scoreClass(v)}">${v === null ? '' : scoreArt(v)}</td>`;
+        return `<td rowspan="${nRows}" class="pc-e-cell ${scoreClass(v)}">${royalScore(v, { size: 'total' })}</td>`;
       }
       const v = val(i, r);
-      return `<td class="${scoreClass(v)}">${v === null ? '' : scoreArt(v)}</td>`;
+      return `<td class="${scoreClass(v)}">${royalScore(v)}</td>`;
     }).join('');
     const across = stages.map((d, i) => (d.kind === 'eagle' ? null : val(i, r))).filter((v) => v !== null);
     const rowTot = across.length ? across.reduce((a, v) => a + v, 0) : null;
-    return `<tr><th>${rowName} ${r + 1}</th>${cells}<td class="pc-tot ${scoreClass(rowTot)}">${rowTot === null ? '' : scoreArt(rowTot)}</td></tr>`;
+    return `<tr><th>${rowName} ${r + 1}</th>${cells}<td class="pc-tot ${scoreClass(rowTot)}">${royalScore(rowTot, { size: 'total' })}</td></tr>`;
   }).join('');
-  const roundRow = rounds.map((v) => `<td class="${scoreClass(v)}">${v === null ? '' : scoreArt(v)}</td>`).join('') + `<td class="pc-tot pc-grand ${scoreClass(total)}">${total === null ? '–' : scoreArt(total)}</td>`;
+  const roundRow = rounds.map((v) => `<td class="${scoreClass(v)}">${royalScore(v, { size: 'total' })}</td>`).join('') + `<td class="pc-tot pc-grand ${scoreClass(total)}">${total === null ? '–' : royalScore(total, { size: 'total' })}</td>`;
   const isUp = up && up.person === person.id;
   // The rim is the banner's rarity color (whatever badge is worn with it).
   const ch = CH.CHALLENGES.find((x) => x.id === c.art);
@@ -1776,7 +1769,7 @@ function viewBoard(g) {
         const theme = TEAM_THEMES[ti];
         const members = mineFirst(g.teams[id], (m) => isMePerson(g, m));
         return `<section class="pc-team ${ti === 0 ? 'pc-red' : 'pc-black'}" aria-label="${theme.name}: ${members.map((m) => esc(m.name)).join(' and ')}">
-          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b><span class="pc-team-tot ${scoreClass(t[id])}"><small>Team Total</small>${scoreArt(t[id])}</span></div>
+          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b>${royalTeamTotal(t[id])}</div>
           ${members.map((m) => pcCard(g, m, id, up)).join('')}
         </section>`;
       });
