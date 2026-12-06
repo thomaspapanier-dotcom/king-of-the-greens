@@ -3474,6 +3474,7 @@ function viewRules() {
       </tbody>
     </table>
     <p>Each teammate putts their two balls <b>back to back</b>, which saves time: at Marker 1, A putts Birdie balls 1 and 2, then B putts Birdie ball 3 and the par ball. Then the other team goes, the same way. At Marker 2 it flips: B first, then A. It stays the same every round, so each teammate putts the par ball 3 times. The 🦅 Eagle round has 4 Eagle balls per team, two each, back to back too. The app shows whose ball is whose.</p>
+    ${htpPic('eagle-toss-duos', 'Duos Eagle round: the Queen of Diamonds tosses a ball for the leading Red Team while the Black Team watches.', ...HTP_WIDE)}
     <p><b>Everyone putts out their own misses.</b> Say Tommy misses both his balls at Marker 1 and Ryan misses both of his: Tommy holes out his two, and Ryan holes out his two. You can’t putt your partner’s ball. Each player’s stats count only the balls they putted.</p>
 
     <h2 class="rules-other">Other rules</h2>
