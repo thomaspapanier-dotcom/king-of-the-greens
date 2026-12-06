@@ -103,6 +103,19 @@ const KINGDOMS = KG.ALL_KINGDOMS.map((code) => {
   const scale = KG.empireOf(code) === 'US' ? 1 : 0.35; // the newer Empires have fewer players so far
   return { code, name: KG.kingdomName(code), realm: KG.realmOf(code), avg: 1380 + (h % 190), players: Math.round((40 + (h % 900)) * scale), matches: Math.round((120 + ((h * 7) % 4200)) * scale) };
 });
+// The example Empires rank by how big golf is in each country: the most golf on top, where it's still catching on
+// at the bottom. Each Empire's Kingdoms are shifted together so the Empire lands on its place; the Kingdoms keep
+// their own spread inside it.
+const GOLF_ORDER = ['US', 'JP', 'KR', 'GB', 'CA', 'AU', 'IE', 'SE', 'ZA', 'NZ', 'TH', 'DE', 'CN', 'FR', 'ES', 'DK',
+  'NL', 'NO', 'AR', 'AE', 'MX', 'IT', 'IN'];
+for (const code of Object.keys(KG.EMPIRES)) {
+  const ks = KINGDOMS.filter((k) => k.realm.empire === code);
+  const players = ks.reduce((n, k) => n + k.players, 0);
+  const now = ks.reduce((n, k) => n + k.avg * k.players, 0) / players;
+  const place = GOLF_ORDER.includes(code) ? GOLF_ORDER.indexOf(code) : GOLF_ORDER.length;
+  const shift = Math.round(1574 - place * 6 - now);
+  for (const k of ks) k.avg += shift;
+}
 const REALM_ROWS = KG.ALL_REALMS.map((r) => {
   const ks = KINGDOMS.filter((k) => k.realm.id === r.id);
   const players = ks.reduce((n, k) => n + k.players, 0);
@@ -114,13 +127,14 @@ const EMPIRE_ROWS = Object.values(KG.EMPIRES).map((e) => {
   return { ...e, players, avg: Math.round(rs.reduce((n, r) => n + r.avg * r.players, 0) / players), kingdoms: rs.reduce((n, r) => n + r.states.length, 0) };
 });
 
-/** The world boards, best average Elo first, for the menu's full-board peek (no players there). */
+/** The world boards, best average Elo first, and where you are, for the menu's full board (no players there). */
 export function worldBoards() {
   const byAvg = (a, b) => b.avg - a.avg;
   return {
     empires: [...EMPIRE_ROWS].sort(byAvg).map((e) => ({ code: e.code, name: e.name, country: e.country, avg: e.avg })),
     realms: [...REALM_ROWS].sort(byAvg).map((r) => ({ id: r.id, name: r.name, suit: r.suit, empire: r.empire, avg: r.avg })),
-    kingdoms: [...KINGDOMS].sort(byAvg).map((k) => ({ code: k.code, name: KG.kingdomPlain(k.code), empire: k.realm.empire, avg: k.avg })),
+    kingdoms: [...KINGDOMS].sort(byAvg).map((k) => ({ code: k.code, name: KG.kingdomPlain(k.code), empire: k.realm.empire, realm: k.realm.id, avg: k.avg })),
+    home: { kingdom: HOME, realm: KG.realmOf(HOME).id, empire: KG.empireOf(HOME) },
   };
 }
 

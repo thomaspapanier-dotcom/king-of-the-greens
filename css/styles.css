@@ -2606,3 +2606,23 @@ body.fbd-lock { overflow: hidden; }
 .fbd-hint { font: 600 11.5px/1.2 system-ui, sans-serif; color: rgba(243, 221, 154, 0.8); }
 .fbd-go { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #c9a046; cursor: pointer;
   background: linear-gradient(180deg, #f3dd9a, #c9a046); color: #2a1a06; font: 800 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }
+/* Full board: World / your Empire / your Realm, and where you stand. */
+.fbd-filter { display: grid; gap: 5px; justify-items: center; margin-top: -2px; }
+.fbd-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.fbd-chips:empty { display: none; }
+.fbd-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(224, 181, 74, 0.6); background: rgba(20, 12, 5, 0.55); color: #f3dd9a; font: 700 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fbd-chip.on { background: linear-gradient(180deg, #f3dd9a, #c9a046); color: #2a1a06; border-color: #f3dd9a; }
+.fbd-chip .fbd-suit { font-size: 13px; }
+.fbd-chip .fbd-suit.blk { color: #f3dd9a; }
+.fbd-chip.on .fbd-suit.blk { color: #1a1a1a; }
+.fbd-where { margin: 0; font: 500 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; color: rgba(243, 221, 154, 0.85); text-align: center; cursor: pointer; }
+.fbd-where b { color: #ffe9a8; }
+.fbd-where:empty { display: none; }
+/* Your own Empire, Realm or Kingdom: a gold ring and a gold rank. */
+.fbd-row.me .fbd-plate, .fbd-row.me .flag-bar { box-shadow: 0 0 0 2px #ffd75e, 0 0 12px rgba(255, 215, 94, 0.6); }
+.fbd-row.me .fbd-pos { color: #ffe9a8; text-shadow: 0 0 6px rgba(255, 215, 94, 0.8); }
+.fbd-flagcell small em { font-style: normal; color: #ffd75e; }
+.fbd-panel { position: relative; }
+.fbd-chip .fbd-suit.red { color: #ff7a6e; }
+.fbd-chip.on .fbd-suit.red { color: #b3121f; }
