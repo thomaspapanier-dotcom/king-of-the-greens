@@ -2483,8 +2483,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-red .team-title, .team-red .team-title { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; }
 .pc-black .team-title, .team-black .team-title { color: #fff; text-shadow: -1px -1px 0 #d42a2a, 1px -1px 0 #d42a2a, -1px 1px 0 #d42a2a, 1px 1px 0 #d42a2a, 0 1px 0 #d42a2a, 0 -1px 0 #d42a2a, 1px 0 0 #d42a2a, -1px 0 0 #d42a2a; }
 /* Each scorecard's rim is its banner's rarity color: Common silver, Rare blue, Very Rare purple, Legendary gold, Mythic red. */
-.pc { border-color: var(--rim, #c9a646); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 8px color-mix(in srgb, var(--rim, #c9a646) 45%, transparent); }
-.pc.rim-very-rare, .pc.rim-legendary, .pc.rim-impossible { border-width: 2.5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 14px color-mix(in srgb, var(--rim) 70%, transparent); }
+.pc { border-color: var(--rim, #c9a646); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35); } /* same plain rim for every rarity, no glow */
 .pc-top[data-action] { cursor: pointer; }
 .pc-top[data-action]:active { filter: brightness(1.12); }
 .pc-team-head .team-title { font-size: 21px; }

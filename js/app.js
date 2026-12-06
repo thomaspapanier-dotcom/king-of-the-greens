@@ -1768,7 +1768,7 @@ function viewBoard(g) {
         const theme = TEAM_THEMES[ti];
         const members = mineFirst(g.teams[id], (m) => isMePerson(g, m));
         return `<section class="pc-team ${ti === 0 ? 'pc-red' : 'pc-black'}" aria-label="${theme.name}: ${members.map((m) => esc(m.name)).join(' and ')}">
-          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b><span class="pc-team-tot ${scoreClass(t[id])}"><small>Team</small>${fs(t[id])}</span></div>
+          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b><span class="pc-team-tot ${scoreClass(t[id])}"><small>Team Total</small>${fs(t[id])}</span></div>
           ${members.map((m) => pcCard(g, m, id, up)).join('')}
         </section>`;
       });
