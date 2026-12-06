@@ -126,8 +126,31 @@ def split_digits(alpha):
     return out
 
 
+GREEN_LIFT = 2.3  # the green set's green reads too dark on the scorecard: lift only the greens, never the gold
+
+
+def brighten_greens(rgb, lift=GREEN_LIFT):
+    """Raise the brightness of green pixels (hue about 80-180 degrees); gold, black and outlines are left alone."""
+    r, g, b = rgb[..., 0] / 255, rgb[..., 1] / 255, rgb[..., 2] / 255
+    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
+    delta = mx - mn
+    hue = np.zeros_like(mx)
+    m = delta > 1e-6
+    gmax = m & (mx == g)
+    hue[gmax] = (60 * ((b - r)[gmax] / delta[gmax]) + 120) % 360
+    sat = np.where(mx > 0, delta / np.maximum(mx, 1e-6), 0)
+    green = gmax & (hue > 80) & (hue < 180) & (sat > 0.25)
+    # Fade the lift in over the hue edge so there's no hard seam.
+    w = np.clip(np.minimum(hue - 80, 180 - hue) / 20, 0, 1) * green
+    factor = 1 + (lift - 1) * w
+    out = rgb * factor[..., None]
+    return np.clip(out, 0, 255)
+
+
 def build(kind, sheet):
     rgb, alpha = cut(sheet, soft_holes=(kind == 'under'))
+    if kind == 'under':
+        rgb = brighten_greens(rgb)
     rows = np.nonzero((alpha > 0.5).any(1))[0]
     y0, y1 = rows.min() - 4, rows.max() + 4
     parts = split_digits(alpha)
