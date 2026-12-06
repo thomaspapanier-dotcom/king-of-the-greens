@@ -2392,3 +2392,73 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 @keyframes win-in { from { opacity: 0; transform: translateX(-50%) translateY(8%) scale(0.92); } to { opacity: 1; transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .win-fig { animation: none; } }
 .win-pic + .winner .hero-crown { display: none; }
+
+/* ---------- Game page: everyone's scorecard (banner stretched down behind the table) ---------- */
+.pc-page { padding-bottom: 28px; }
+.pc-hint { margin: 2px 2px 12px; font-size: 13px; color: var(--muted); text-align: center; }
+.pc-hint b { color: var(--ink); }
+.pc-solo { margin-bottom: 22px; }
+.pc { position: relative; overflow: hidden; isolation: isolate; border-radius: 16px; background: #0c1b13; color: #fff;
+  border: 2px solid #c9a646; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 233, 160, 0.25); }
+.pc.me { border-color: #f5d76e; }
+/* The banner art fills the whole card, zoomed out, and fades into green under the table. */
+.pc-bn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: -2; }
+.pc::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(6, 16, 10, 0.15) 0%, rgba(6, 16, 10, 0.35) 30%, rgba(8, 26, 16, 0.55) 55%, rgba(8, 26, 16, 0.7) 100%); }
+.pc-top { display: flex; align-items: center; gap: 8px; padding: 10px 10px 34px; min-height: 92px; }
+.pc-badge { width: 54px; height: 54px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.7)); }
+.pc-top > svg, .pc-top > .rank-badge { flex: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.6)); }
+.pc-names { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, 0.6); }
+.pc-names b { font-size: 19px; font-weight: 800; overflow-wrap: anywhere; }
+.pc-names b .you { font-size: 11px; }
+.pc-names small { font-size: 12px; font-weight: 600; color: #e8e2c8; margin-top: 2px; }
+/* Whose turn: a gold glow round the card and a bouncing arrow by the name. */
+.pc.up { border-color: #ffd84d; animation: pc-glow 1.6s ease-in-out infinite; }
+@keyframes pc-glow { 0%, 100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 10px 2px rgba(255, 216, 77, 0.45); } 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 20px 6px rgba(255, 216, 77, 0.8); } }
+.pc-turn { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 2px 9px 2px 6px; border-radius: 999px;
+  background: #ffd84d; color: #1b1300; font-size: 12px; font-weight: 800; text-shadow: none; letter-spacing: 0.02em; text-transform: uppercase; }
+.pc-arrow { display: inline-block; font-size: 11px; animation: pc-bounce 0.8s ease-in-out infinite; }
+@keyframes pc-bounce { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+/* The scorecard table */
+.pc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: -26px; padding: 0 6px 8px; }
+.pc-sc { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; font-size: 15px;
+  background: rgba(7, 24, 15, 0.66); border: 1px solid rgba(201, 166, 70, 0.7); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); border-radius: 10px; overflow: hidden; }
+.pc-sc th, .pc-sc td { padding: 6px 3px; text-align: center; border-top: 1px solid rgba(201, 166, 70, 0.28); border-left: 1px solid rgba(201, 166, 70, 0.28); min-width: 44px; }
+.pc-sc thead th { border-top: 0; padding: 4px 2px; }
+.pc-sc tr > :first-child { border-left: 0; }
+.pc-sc tbody th { text-align: left; padding-left: 8px; font-size: 12px; font-weight: 700; color: #e8e2c8; white-space: nowrap; min-width: 62px; }
+.pc-sc td { font-weight: 800; }
+.pc-sc td.under { color: #6ee59b; }
+.pc-sc td.over { color: #ffa94d; }
+.pc-sc td.even { color: #fff; }
+.pc-round th, .pc-round td { background: rgba(201, 166, 70, 0.14); }
+.pc-round th { color: #f5d76e; }
+.pc-tot-h { font-size: 11px; font-weight: 800; color: #f5d76e; text-transform: uppercase; letter-spacing: 0.04em; }
+.pc-sc td.pc-tot { font-size: 26px; font-weight: 900; background: rgba(201, 166, 70, 0.16); min-width: 54px; }
+.pc-sc td.pc-tot.none { color: rgba(255, 255, 255, 0.45); }
+/* Round headers: R1 Short in blue, R2 Medium in gold, R3 Long in red, the Eagle round in purple. */
+.pc-rd { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 3px 2px; border: 0; border-radius: 8px;
+  background: transparent; color: inherit; font: inherit; line-height: 1.05; cursor: pointer; }
+.pc-rd:disabled { cursor: default; opacity: 0.75; }
+.pc-rd b { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 900; }
+.pc-rd b .ico { width: 11px; height: 11px; opacity: 0.9; }
+.pc-rd small { font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+.pc-s { color: #74c0fc; }
+.pc-m { color: #ffd43b; }
+.pc-l { color: #ff6b6b; }
+.pc-e { color: #c5a3ff; }
+.pc-sc td.pc-e-cell { background: rgba(132, 94, 247, 0.06); }
+/* The round being played glows: tap it to score. */
+.pc-rd.now { background: rgba(255, 216, 77, 0.18); box-shadow: 0 0 0 2px #ffd84d inset; animation: pc-rd-glow 1.3s ease-in-out infinite; }
+@keyframes pc-rd-glow { 0%, 100% { box-shadow: 0 0 0 2px #ffd84d inset, 0 0 6px 1px rgba(255, 216, 77, 0.5); } 50% { box-shadow: 0 0 0 2px #fff3b0 inset, 0 0 16px 4px rgba(255, 216, 77, 0.95); } }
+/* Duos: both teammates' cards joined in one border, red for one team, black for the other. */
+.pc-team { margin-bottom: 22px; padding: 6px; border-radius: 20px; }
+.pc-team.pc-red { background: linear-gradient(160deg, #e03131, #8f1414); box-shadow: 0 6px 18px rgba(143, 20, 20, 0.35); }
+.pc-team.pc-black { background: linear-gradient(160deg, #2b2b2b, #050505); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.pc-team-head { display: flex; align-items: center; gap: 8px; padding: 2px 6px 7px; color: #fff; font-family: "Royal King", Georgia, serif; font-synthesis: none; font-size: 18px; letter-spacing: 0.02em; }
+.pc-team-head .team-cards.mini img { height: 26px; }
+.pc-team-tot { margin-left: auto; }
+.pc-team-tot .score { font-size: 18px; font-weight: 900; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); }
+.pc-team .pc { border-radius: 12px; }
+.pc-team .pc + .pc { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .pc.up, .pc-arrow, .pc-rd.now { animation: none; } }

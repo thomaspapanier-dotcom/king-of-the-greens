@@ -58,6 +58,7 @@ const ui = {
   profile: null,
   kogFlash: false,
   orderPopup: null,
+  entry: null, // "gameId:round" while the ball-by-ball window is open over the scorecards
   countback: false,
   seenKog: new Set(),
 };
@@ -121,6 +122,7 @@ function commit() {
 }
 function go(view, params = {}) {
   ui.ranksChart = false;
+  ui.entry = null; // the game opens on the scorecards
   ui.view = view;
   ui.params = params;
   render();
@@ -315,8 +317,6 @@ function announce(g, events) {
       // The King card flashes only on the new KOG's own phone (or a shared phone with no "me").
       const me = meUnit(g);
       if (!me || me === ev.to) flashKogCard();
-    } else if (ev.type === 'order' && g.players.length > 1) {
-      ui.orderPopup = { stage: ev.stage };
     }
   }
 }
@@ -429,9 +429,7 @@ function liveButton(g) {
   return `<button class="pill live ${ui.sync}" data-action="nav" data-view="share" aria-label="${label}. Game code ${g.sync.code}"><span class="pill-dot" aria-hidden="true"></span>${label}</button>`;
 }
 function gameRight(g) {
-  const tip = cardTipOn(g);
-  const card = g.stages.length ? `<button class="icon-btn${tip ? ' tip-ring' : ''}" data-action="nav" data-view="card" data-game="${g.id}" data-back="game" aria-label="Scorecard">${ICON.card}</button>` : '';
-  return liveButton(g) + card + (tip ? cardTip() : '');
+  return liveButton(g); // the scorecards are the game page now: no scorecard button
 }
 /** First round of a game: point out the scorecard button, until someone closes the tip (or says never again). */
 function cardTipOn(g) {
@@ -1172,7 +1170,7 @@ function viewPlay(g) {
     dock = `<button class="btn big" disabled>${setsDone} of ${entries.length} ${word}${entries.length === 1 ? '' : 's'} scored</button>`;
   }
 
-  return `${topbar(stageTitle(def, g), 'home', gameRight(g))}
+  return `${entryBar(stageTitle(def, g))}
   <main class="page">
     ${requestsPanel(g)}
     ${def.kind === 'eagle' ? `<div class="banner eagle">🦅 ${isLastStage(g, idx) ? 'Final round' : 'Bonus round'}: Eagle round · ${R.perPlayer(g) ? 'leader putts last' : 'leader putts first'}</div>` : def.kind === 'special' ? `<div class="banner special">${specialTitle(def)}</div>` : ''}
@@ -1333,7 +1331,7 @@ function viewTurns(g) {
   else if (next && (next.pid !== pid || next.k !== k)) dock = `<button class="btn primary big" data-action="select-turn" data-follow="1">Next: ${eagle ? '' : `Marker ${next.k + 1} · `}${nm(next.pid)} ${ICON.chevron}</button>`;
   else dock = `<button class="btn big" disabled>${done} of ${turns.length} sets submitted</button>`;
 
-  return `${topbar(stageTitle(def, g), 'home', gameRight(g))}
+  return `${entryBar(stageTitle(def, g))}
   <main class="page">
     ${requestsPanel(g)}
     ${eagle ? `<div class="banner eagle">🦅 ${isLastStage(g, idx) ? 'Final round' : 'Bonus round'}: Eagle round · leader putts last</div>` : def.kind === 'special' ? `<div class="banner special">${specialTitle(def)}</div>` : ''}
@@ -1526,12 +1524,21 @@ function mateWinFig(me, name) {
 }
 /** The picture on top of the Final screen. You won: your card (and your teammate) on the scene. Someone else won:
     the standard picture, because the app only knows your card. */
+window.kogWinFallback = (el, std) => {
+  const pic = el.closest('.win-pic');
+  if (!pic) return;
+  if (pic.dataset.std) { pic.style.display = 'none'; return; }
+  pic.dataset.std = '1';
+  pic.innerHTML = `<img class="win-scene" src="${std}" alt="" draggable="false" onerror="kogWinFallback(this,'')">`;
+};
 function winnerPicture(g, w) {
   const coop = R.isCoop(g);
   const members = coop ? g.teams[g.winnerId] || [] : [{ id: w.id, name: w.name }];
   const mine = getPref('kog.onboarded', '') ? members.find((p) => isMePerson(g, p)) : null;
-  const img = (cls, src) => `<img class="${cls}" src="${src}" alt="" draggable="false" onerror="this.style.display='none'">`;
-  if (!mine) return `<div class="win-pic" aria-hidden="true">${img('win-scene', `assets/winner/${coop ? 'duos' : 'solo'}.webp`)}</div>`;
+  const std = `assets/winner/${coop ? 'duos' : 'solo'}.webp`;
+  // If a personal picture is missing, show the standard one instead (and hide the box if even that is missing).
+  const img = (cls, src) => `<img class="${cls}" src="${src}" alt="" draggable="false" onerror="kogWinFallback(this,'${std}')">`;
+  if (!mine) return `<div class="win-pic" aria-hidden="true">${img('win-scene', std)}</div>`;
   const me = myWinFig();
   if (!coop) {
     return `<div class="win-pic" aria-hidden="true">${img('win-scene', winScene('solo', [me.suit]))}<span class="win-shadow sh-solo"></span>${img('win-fig f-solo', winFig('winner', me))}</div>`;
@@ -1545,7 +1552,10 @@ function viewGame() {
   const g = activeGame();
   if (!g) return viewHome();
   if (g.status === 'toss') return R.perPlayer(g) ? viewRoundFlip(g) : viewToss(g);
-  if (g.status === 'playing') return g.checks ? viewTurns(g) : viewPlay(g);
+  if (g.status === 'playing') {
+    if (ui.entry !== entryKey(g)) return viewBoard(g);
+    return g.checks ? viewTurns(g) : viewPlay(g);
+  }
   if (g.status === 'summary') return viewSummary(g);
   return viewFinal(g);
 }
@@ -1578,9 +1588,177 @@ function scPlayerCard(g, person) {
   </div>`;
 }
 
+// ---------- the game page: everyone's scorecard, with whose turn it is and the round to score ----------
+const entryKey = (g) => `${g.id}:${R.currentStageIdx(g)}`;
+/** Who putts next: the unit (player or team) and, in Duos, the teammate whose ball it is. */
+function upNext(g, idx) {
+  const st = g.stages[idx];
+  if (!st || R.stageComplete(g, idx)) return null;
+  const def = R.stageDef(st);
+  let unit;
+  let k;
+  if (g.checks) {
+    const next = R.turnsOf(g, idx).find((x) => !st.entries[x.pid][x.k].ok);
+    if (!next) return null;
+    unit = next.pid;
+    k = next.k;
+  } else {
+    unit = st.order.find((pid) => !R.playerDone(g, idx, pid));
+    if (!unit) return null;
+    k = Math.max(0, st.entries[unit].findIndex((e) => R.setScore(e, R.ballTypes(def, e.balls.length)) === null));
+  }
+  const e = st.entries[unit][k];
+  const j = Math.max(0, e.mode === 'balls' ? e.balls.findIndex((p) => p == null) : 0);
+  return { unit, person: R.isCoop(g) ? R.ballOwner(g, idx, unit, k, j) : unit };
+}
+/** One teammate's share of a Duos set: the points of the balls they putted (null until those are all scored). */
+function personSetScore(g, i, team, k, personId) {
+  const st = g.stages[i];
+  const def = R.stageDef(st);
+  const e = st.entries[team][k];
+  if (!e || e.mode === 'quick') return null;
+  const types = R.ballTypes(def, e.balls.length);
+  let sum = 0;
+  let any = false;
+  for (let j = 0; j < e.balls.length; j++) {
+    if (R.ballOwner(g, i, team, k, j) !== personId) continue;
+    const s = R.ballScore(R.typeAt(types, j), e.balls[j]);
+    if (s === null) return null;
+    sum += s;
+    any = true;
+  }
+  return any ? sum : null;
+}
+const COL_TONE = { S: 'pc-s', M: 'pc-m', L: 'pc-l' };
+/** A player's scorecard: their banner stretched down behind the table, rounds across, markers down. */
+function pcCard(g, person, unit, up) {
+  const c = plateFor(g, person);
+  const rank = RK.RANKS.find((r) => r.name === c.rank);
+  const coop = R.isCoop(g);
+  const stages = R.stagesFor(g);
+  const cur = R.currentStageIdx(g);
+  const playing = g.status === 'playing';
+  const nRows = R.perPlayer(g) ? R.markerCount(g) : 3;
+  const rowName = R.perPlayer(g) ? 'Marker' : 'Set';
+  let nick = person.name;
+  let real = '';
+  if (c.me) {
+    const n = myName();
+    if (n !== NAME_EXAMPLE && n.nick) {
+      nick = n.nick;
+      real = [n.first, n.last].filter(Boolean).join(' ');
+    } else if (n !== NAME_EXAMPLE) {
+      nick = n.first || person.name;
+      real = n.last ? `${n.first} ${n.last}` : '';
+      if (real === nick) real = '';
+    }
+  }
+  const val = (i, r) => {
+    const st = g.stages[i];
+    if (!st) return null;
+    if (!coop) {
+      const e = st.entries[unit][r];
+      return e ? R.setScore(e, R.ballTypes(R.stageDef(st), e.balls.length)) : null;
+    }
+    return personSetScore(g, i, unit, r, person.id);
+  };
+  const roundVal = (i) => {
+    const st = g.stages[i];
+    if (!st) return null;
+    if (!coop) return R.playerStageScore(g, i, unit, { partial: true });
+    const parts = st.entries[unit].map((_, r) => personSetScore(g, i, unit, r, person.id)).filter((v) => v !== null);
+    return parts.length ? parts.reduce((a, b) => a + b, 0) : null;
+  };
+  const rounds = stages.map((_, i) => roundVal(i));
+  const total = rounds.some((v) => v !== null) ? rounds.reduce((a, v) => a + (v || 0), 0) : null;
+  const head = stages.map((d, i) => {
+    const now = playing && i === cur;
+    const done = g.stages[i] && g.stages[i].result;
+    const tone = d.kind === 'eagle' ? 'pc-e' : COL_TONE[d.sets[0]] || '';
+    const word = d.kind === 'eagle' ? 'Eagle' : R.DISTANCES[d.sets[0]].name;
+    const top = d.kind === 'eagle' ? '🦅' : d.col;
+    return `<th class="${tone}"><button class="pc-rd${now ? ' now' : ''}${done ? ' done' : ''}" data-action="open-round" data-game="${g.id}" data-i="${i}" ${g.stages[i] ? '' : 'disabled'} aria-label="${now ? `Score ${esc(roundName(d))}` : `Open ${esc(roundName(d))}`}"><b>${top}${done ? ICON.lock : ''}</b><small>${word}</small></button></th>`;
+  }).join('');
+  const body = Array.from({ length: nRows }, (_, r) => {
+    const cells = stages.map((d, i) => {
+      if (d.kind === 'eagle') {
+        if (r > 0) return '';
+        const v = roundVal(i);
+        return `<td rowspan="${nRows}" class="pc-e-cell ${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`;
+      }
+      const v = val(i, r);
+      return `<td class="${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`;
+    }).join('');
+    return `<tr><th>${rowName} ${r + 1}</th>${cells}${r === 0 ? `<td class="pc-tot ${scoreClass(total)}" rowspan="${nRows + 1}">${total === null ? '–' : fs(total)}</td>` : ''}</tr>`;
+  }).join('');
+  const roundRow = rounds.map((v) => `<td class="${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`).join('');
+  const isUp = up && up.person === person.id;
+  return `<article class="pc${c.me ? ' me' : ''}${isUp ? ' up' : ''}">
+    <img class="pc-bn" src="${TN.art(`assets/challenges/banner-${c.art}.webp`)}" alt="" draggable="false">
+    <div class="pc-top">
+      <img class="pc-badge" src="${TN.art(`assets/challenges/badge-${c.art}.webp`)}" alt="" draggable="false">
+      ${rankBadge(rank, 34)}
+      <span class="pc-names"><b>${esc(nick)}${c.me ? ' <em class="you">you</em>' : ''}</b>${real ? `<small>${esc(real)}</small>` : ''}${isUp ? `<span class="pc-turn" role="status"><span class="pc-arrow" aria-hidden="true">◀</span>${c.me ? 'Your turn' : 'Up now'}</span>` : ''}</span>
+      ${WR.winBall(WR.levelFor(c.pct, 100), 34, '', c.me ? WR.mySuit() : WR.sampleSuit(person.name))}
+    </div>
+    <div class="pc-scroll"><table class="pc-sc">
+      <thead><tr><th></th>${head}<th class="pc-tot-h">Total</th></tr></thead>
+      <tbody>${body}<tr class="pc-round"><th>Round</th>${roundRow}</tr></tbody>
+    </table></div>
+  </article>`;
+}
+
+/** The standard game page while a round is being played: everyone's scorecard, yours first. */
+function viewBoard(g) {
+  const idx = R.currentStageIdx(g);
+  const st = g.stages[idx];
+  const def = R.stageDef(st);
+  const coop = R.isCoop(g);
+  const up = upNext(g, idx);
+  const t = R.totals(g);
+  const mineFirst = (list, isMine) => [...list.filter(isMine), ...list.filter((x) => !isMine(x))];
+  let blocks;
+  if (coop) {
+    const ids = Object.keys(g.teams);
+    blocks = mineFirst(ids, (id) => g.teams[id].some((m) => isMePerson(g, m)))
+      .map((id) => {
+        const ti = ids.indexOf(id);
+        const theme = TEAM_THEMES[ti];
+        const members = mineFirst(g.teams[id], (m) => isMePerson(g, m));
+        return `<section class="pc-team ${ti === 0 ? 'pc-red' : 'pc-black'}" aria-label="${theme.name}">
+          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${theme.name}</b><span class="pc-team-tot">${scoreTag(t[id])}</span></div>
+          ${members.map((m) => pcCard(g, m, id, up)).join('')}
+        </section>`;
+      });
+  } else {
+    blocks = mineFirst(g.players, (p) => isMePerson(g, p)).map((p) => `<section class="pc-solo">${pcCard(g, p, p.id, up)}</section>`);
+  }
+  const complete = R.stageComplete(g, idx);
+  const where = def.kind === 'eagle' ? '🦅 Eagle round' : `${def.col} · ${R.DISTANCES[def.sets[0]].name} ${R.DISTANCES[def.sets[0]].range}`;
+  return `${topbar(stageTitle(def, g), 'home', liveButton(g))}
+  <main class="page pc-page">
+    ${requestsPanel(g)}
+    <p class="pc-hint">${complete ? `Everyone has putted ${esc(roundName(def))}.` : `Tap the glowing <b>${where}</b> to score it.`}</p>
+    ${blocks.join('')}
+  </main>
+  ${complete ? `<footer class="dock"><button class="btn primary big" data-action="finish-stage">Finish ${roundName(def)}</button></footer>` : ''}`;
+}
+/** The ball-by-ball window for the round being played, with a way back to the scorecards. */
+function entryBar(title) {
+  return `<header class="topbar">
+    <div class="topbar-left"><button class="icon-btn" data-action="entry-close" aria-label="Back to the scorecards">${ICON.back}</button></div>
+    <h1>${title}</h1>
+    <div class="topbar-right"></div>
+  </header>`;
+}
+
 /** Tap a round on the scorecard: the round being played opens the game; a finished one opens read-only. */
 function openRound(g, i, back) {
-  if (g.id === db.activeGameId && g.status === 'playing' && i === R.currentStageIdx(g)) return go('game');
+  if (g.id === db.activeGameId && g.status === 'playing' && i === R.currentStageIdx(g)) {
+    go('game');
+    ui.entry = entryKey(g); // straight into the ball-by-ball window
+    return render();
+  }
   if (!g.stages[i]) return toast(`${roundName(R.stagesFor(g)[i])} hasn’t started yet.`);
   go('round', { game: g.id, i, back });
 }
@@ -3403,7 +3581,7 @@ function orderPopupHtml(pop) {
       <ol class="order-list">${list}</ol>
       <p class="muted small">${why}</p>
       ${cb ? `<div class="cb-box"><b>Why ${esc(playerName(g, cb.leader))} ${coop ? 'lead' : 'leads'}:</b> ${cb.tied.map((id) => esc(playerName(g, id))).join(' and ')} were tied at ${fs(cb.total)}. ${cb.flip ? 'They matched in every round, so a tee flip decided it.' : `Ties going into the Eagle round go to the better last round (countback): ${esc(playerName(g, cb.leader))} had the better ${R.DISTANCES[R.stagesFor(g)[cb.decidedBy].sets[0]].name} round.`} <button class="link" data-action="countback-open">What’s countback?</button></div>` : ''}
-      <button class="btn primary big" data-action="order-close">Let’s putt</button>
+      <button class="btn primary big" data-action="order-close">Got it</button>
     </div>`;
   }
   const rows = st.order
@@ -3425,7 +3603,7 @@ function orderPopupHtml(pop) {
     <h2 id="order-title">For this round:</h2>
     <ol class="order-list">${rows}</ol>
     <p class="muted small">${why}</p>
-    <button class="btn primary big" data-action="order-close">Let’s putt</button>
+    <button class="btn primary big" data-action="order-close">Got it</button>
   </div>`;
 }
 
@@ -3633,6 +3811,11 @@ const actions = {
   'toss-pick': (d) => {
     if (!ui.toss.includes(d.pid) && ui.toss.length < 2) ui.toss.push(d.pid); // the KOG, then (three players) who putts first
     render();
+  },
+  'entry-close': () => {
+    ui.entry = null;
+    render();
+    window.scrollTo(0, 0);
   },
   'open-round': (d) => {
     const g = db.games.find((x) => x.id === d.game);
