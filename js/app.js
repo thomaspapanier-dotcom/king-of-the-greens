@@ -474,8 +474,7 @@ function viewHome() {
   }
   return `<main class="page home">
     <div class="hero hero-open">
-      ${titleHtml('hero-title')}
-      <div class="hero-kog" aria-label="K.O.G."><span>K.O.G.</span></div>
+      ${logoImg('hero-logo')}
       <p class="hero-irl">A real-life putting game for 1–4 players</p>
     </div>
     ${irlOn() ? `<section class="irl-card" aria-label="How King of the Greens is played">
@@ -2616,7 +2615,15 @@ function titleHtml(cls, animate) {
 /** The whole logo (title, putting green, K.O.G.) in a box of its own: the welcome screen and the Ranked / Casual top bars.
     `label` names the page for screen readers when the logo stands in for its title. */
 function logoHtml(cls, label = '') {
-  return `<div class="logo-box ${cls}"${label ? ` role="heading" aria-level="1" aria-label="${label}"` : ''}>${titleHtml('hero-title')}<div class="hero-kog" aria-label="K.O.G."><span>K.O.G.</span></div></div>`;
+  return logoImg(cls, false, label);
+}
+/** The logo picture (assets/logo.webp, exactly as designed). For Queens, "King" on it is crossed out in lipstick and
+    "Queen" written above (live on the opening screen when `animate`). */
+function logoImg(cls, animate = false, label = '') {
+  const queen = TN.currentRuler() === 'queen';
+  const name = label || `${queen ? 'Queen' : 'King'} of the Greens`;
+  const over = queen ? `<span class="logo-q${animate ? ' q-anim' : ''}" aria-hidden="true"><svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span>` : '';
+  return `<div class="kog-logo ${cls}" role="heading" aria-level="1" aria-label="${name}"><img src="assets/logo.webp" alt="" draggable="false">${over}</div>`;
 }
 /** The opening screen: your card behind the title (tap to skip). */
 function showIntro() {
@@ -2625,7 +2632,7 @@ function showIntro() {
   const el = document.createElement('div');
   el.className = `splash${queen ? ' queen' : ''}`;
   el.id = 'splash';
-  el.innerHTML = `<img src="${APP_BG}" alt="">${titleHtml('splash-title', true)}`;
+  el.innerHTML = `<img src="${APP_BG}" alt="">${logoImg('splash-title', true)}`;
   document.body.appendChild(el);
   const done = () => el.remove();
   el.addEventListener('click', () => { el.classList.add('out'); setTimeout(done, 400); }, { once: true });
@@ -4859,10 +4866,10 @@ try {
     const queen = getPref('kog.onboarded', '') && getPref('kog.ruler', 'king') === 'queen';
     if (queen) {
       splash.classList.add('queen');
-      splash.querySelector('.splash-title').outerHTML = titleHtml('splash-title', true);
+      splash.querySelector('.splash-title').outerHTML = logoImg('splash-title', true);
     } else {
-      // The same crowned K and green "Greens" as the home title (filled in place, so its fade-in carries on).
-      splash.querySelector('.splash-title').innerHTML = `${crowned('K')}ing ${T_OF} ${T_GREENS_LOGO}`;
+      // The logo picture, the same as on the home screen.
+      splash.querySelector('.splash-title').outerHTML = logoImg('splash-title');
     }
     const done = () => splash.remove();
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });

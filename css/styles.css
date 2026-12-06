@@ -2352,3 +2352,18 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 /* Leaderboards page: its name at the top written like the Leaderboards button (red fading to black, white outline) */
 .topbar h1.lb-top { display: inline-grid; justify-self: center; overflow: visible; font-size: 24px; font-weight: 400; letter-spacing: 1px;
   line-height: 1; text-transform: uppercase; text-shadow: none; padding: 4px 2px; }
+
+/* ---------- The logo picture (assets/logo.webp): home, opening screen, welcome card, Ranked / Casual tops ---------- */
+.kog-logo { position: relative; display: block; width: 100%; max-width: 560px; margin: 0 auto; line-height: 0; container-type: inline-size;
+  background: none !important; filter: none !important; color: inherit; -webkit-text-fill-color: currentColor; }
+.kog-logo img { display: block; width: 100%; height: auto; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.hero .hero-logo { width: calc(100% + 16px); margin: 0 -8px; }
+.splash-title.kog-logo { position: absolute; left: 8px; right: auto; width: calc(100% - 16px); max-width: none; margin: 0; }
+.ob-logo { margin: 0 -6px 8px; width: calc(100% + 12px); }
+.topbar .top-logo { width: auto; max-width: none; justify-self: center; }
+.topbar .top-logo img { height: 54px; width: auto; }
+/* Queens: "King" on the logo crossed out in lipstick, "Queen" written above it (KING sits in this box on the picture) */
+.logo-q { position: absolute; left: 5.2%; top: 21%; width: 23.2%; height: 26%; font-size: 6.4cqw; line-height: 1; pointer-events: none; }
+.logo-q .q-strike { left: -6%; top: 30%; width: 112%; height: 50%; }
+.logo-q .q-queen { font-size: 1.05em; bottom: 86%; left: -8%; }
+.splash .kog-logo img { position: static; inset: auto; width: 100%; height: auto; object-fit: contain; animation: none; }
