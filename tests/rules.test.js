@@ -753,15 +753,16 @@ test('main game: tied after the Eagle round goes to sudden death', () => {
   R.setPuttOffWinner(g, 'p2');
   eq([g.status, g.winnerId], ['done', 'p2']);
 });
-test('main game Duos: 2 markers, 4-ball sets (3 birdie + par) and the A-B pattern every round', () => {
+test('main game Duos: 2 markers, 4-ball sets (3 birdie + par), teammates back to back every round', () => {
   const g = R.createGame({ id: 'g', teams: [[{ id: 'tommy', name: 'Tommy' }, { id: 'ryan', name: 'Ryan' }], [{ id: 'c', name: 'C' }, { id: 'd', name: 'D' }]] });
   R.applyRoundFlip(g, 'team2');
   eq(g.stages[0].order, ['team2', 'team1']);
   eq(g.stages[0].entries.team1.length, 2);
   eq(g.stages[0].entries.team1[0].balls.length, 4);
   const who = (si, k) => [0, 1, 2, 3].map((j) => R.ballOwner(g, si, 'team1', k, j));
-  eq(who(0, 0), ['tommy', 'ryan', 'tommy', 'ryan']);
-  eq(who(0, 1), ['ryan', 'tommy', 'ryan', 'tommy']);
+  eq(g.duoOrder, 'pairs');
+  eq(who(0, 0), ['tommy', 'tommy', 'ryan', 'ryan']); // Marker 1: Tommy, Tommy, Ryan, par ball Ryan
+  eq(who(0, 1), ['ryan', 'ryan', 'tommy', 'tommy']); // Marker 2: Ryan, Ryan, Tommy, par ball Tommy
   eq(R.setScore(balls(1, 1, 1, 1), R.ballTypes(R.stageDef(g.stages[0]), 4)), -3);
   eq(R.setScore(balls(1, 2, 1, 2), R.ballTypes(R.stageDef(g.stages[0]), 4)), -1);
   eq(R.minSetScore(R.stageDef(g.stages[0]), 4), -3);
@@ -769,8 +770,12 @@ test('main game Duos: 2 markers, 4-ball sets (3 birdie + par) and the A-B patter
   R.finishStage(g);
   R.startNextStage(g);
   R.applyRoundFlip(g, 'team1');
-  eq(who(1, 0), ['tommy', 'ryan', 'tommy', 'ryan']); // locked from Round 1
-  eq(R.ballOwner(g, 3, 'team1', 0, 3), 'ryan'); // Eagle round: 4 balls, alternating
+  eq(who(1, 0), ['tommy', 'tommy', 'ryan', 'ryan']); // locked from Round 1
+  eq([0, 1, 2, 3].map((j) => R.ballOwner(g, 3, 'team1', 0, j)), ['tommy', 'tommy', 'ryan', 'ryan']); // Eagle round: back to back too
+  // A Duos game saved before back to back keeps alternating.
+  delete g.duoOrder;
+  eq(who(0, 0), ['tommy', 'ryan', 'tommy', 'ryan']);
+  eq(R.ballOwner(g, 3, 'team1', 0, 3), 'ryan');
   eq(R.eagleBallCount(g), 4);
 });
 test('main game solo: 2 markers, no flips', () => {

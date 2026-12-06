@@ -98,7 +98,7 @@ export const markerCount = (game) => game.markers ?? Math.max(2, game.players.le
 // Eagle ball:  in on the 1st putt = −2, 2nd = −1, 3rd = E …
 // No maximum and no pick-ups.
 export const SET_BALLS = ['birdie', 'birdie', 'par'];
-// Duos in the main game: 4 balls a set, 3 birdie balls and the par ball, two per teammate.
+// Duos in the main game: 4 balls a set, 3 birdie balls and the par ball, two per teammate, back to back.
 export const DUO_SET_BALLS = ['birdie', 'birdie', 'birdie', 'par'];
 export const EAGLE_BALLS = ['eagle', 'eagle', 'eagle'];
 const EVEN_AT = { birdie: 2, par: 1, eagle: 3 };
@@ -372,6 +372,8 @@ export function createGame({ id, players, teams, course = '', date = new Date().
   if (perPlayer(game) && players.length > 1) game.checks = true;
   // Two markers a round, whatever the number of players.
   if (perPlayer(game)) game.markers = 2;
+  // Duos: each teammate putts their two balls back to back (see ballOwner).
+  if (perPlayer(game) && teamMap) game.duoOrder = 'pairs';
   if (players.length === 1) {
     if (perPlayer(game)) {
       pushStage(game, 0, null, [players[0].id]);
@@ -405,10 +407,18 @@ function setNumber(game, stageIdx, k) {
  */
 export function ballOwner(game, stageIdx, teamId, k, j) {
   const [a, b] = game.teams[teamId];
+  // Back to back (main-game Duos from Dec 2026 on): each teammate putts two balls in a row, which saves walking.
+  // Marker 1: A, A, then B, B (B putts the par ball). Marker 2: B, B, then A, A (A putts the par ball).
+  // Eagle round: A, A, B, B. The same every round, so each teammate putts the par ball 3 times in all.
+  if (game.duoOrder === 'pairs') {
+    if (stagesFor(game)[stageIdx].kind === 'eagle') return j < 2 ? a.id : b.id;
+    const first = k % 2 === 0 ? a : b;
+    return (j < 2 ? first : first === a ? b : a).id;
+  }
+  // Games saved before that: teammates alternate.
   // Eagle round in co-op: 4 balls, teammates alternate A, B, A, B (two each).
   if (stagesFor(game)[stageIdx].kind === 'eagle') return j % 2 === 0 ? a.id : b.id;
   // Main game: 4 balls a set, teammates alternate. Marker 1: A, B, A, par ball B. Marker 2: B, A, B, par ball A.
-  // The same every round, so each teammate putts the par ball 3 times in all.
   if (perPlayer(game)) return (j + k) % 2 === 0 ? a.id : b.id;
   if (j === 0) return a.id;
   if (j === 1) return b.id;

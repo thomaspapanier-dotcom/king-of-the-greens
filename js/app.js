@@ -3441,15 +3441,15 @@ function viewRules() {
     ${fig.tiebreak}
 
     <h2>8 · Duos: 2 vs 2</h2>
-    <p>For a foursome warming up before a tee time. Two teams of two, and each team plays like one player: one score, one turn, same rules. Each team places one marker, so there are 2 markers a round, and every set is <b>4 balls</b>: 3 birdie balls and the par ball, two per teammate.</p>
+    <p>For a foursome warming up before a tee time. Two teams of two, and each team plays like one player: one score, one turn, same rules. Each team places one marker, so there are 2 markers a round, and every set is <b>4 balls</b>: 3 birdie balls and the par ball, two per teammate, back to back.</p>
     <table class="stats rules-table">
       <thead><tr><th></th><th>Birdie 1</th><th>Birdie 2</th><th>Birdie 3</th><th>Par</th></tr></thead>
       <tbody>
-        <tr><th>Marker 1</th><td>A</td><td>B</td><td>A</td><td><b>B</b></td></tr>
-        <tr><th>Marker 2</th><td>B</td><td>A</td><td>B</td><td><b>A</b></td></tr>
+        <tr><th>Marker 1</th><td>A</td><td>A</td><td>B</td><td><b>B</b></td></tr>
+        <tr><th>Marker 2</th><td>B</td><td>B</td><td>A</td><td><b>A</b></td></tr>
       </tbody>
     </table>
-    <p>It stays the same every round, so each teammate putts the par ball 3 times. The 🦅 Eagle round has 4 Eagle balls per team, two each. The app shows whose ball is whose.</p>
+    <p>Each teammate putts their two balls <b>back to back</b>, which saves time: at Marker 1, A putts Birdie balls 1 and 2, then B putts Birdie ball 3 and the par ball. Then the other team goes, the same way. At Marker 2 it flips: B first, then A. It stays the same every round, so each teammate putts the par ball 3 times. The 🦅 Eagle round has 4 Eagle balls per team, two each, back to back too. The app shows whose ball is whose.</p>
     <p><b>Everyone putts out their own misses.</b> Say Tommy misses both his balls at Marker 1 and Ryan misses both of his: Tommy holes out his two, and Ryan holes out his two. You can’t putt your partner’s ball. Each player’s stats count only the balls they putted.</p>
 
     <h2 class="rules-other">Other rules</h2>
