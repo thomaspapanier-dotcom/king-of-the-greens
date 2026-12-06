@@ -1,6 +1,7 @@
 // Illustrations for "How to play": a top-down practice green drawn in SVG.
 // Distance rings are drawn to scale from the rules (10 px = 1 ft).
 import { DISTANCES } from './rules.js';
+import { golfFlagIn } from './golfflag.js';
 
 const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -32,14 +33,13 @@ function defs(p) {
   </defs>`;
 }
 
-function hole(x, y, key = '') {
+/** A hole with its flag: the KOG suit flag, ivory or black (dark). */
+function hole(x, y, key = '', dark = false) {
   return `<g class="hole" ${key ? `data-k="${key}"` : ''} style="${tr(x, y)}">
     <circle class="hole-glow" r="11" fill="none" stroke="#ffe066" stroke-width="2.5"/>
     <circle r="4.4" fill="url(#cup)"/>
     <circle r="4.4" fill="none" stroke="#f1f8f1" stroke-opacity=".55" stroke-width="1"/>
-    <line x1="0" y1="0" x2="0" y2="-27" stroke="#f8f9fa" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M0 -27 L16 -22 L0 -17 Z" fill="#e5383b"/>
-    <path d="M0 -27 L16 -22 L8 -21.5 L0 -21 Z" fill="#ff6b6b" opacity=".6"/>
+    ${golfFlagIn({ dark, x: 0, top: -27, bottom: 0 })}
   </g>`;
 }
 
@@ -75,9 +75,9 @@ function avatars() {
 // Practice green with four holes, on a darker fringe, plus a strip for the players.
 const HOLES = [
   { k: 'h1', x: 85, y: 95 },
-  { k: 'h2', x: 265, y: 65 },
+  { k: 'h2', x: 265, y: 65, dark: true },
   { k: 'h3', x: 295, y: 165 },
-  { k: 'h4', x: 135, y: 205 },
+  { k: 'h4', x: 135, y: 205, dark: true },
 ];
 function practiceGreen(p, inner) {
   return `<svg viewBox="0 0 360 300" role="img" class="scene" data-prefix="${p}">
@@ -206,7 +206,7 @@ function tossSvg(prefix = 'toss') {
   return practiceGreen(
     prefix,
     `<g class="fade" data-k="lines">${lines}</g>
-     ${HOLES.map((h) => hole(h.x, h.y, h.k)).join('')}
+     ${HOLES.map((h) => hole(h.x, h.y, h.k, h.dark)).join('')}
      ${pill('Furthest hole', 72, 128, 'far-label')}
      <circle class="land" data-k="land" cx="${T[0]}" cy="${T[1]}" r="6"/>
      <ellipse class="toss-shadow" data-k="toss-shadow" rx="4" ry="2" fill="#000" opacity="0" style="${tr(...T)}"/>
@@ -291,7 +291,7 @@ function teeSvg() {
   const [ax, ay] = [DUO[0].x, 270];
   return practiceGreen(
     'tee',
-    `${HOLES.map((h) => hole(h.x, h.y)).join('')}
+    `${HOLES.map((h) => hole(h.x, h.y, '', h.dark)).join('')}
      <line class="aim far fade" data-k="pointer" x1="${TEE_AT[0]}" y1="${TEE_AT[1]}" x2="${ax}" y2="${ay - 16}"/>
      <ellipse class="toss-shadow" data-k="toss-shadow" rx="7" ry="2.5" fill="#000" opacity="0" style="${tr(...TEE_AT)}"/>
      <g data-k="tee" style="transform: translate(${TEE_AT[0]}px, ${TEE_AT[1]}px) rotate(${TEE_END}deg)">${teeShape()}</g>
@@ -361,7 +361,7 @@ function eagleSvg() {
   return practiceGreen(
     'eagle',
     `<g class="fade" data-k="lines">${lines}</g>
-     ${HOLES.map((h) => hole(h.x, h.y, h.k)).join('')}
+     ${HOLES.map((h) => hole(h.x, h.y, h.k, h.dark)).join('')}
      ${pill('A', 240, 52, 'opt-a')}
      ${pill('B', 318, 186, 'opt-b')}
      <circle class="land" data-k="land" cx="${E[0]}" cy="${E[1]}" r="6"/>
@@ -529,7 +529,7 @@ function ringsSvg(p) {
     ${dims}
     ${Object.keys(DISTANCES).map((d) => `<text class="ghost-dist fade hidden" data-k="ghost-${d}" x="16" y="326">${DISTANCES[d].range}</text>`).join('')}
     ${markerSet('mk-0', 1)}${markerSet('mk-1', 2)}${markerSet('mk-2', 3)}
-    ${hole(C, C).replace('url(#cup)', `url(#${p}-cup)`)}
+    ${hole(C, C, '', true).replace('url(#cup)', `url(#${p}-cup)`)}
   </svg>`;
 }
 
