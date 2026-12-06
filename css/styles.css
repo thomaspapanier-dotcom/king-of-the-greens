@@ -2533,22 +2533,24 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 
 /* Light tint behind the scorecard and the Team Total, so the drawn digits (dark green, black) read clearly.
    Labels go dark to match. */
-.pc-sc { background: rgba(250, 248, 242, 0.88); border-color: rgba(176, 138, 40, 0.85); }
+/* A see-through white tint: the banner art still shows behind, just lighter, so the digits stand out. */
+.pc-sc { background: rgba(255, 255, 255, 0.4); border-color: rgba(176, 138, 40, 0.85); -webkit-backdrop-filter: blur(1.5px) brightness(1.08); backdrop-filter: blur(1.5px) brightness(1.08); }
+.pc-sc tbody th, .pc-rd, .pc-tot-h, .pc-enter { text-shadow: 0 0 3px #fff, 0 0 6px rgba(255, 255, 255, 0.9); }
 .pc-sc th, .pc-sc td { border-top-color: rgba(140, 110, 40, 0.28); border-left-color: rgba(140, 110, 40, 0.28); }
 .pc-sc tbody th { color: #24301f; }
 .pc-sc td.under, .pc-sc td.over, .pc-sc td.even { color: #24301f; }
-.pc-round th, .pc-round td { background: rgba(201, 166, 70, 0.2); }
-.pc-round th { color: #7a5600; }
+.pc-round th, .pc-round td { background: rgba(233, 196, 106, 0.22); }
+.pc-round th { color: #6a4a00; }
 .pc-tot-h { color: #8a6400; }
-.pc-sc td.pc-tot { background: rgba(201, 166, 70, 0.14); }
-.pc-sc td.pc-grand { background: rgba(233, 196, 106, 0.38); box-shadow: inset 0 0 0 1.5px #c9a227; }
+.pc-sc td.pc-tot { background: rgba(255, 255, 255, 0.12); }
+.pc-sc td.pc-grand { background: rgba(255, 236, 170, 0.35); box-shadow: inset 0 0 0 1.5px #c9a227; }
 .pc-sc td.pc-grand.none { color: rgba(36, 48, 31, 0.4); }
 .pc-s { color: #1864ab; }
 .pc-m { color: #9a6f00; }
 .pc-l { color: #c92a2a; }
 .pc-e { color: #6741d9; }
-.pc-sc td.pc-e-cell { background: rgba(132, 94, 247, 0.08); }
+.pc-sc td.pc-e-cell { background: rgba(132, 94, 247, 0.1); }
 .pc-rd.now { background: rgba(255, 214, 90, 0.38); box-shadow: 0 0 0 2px #c99a10 inset; }
 .pc-enter { color: #9a6f00; }
-.pc-team-tot { background: linear-gradient(180deg, #fffdf6, #efe7d2); border-color: #c9a227; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 #fff; color: #24301f; text-shadow: none; }
+.pc-team-tot { background: rgba(255, 255, 255, 0.8); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); border-color: #c9a227; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 #fff; color: #24301f; text-shadow: none; }
 .pc-team-tot small { color: #8a6400; }
