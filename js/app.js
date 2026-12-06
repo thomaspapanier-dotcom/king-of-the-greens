@@ -1482,6 +1482,7 @@ function viewFinal(g) {
   const w = s.find((p) => p.id === g.winnerId);
   return `${topbar('Final', 'home', gameRight(g))}
   <main class="page">
+    ${w ? winnerPicture(g, w) : ''}
     <section class="winner">
       <div class="hero-crown">${ICON.crown}</div>
       <div class="eyebrow">${w ? 'King of the Greens' : 'Match ended'}</div>
@@ -1500,6 +1501,44 @@ function viewFinal(g) {
     <button class="btn" data-action="rematch">Rematch</button>
     <button class="btn primary" data-action="close-game">Done</button>
   </footer>`;
+}
+
+// ---------- the winner picture: the crowd scene with your King or Queen celebrating in the middle ----------
+const WIN_SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
+const WIN_LOOK = { white: 'v1', brown: 'v2', black: 'v3', eastasian: 'v4' };
+const winFig = (pose, f) => `assets/winner/${pose}-${f.r}-${f.suit}-${f.v}.webp`;
+/** The crowd version that leaves out the winners' Houses, so nobody watching wears their outfit. */
+function winScene(base, suits) {
+  const by = (a, b) => WIN_SUITS.indexOf(a) - WIN_SUITS.indexOf(b);
+  const out = [...new Set(suits)].sort(by);
+  if (out.length < 2) out.push(WIN_SUITS.find((x) => !out.includes(x)));
+  out.sort(by);
+  return `assets/winner/scene-${base}-no-${out[0]}-${out[1]}.webp`;
+}
+/** Your card, as the winner pictures name it. */
+const myWinFig = () => ({ r: TN.currentRuler() === 'queen' ? 'queen' : 'king', suit: myHouse() || 'spades', v: WIN_LOOK[TN.currentTone()] || 'v1' });
+/** Your teammate: the app doesn't know other players' cards yet, so a steady stand-in from their name (the other
+    ruler, a different House). */
+function mateWinFig(me, name) {
+  const h = seedOf(name);
+  const suits = WIN_SUITS.filter((x) => x !== me.suit);
+  return { r: me.r === 'king' ? 'queen' : 'king', suit: suits[h % suits.length], v: ['v1', 'v2', 'v3', 'v4'][(h >> 2) % 4] };
+}
+/** The picture on top of the Final screen. You won: your card (and your teammate) on the scene. Someone else won:
+    the standard picture, because the app only knows your card. */
+function winnerPicture(g, w) {
+  const coop = R.isCoop(g);
+  const members = coop ? g.teams[g.winnerId] || [] : [{ id: w.id, name: w.name }];
+  const mine = getPref('kog.onboarded', '') ? members.find((p) => isMePerson(g, p)) : null;
+  const img = (cls, src) => `<img class="${cls}" src="${src}" alt="" draggable="false" onerror="this.style.display='none'">`;
+  if (!mine) return `<div class="win-pic" aria-hidden="true">${img('win-scene', `assets/winner/${coop ? 'duos' : 'solo'}.webp`)}</div>`;
+  const me = myWinFig();
+  if (!coop) {
+    return `<div class="win-pic" aria-hidden="true">${img('win-scene', winScene('solo', [me.suit]))}<span class="win-shadow sh-solo"></span>${img('win-fig f-solo', winFig('winner', me))}</div>`;
+  }
+  const other = members.find((p) => p !== mine);
+  const mate = mateWinFig(me, other ? other.name : 'teammate');
+  return `<div class="win-pic" aria-hidden="true">${img('win-scene', winScene('duos', [me.suit, mate.suit]))}<span class="win-shadow sh-win"></span><span class="win-shadow sh-mate"></span>${img('win-fig f-win', winFig('winner', me))}${img('win-fig f-mate', winFig('partner', mate))}</div>`;
 }
 
 function viewGame() {

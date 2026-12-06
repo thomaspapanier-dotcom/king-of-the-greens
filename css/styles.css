@@ -2375,3 +2375,20 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pl-tap:active { transform: scale(0.94); }
 .ch-pop ~ .modal-backdrop { z-index: 60; }
 .ch-pop ~ .modal { z-index: 61; }
+
+/* Final screen: the winner picture. Spots match tools/make_winner_layers.py (PLACE), as % of the 1536 x 1024 scene. */
+.win-pic { position: relative; aspect-ratio: 3 / 2; margin: 0 -4px 12px; border-radius: 16px; overflow: hidden; background: #3d5a26;
+  box-shadow: 0 0 0 2px #f5d76e, 0 10px 26px rgba(0, 0, 0, 0.5); }
+.win-pic .win-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.win-fig { position: absolute; width: auto; transform: translateX(-50%); animation: win-in 0.7s cubic-bezier(.2, .8, .3, 1.2) 0.15s both; }
+.f-solo { left: 44.92%; top: 5.86%; height: 81.05%; }
+.f-win { left: 39.71%; top: 6.35%; height: 84.96%; }
+.f-mate { left: 56.51%; top: 20.02%; height: 60.55%; animation-delay: 0.3s; }
+.win-shadow { position: absolute; width: 16%; height: 4%; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(20, 30, 10, 0.5), rgba(20, 30, 10, 0)); }
+.sh-solo { left: 46.9%; top: 86.9%; }
+.sh-win { left: 41.7%; top: 91.3%; }
+.sh-mate { left: 58.5%; top: 88.4%; width: 13%; }
+@keyframes win-in { from { opacity: 0; transform: translateX(-50%) translateY(8%) scale(0.92); } to { opacity: 1; transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .win-fig { animation: none; } }
+.win-pic + .winner .hero-crown { display: none; }
