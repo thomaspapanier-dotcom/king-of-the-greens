@@ -66,14 +66,14 @@ export function playerSheetHtml(id) {
         <img class="pl-badge" src="${TN.art(`assets/challenges/badge-${p.art}.webp`)}" alt="" draggable="false">
         <div class="pl-stats">
           <span><small>Ranked matches played</small><b>${st.played}</b></span>
-          <span><small>Wins</small><b>${st.wins}</b></span>
+          <span class="pl-wl"><small><em>Wins</em><em>Losses</em></small><b>${st.wins} - ${st.played - st.wins}</b></span>
           <span><small>Last 10 matches</small><b><i class="w">${st.last10}</i>-<i class="l">${st.lost10}</i></b></span>
         </div>
       </div>
       <div class="pl-id">
-        ${rankBadge(p.rank, 44)}
+        <button class="pl-tap" data-action="ranks-open" data-v="${p.rank.index}" data-who="${esc(p.tag)}" aria-label="See every rank and its Elo">${rankBadge(p.rank, 44)}</button>
         <div class="pl-who">${nameHtml(p)}<span>${esc(p.rank.name)}${p.kingdom ? ` · ${esc(KINGDOM_NAME(p.kingdom))}` : ''}</span></div>
-        <div class="pl-win">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct}% wins</small></div>
+        <button class="pl-win pl-tap" data-action="winballs-open" data-v="${WR.LEVELS.indexOf(level)}" data-who="${esc(p.tag)}" data-suit="${suitOf(p) || ''}" aria-label="See every win % ball">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct}% wins</small></button>
       </div>
       ${ch ? `<p class="muted small pl-wearing">Wearing the <b>${esc(ch.name)}</b> badge and banner.</p>` : ''}
       <button class="btn primary wide" data-action="ch-close">Close</button>

@@ -656,13 +656,29 @@ function currentRankPanel() {
   <button class="btn wide ranks-btn" data-action="ranks-open">${rankBadge(RK.RANKS[RK.RANKS.length - 1], 22)} View all ranks</button>`;
 }
 
+/** Window listing every win % ball, best first, with the win % each needs; the tapped player's is marked. */
+function winBallsHtml() {
+  const o = ui.winBalls || {};
+  const rows = WR.LEVELS.map((l, i) => `<li class="${i === o.index ? 'me' : ''}">
+      ${WR.winBall(l, 30, '', o.suit || WR.mySuit() || 'spades')}<span class="rc-name">${l.name}${i === o.index ? ` <em>${esc(o.who || 'them')}</em>` : ''}</span><span class="rc-elo">${l.min === null ? `first ${WR.MIN_RANKED_GAMES} matches` : `${l.min}%+`}</span>
+    </li>`).join('');
+  return `<div class="modal-backdrop" data-action="winballs-close"></div>
+  <div class="modal ranks-pop" role="dialog" aria-modal="true" aria-labelledby="wb-title">
+    <div class="ranks-head"><h2 id="wb-title">Win % balls</h2><span class="muted small">Ranked win %</span></div>
+    <ol class="ranks-list">${rows}</ol>
+    <p class="muted small">The ball shows a player's ranked win % across every season, in their House's suit. It takes a color after ${WR.MIN_RANKED_GAMES} ranked matches.</p>
+    <button class="btn primary" data-action="winballs-close">Close</button>
+  </div>`;
+}
 /** Window listing every rank, top to bottom, with the Elo range for each; yours is highlighted. */
 function ranksChartHtml() {
   const pf = A.accountsAvailable() && A.currentUser() ? ui.profile : null;
-  const mine = pf ? pf.ranked_rank_index : RK.rankFor(1447).index;
+  // Opened from someone's player card: their rank is the one marked.
+  const them = ui.ranksChart && typeof ui.ranksChart === 'object' ? ui.ranksChart : null;
+  const mine = them ? them.index : pf ? pf.ranked_rank_index : RK.rankFor(1447).index;
   const range = (r) => (r.min === -Infinity ? `Under ${RK.RANKS[1].min}` : r.max === Infinity ? `${r.min}+` : `${r.min}–${r.max}`);
   const rows = RK.RANKS.slice().reverse().map((r) => `<li class="${r.index === mine ? 'me' : ''} tier-${r.tier}">
-      ${rankBadge(r, 30)}<span class="rc-name">${r.name}${r.index === mine ? ` <em>${pf ? 'you' : 'example'}</em>` : ''}</span><span class="rc-elo">${range(r)}</span>
+      ${rankBadge(r, 30)}<span class="rc-name">${r.name}${r.index === mine ? ` <em>${them ? esc(them.who || 'them') : pf ? 'you' : 'example'}</em>` : ''}</span><span class="rc-elo">${range(r)}</span>
     </li>`).join('');
   return `<div class="modal-backdrop" data-action="ranks-close"></div>
   <div class="modal ranks-pop" role="dialog" aria-modal="true" aria-labelledby="ranks-title">
@@ -3422,10 +3438,13 @@ function render() {
     // One window at a time: a change of KOG first, then the order for the next round.
     (ui.kogFlash
       ? `<div class="kog-flash" data-action="flash-close" role="img" aria-label="You are the new King of the Greens"><img src="${KOG_CARD}" alt=""><div class="kog-flash-text">New KOG!</div></div>`
-      : ui.countback ? countbackHtml(activeGame()) : ui.kogPopup ? kogPopupHtml(ui.kogPopup) : ui.orderPopup ? orderPopupHtml(ui.orderPopup) : ui.ranksChart ? ranksChartHtml() : '') +
+      : ui.countback ? countbackHtml(activeGame()) : ui.kogPopup ? kogPopupHtml(ui.kogPopup) : ui.orderPopup ? orderPopupHtml(ui.orderPopup) : ui.ranksChart && !ui.playerOpen ? ranksChartHtml() : '') +
     (ui.dialog ? dialogHtml(ui.dialog) : '') +
     (ui.cardPick ? cardPickHtml() : '') +
-    (ui.playerOpen ? LF.playerSheetHtml(ui.playerOpen) : '');
+    (ui.playerOpen ? LF.playerSheetHtml(ui.playerOpen) : '') +
+    // Lists opened from a player card sit on top of it.
+    (ui.playerOpen && ui.ranksChart ? ranksChartHtml() : '') +
+    (ui.winBalls ? winBallsHtml() : '');
   if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
@@ -4170,6 +4189,8 @@ const actions = {
   'ch-close': () => {
     ui.chOpen = null;
     ui.playerOpen = null;
+    ui.ranksChart = false;
+    ui.winBalls = null;
     ui.cardOpen = null;
     render();
   },
@@ -4231,14 +4252,23 @@ const actions = {
     window.scrollTo(0, 0);
     toast('Posted (demo). It’s at the top of Find Match.');
   },
-  'ranks-open': () => {
-    ui.ranksChart = true;
+  'ranks-open': (d) => {
+    ui.ranksChart = d && d.v != null && d.v !== '' ? { index: Number(d.v), who: d.who } : true;
     render();
     const me = document.querySelector('.ranks-list .me');
     if (me) me.scrollIntoView({ block: 'center' });
   },
   'ranks-close': () => {
     ui.ranksChart = false;
+    render();
+  },
+  'winballs-open': (d) => {
+    ui.winBalls = { index: Number(d.v), who: d.who, suit: d.suit };
+    render();
+    document.querySelector('.ranks-list .me')?.scrollIntoView({ block: 'center' });
+  },
+  'winballs-close': () => {
+    ui.winBalls = null;
     render();
   },
   'show-order': () => {

@@ -2367,3 +2367,11 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .logo-q .q-strike { left: -6%; top: 30%; width: 112%; height: 50%; }
 .logo-q .q-queen { font-size: 1.05em; bottom: 86%; left: -8%; }
 .splash .kog-logo img { position: static; inset: auto; width: 100%; height: auto; object-fit: contain; animation: none; }
+
+/* Player card: Wins and Losses side by side; tap the rank or the win % ball for the full lists */
+.pl-wl small { display: flex; justify-content: center; gap: 10px; }
+.pl-wl small em { font-style: normal; }
+.pl-tap { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pl-tap:active { transform: scale(0.94); }
+.ch-pop ~ .modal-backdrop { z-index: 60; }
+.ch-pop ~ .modal { z-index: 61; }
