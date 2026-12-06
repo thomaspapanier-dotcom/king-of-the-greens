@@ -8,6 +8,7 @@ import * as CH from './challenges.js';
 import * as TN from './tones.js';
 import { menuArt } from './menuart.js';
 import { kingdomName as KINGDOM_NAME } from './kingdoms.js';
+import { golfFlag } from './golfflag.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const rankByName = (name) => RK.RANKS.find((r) => r.name === name);
@@ -394,7 +395,7 @@ function slides1v1() {
         <div class="mk-win">🏆 Victory</div>
         <div class="mk-card"><div class="mk-label">MMR change</div>${mkRow(ME, deltaTag(a.change))}${mkRow(friend, deltaTag(b.change))}</div>
         <div class="mk-card"><div class="mk-label">${rank.name} → ${next.name}</div><div class="mk-bar"><span style="width:${Math.min(96, 40 + a.change * 2)}%"></span></div></div>
-        ${mkBtn('⛳ Head to your tee time', 'primary')}`,
+        ${mkBtn(`${golfFlag()} Head to your tee time`, 'primary')}`,
     },
   ];
 }
@@ -447,7 +448,7 @@ function slidesDuos() {
       screen: `${mkTop('Ranked result')}
         <div class="mk-card mk-center"><div class="mk-big">Run it back?</div><div class="mk-label">Same four players today counts ½</div></div>
         ${mkBtn('Rematch (½ points)')}
-        ${mkBtn('⛳ Head to the first tee', 'primary')}`,
+        ${mkBtn(`${golfFlag({ dark: true })} Head to the first tee`, 'primary')}`,
     },
   ];
 }

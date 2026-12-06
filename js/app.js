@@ -18,6 +18,7 @@ import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards } from './leaderboards.js';
 import { royalScore, royalTeamTotal } from './royal.js';
 import { swallowClick, closeFullBoard } from './fullboard.js';
+import { golfFlag } from './golfflag.js';
 
 // Per-device preferences (theme, sound).
 function getPref(key, fallback) {
@@ -83,7 +84,8 @@ const ICON = {
   person: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg>',
   people: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.4" fill="currentColor"/><circle cx="16.5" cy="9" r="2.9" fill="currentColor" opacity=".75"/><path d="M1.5 20.5c0-3.8 3.1-6.2 7-6.2s7 2.4 7 6.2z" fill="currentColor"/><path d="M15.5 20.5c0-2.3-.8-4.1-2.1-5.3 1-.5 2-.7 3.1-.7 3.4 0 6 2 6 5.4v.6z" fill="currentColor" opacity=".75"/></svg>',
   clock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2.5h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  flag: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 3.5l11 3.8L7 11.2z" fill="currentColor"/><ellipse cx="6" cy="21" rx="4" ry="1.2" fill="currentColor" opacity=".5"/></svg>',
+  flag: golfFlag(), // the suit flag (ivory); ICON.flagDark is the black one
+  flagDark: golfFlag({ dark: true }),
   target: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>',
   chevron: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
 };
@@ -997,7 +999,7 @@ function markerCard(g, idx) {
   const n = st.entries[st.order[0]].length;
   const names = st.order.map(nm);
   return `<section class="king-card">
-    <div class="king-crown">${ICON.flag}</div>
+    <div class="king-crown">${ICON.flagDark}</div>
     <div class="king-body">
       <div class="king-label">${solo ? 'Your markers:' : st.noMarker ? `${st.order.filter((id) => id !== st.noMarker).map(nm).join(' and ')} set one each:` : `One marker per ${coop ? 'team' : 'player'}:`}</div>
       <div class="king-name">${n} markers · ${dn(d)} ${R.DISTANCES[d].range}</div>

@@ -2,6 +2,7 @@
 // the division (V = five balls … I = one), all in polished metal of the tier's color.
 // Putt Master, the top rank, is deep magenta with every ornament and one big ball.
 import { TIERS } from './ranked.js';
+import { golfFlagIn } from './golfflag.js';
 
 const SHIELD = 'M32 6 L55 13 V34 C55 49 45 59 32 66 C19 59 9 49 9 34 V13 Z';
 const INNER = 'M32 11 L50 17 V34 C50 46 42 54 32 60 C22 54 14 46 14 34 V17 Z';
@@ -17,7 +18,8 @@ function ballsRow(n, id) {
   }).join('');
 }
 
-const flag = (id) => `<line x1="30" y1="21" x2="30" y2="36" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="M30 21 L39 24 L30 27 Z" fill="url(#${id}m)"/><ellipse cx="30" cy="36.5" rx="3" ry="1" fill="rgba(0,0,0,.35)"/>`;
+// The suit flag on the crest, ivory or black by tier, so the two flags alternate up the ranks.
+const flag = (lvl) => golfFlagIn({ dark: lvl % 2 === 1, x: 29, top: 19.5, bottom: 37 });
 
 function putters(id) {
   const club = (rot) => `<g transform="rotate(${rot} 32 36)"><line x1="32" y1="2" x2="32" y2="68" stroke="url(#${id}m)" stroke-width="2.4" stroke-linecap="round"/><rect x="27" y="64" width="10" height="4" rx="1.5" fill="url(#${id}m)"/></g>`;
@@ -73,7 +75,7 @@ export function rankBadge(rank, size = 40, title = '') {
     ${lvl >= 3 ? laurels(id) : ''}
     <path d="${SHIELD}" fill="url(#${id}m)" stroke="${tier.dark}" stroke-width="1.4"/>
     <path d="${INNER}" fill="url(#${id}f)" stroke="${lvl >= 1 ? tier.light : tier.dark}" stroke-opacity="${lvl >= 1 ? '.85' : '1'}" stroke-width="1.1"/>
-    ${master ? '' : flag(id)}
+    ${master ? '' : flag(lvl)}
     ${centre}
     <!-- gloss: a diagonal sheen across the crest -->
     <g clip-path="url(#${id}c)"><path d="M0 0 H40 L16 70 H-8 Z" fill="url(#${id}s)"/></g>
