@@ -317,7 +317,11 @@ const mkTop = (title) => `<div class="mk-top"><span class="mk-back">‹</span><b
 const mkBtn = (label, cls = '') => `<div class="mk-btn ${cls}">${label}</div>`;
 const tap = '<span class="mk-tap" aria-hidden="true"></span>';
 const mkRow = (p, right = '', cls = '') => `<div class="mk-row ${cls}">${plate(p, { badge: 18, ball: 13 })}<span class="mk-right">${right}</span></div>`;
-const KING = (suit) => `<img class="mk-king" src="assets/duos/king-${suit}.webp" alt="">`;
+// Duos teams: a card back in the team's color, then the players and each one's own House.
+const BACK = (color) => `<img class="mk-king" src="assets/card-back-${color}.svg" alt="">`;
+const PIPS = { spades: '♠', hearts: '♥', clubs: '♣', diamonds: '♦' };
+const tname = (ps) => `${ps.map((p) => esc(p.sub || p.tag.split(' ')[0])).join(' &amp; ')} <span class="house-pips">${ps.map((p) => (PIPS[suitOf(p)] ? `<span class="pip ${['hearts', 'diamonds'].includes(suitOf(p)) ? 'red' : 'black'}">${PIPS[suitOf(p)]}</span>` : '')).join('')}</span>`;
+const tshort = (ps) => ps.map((p) => esc(p.sub || p.tag.split(' ')[0])).join(' &amp; ');
 
 /** A player card with tiny arrows labelling its parts: badge, rank, name, win % ball, and the banner behind. */
 function annotatedPlate(p) {
@@ -408,9 +412,9 @@ function slidesDuos() {
     {
       title: 'Pick the teams', text: `Any ranks can team up. You (${ME.rank.name}) pair with JimmBurg (${PEOPLE.jimm.rank.name}).`,
       screen: `${mkTop('Teams')}
-        ${team('red', 'Red Kings', KING('hearts') + KING('diamonds'), t1)}
+        ${team('red', tname(t1), BACK('red'), t1)}
         <div class="mk-vs">VS</div>
-        ${team('black', 'Black Kings', KING('clubs') + KING('spades'), t2)}
+        ${team('black', tname(t2), BACK('black'), t2)}
         ${mkBtn(`Lock teams${tap}`, 'primary')}`,
     },
     {
@@ -423,16 +427,16 @@ function slidesDuos() {
       title: 'Play as teams', text: 'Teammates split the balls, so duos runs about 25 minutes. The other team confirms every round.',
       screen: `${mkTop('Round 5 of 7')}
         <div class="mk-card"><div class="mk-label">Team totals</div>
-          <div class="mk-row lead"><span class="mk-tname red">${KING('hearts')} Red Kings</span><b class="mk-score">−3</b></div>
-          <div class="mk-row"><span class="mk-tname black">${KING('spades')} Black Kings</span><b class="mk-score">−1</b></div></div>
+          <div class="mk-row lead"><span class="mk-tname red">${BACK('red')} ${tshort(t1)}</span><b class="mk-score">−3</b></div>
+          <div class="mk-row"><span class="mk-tname black">${BACK('black')} ${tshort(t2)}</span><b class="mk-score">−1</b></div></div>
         <div class="mk-card"><div class="mk-label">This set</div>
           <div class="mk-balls"><span class="b">thetommyjohn · Birdie</span><span class="p">JimmBurg · Par</span></div></div>
-        <div class="mk-banner">✓ Black Kings confirmed round 5</div>`,
+        <div class="mk-banner">✓ ${tshort(t2)} confirmed round 5</div>`,
     },
     {
-      title: 'Ranks update for each player', text: 'Red Kings win. Everyone moves on their own rating, so the higher-ranked teammate gains less on a win and loses more on a loss.',
+      title: 'Ranks update for each player', text: `${tshort(t1)} win. Everyone moves on their own rating, so the higher-ranked teammate gains less on a win and loses more on a loss.`,
       screen: `${mkTop('Ranked result')}
-        <div class="mk-win">🏆 Red Kings win</div>
+        <div class="mk-win">🏆 ${tshort(t1)} win</div>
         <div class="mk-card"><div class="mk-label">MMR change</div>${mkRow(t1[0], deltaTag(a[0].change))}${mkRow(t1[1], deltaTag(a[1].change))}${mkRow(t2[0], deltaTag(b[0].change))}${mkRow(t2[1], deltaTag(b[1].change))}</div>`,
     },
     {

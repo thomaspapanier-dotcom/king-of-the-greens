@@ -2402,7 +2402,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   border: 2px solid #c9a646; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 233, 160, 0.25); }
 .pc.me { border-color: #f5d76e; }
 /* The banner art fills the whole card, zoomed out, and fades into green under the table. */
-.pc-bn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: -2; }
+.pc-bn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: -2; }
 .pc::before { content: ""; position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgba(6, 16, 10, 0.15) 0%, rgba(6, 16, 10, 0.35) 30%, rgba(8, 26, 16, 0.55) 55%, rgba(8, 26, 16, 0.7) 100%); }
 .pc-top { display: flex; align-items: center; gap: 8px; padding: 10px 10px 34px; min-height: 92px; }
@@ -2462,3 +2462,13 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-team .pc { border-radius: 12px; }
 .pc-team .pc + .pc { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .pc.up, .pc-arrow, .pc-rd.now { animation: none; } }
+
+/* Duos teams: one card back in the team's color (never a suit), then the players and each one's own House pip. */
+.team-cards.team-back img, .team-cards.team-back img:first-child, .team-cards.team-back img:last-child { transform: rotate(-6deg); border-radius: 3px; aspect-ratio: 2 / 3; object-fit: cover; }
+.house-pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.house-pips .pip { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 5px; background: #fffdf5; font: 800 13px/1 system-ui, sans-serif; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.house-pips .pip.red { color: #d42a2a; }
+.house-pips .pip.black { color: #111; }
+.pc-team-head b { display: inline-flex; align-items: center; flex-wrap: wrap; min-width: 0; }
+.pc-team-head .team-title { overflow-wrap: anywhere; }
+.mk-tname .house-pips .pip, .mk-team-head .house-pips .pip { min-width: 15px; height: 15px; font-size: 11px; }

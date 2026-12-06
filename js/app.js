@@ -100,10 +100,23 @@ const personName = (g, id) => (R.people(g).find((x) => x.id === id) || { name: '
 /** Duos teams are themed by suit color with the user's golf Kings:
  *  Team 1 = the red Kings (Hearts, Diamonds), Team 2 = the black Kings (Clubs, Spades). */
 const TEAM_THEMES = [
-  { name: 'Red Kings', cls: 'team-red', cards: ['assets/duos/king-hearts.webp', 'assets/duos/king-diamonds.webp'] },
-  { name: 'Black Kings', cls: 'team-black', cards: ['assets/duos/king-clubs.webp', 'assets/duos/king-spades.webp'] },
+  { name: 'Red team', cls: 'team-red', back: 'assets/card-back-red.svg' },
+  { name: 'Black team', cls: 'team-black', back: 'assets/card-back-black.svg' },
 ];
-const teamCards = (i, cls = '') => `<span class="team-cards ${cls}" aria-hidden="true">${TEAM_THEMES[i].cards.map((src) => `<img src="${src}" alt="">`).join('')}</span>`;
+// Teams are told apart by card-back color only, never by suit: everyone keeps their own House on a team.
+const teamCards = (i, cls = '') => `<span class="team-cards team-back ${cls}" aria-hidden="true"><img src="${TEAM_THEMES[i].back}" alt=""></span>`;
+const SUIT_PIP = { spades: '♠', hearts: '♥', clubs: '♣', diamonds: '♦' };
+/** Each teammate's own House, as a small suit pip (red for Hearts and Diamonds). */
+function housePips(g, members) {
+  return `<span class="house-pips">${members
+    .map((m) => {
+      const s = plateFor(g, m).suit;
+      return SUIT_PIP[s] ? `<span class="pip ${s === 'hearts' || s === 'diamonds' ? 'red' : 'black'}" title="${esc(m.name)}: House of ${s[0].toUpperCase()}${s.slice(1)}">${SUIT_PIP[s]}</span>` : '';
+    })
+    .join('')}</span>`;
+}
+/** A Duos team by its players, then their Houses: "Tommy & Ryan ♠ ♥". */
+const teamTitle = (g, members) => `<span class="team-title">${members.map((m) => esc(m.name)).join(' &amp; ')}</span>${housePips(g, members)}`;
 /** Co-op name colors by team: Team 1 red Kings, Team 2 black Kings. */
 function personColor(g, id) {
   if (!R.isCoop(g)) return '';
@@ -721,9 +734,9 @@ function viewNew() {
     const [t1, t2] = coopPairs(d);
     teams = `<section class="card teams">
       <div class="team-row">
-        <div class="team team-red">${teamCards(0)}<div class="eyebrow">Team 1 · Red Kings</div><b>${name(t1[0])} &amp; ${name(t1[1])}</b></div>
+        <div class="team team-red">${teamCards(0)}<div class="eyebrow">Team 1</div><b>${name(t1[0])} &amp; ${name(t1[1])}</b></div>
         <span class="vs">vs</span>
-        <div class="team team-black">${teamCards(1)}<div class="eyebrow">Team 2 · Black Kings</div><b>${name(t2[0])} &amp; ${name(t2[1])}</b></div>
+        <div class="team team-black">${teamCards(1)}<div class="eyebrow">Team 2</div><b>${name(t2[0])} &amp; ${name(t2[1])}</b></div>
       </div>
       <button class="btn small-btn" data-action="switch-pairs">Switch teammates</button>
     </section>`;
@@ -1746,8 +1759,8 @@ function viewBoard(g) {
         const ti = ids.indexOf(id);
         const theme = TEAM_THEMES[ti];
         const members = mineFirst(g.teams[id], (m) => isMePerson(g, m));
-        return `<section class="pc-team ${ti === 0 ? 'pc-red' : 'pc-black'}" aria-label="${theme.name}">
-          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${theme.name}</b><span class="pc-team-tot">${scoreTag(t[id])}</span></div>
+        return `<section class="pc-team ${ti === 0 ? 'pc-red' : 'pc-black'}" aria-label="${theme.name}: ${members.map((m) => esc(m.name)).join(' and ')}">
+          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b><span class="pc-team-tot">${scoreTag(t[id])}</span></div>
           ${members.map((m) => pcCard(g, m, id, up)).join('')}
         </section>`;
       });
@@ -1830,7 +1843,7 @@ function viewCard() {
         const ti = Object.keys(g.teams).indexOf(p.id);
         return `<div class="sc-block">
           <div class="sc-team ${TEAM_THEMES[ti].cls}">
-            <div class="sc-team-head">${teamCards(ti, 'mini')}<b>${crown}${TEAM_THEMES[ti].name}:</b><span class="sc-total">${scoreTag(t[p.id])}</span></div>
+            <div class="sc-team-head">${teamCards(ti, 'mini')}<b>${crown}${teamTitle(g, g.teams[p.id])}</b><span class="sc-total">${scoreTag(t[p.id])}</span></div>
             ${g.teams[p.id].map((m) => scPlayerCard(g, m)).join('')}
           </div>
           ${table(p)}
