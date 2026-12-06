@@ -123,6 +123,7 @@ function commit() {
 function go(view, params = {}) {
   ui.ranksChart = false;
   ui.entry = null; // the game opens on the scorecards
+  if (view === 'game') setTimeout(shareMyCard, 0); // a live game: make sure the others have your card as it is now
   ui.view = view;
   ui.params = params;
   render();
@@ -1515,15 +1516,21 @@ function winScene(base, suits) {
 }
 /** Your card, as the winner pictures name it. */
 const myWinFig = () => ({ r: TN.currentRuler() === 'queen' ? 'queen' : 'king', suit: myHouse() || 'spades', v: WIN_LOOK[TN.currentTone()] || 'v1' });
-/** Your teammate: the app doesn't know other players' cards yet, so a steady stand-in from their name (the other
-    ruler, a different House). */
+/** A player's figure for the winner picture: yours, or one shared from their phone in a live game (else null). */
+function figOf(g, person) {
+  if (isMePerson(g, person)) return getPref('kog.onboarded', '') ? myWinFig() : null;
+  const c = g.cards && g.cards[person.id];
+  if (!c || !c.art) return null;
+  return { r: c.ruler === 'queen' ? 'queen' : 'king', suit: c.suit || 'spades', v: WIN_LOOK[c.tone] || 'v1' };
+}
+/** A teammate whose card this phone doesn't have: a steady stand-in from their name (the other ruler, a different House). */
 function mateWinFig(me, name) {
   const h = seedOf(name);
   const suits = WIN_SUITS.filter((x) => x !== me.suit);
   return { r: me.r === 'king' ? 'queen' : 'king', suit: suits[h % suits.length], v: ['v1', 'v2', 'v3', 'v4'][(h >> 2) % 4] };
 }
-/** The picture on top of the Final screen. You won: your card (and your teammate) on the scene. Someone else won:
-    the standard picture, because the app only knows your card. */
+/** The picture on top of the Final screen: the winner's card on the scene (in Duos, with their teammate), when this
+    phone knows it (yours, or shared in a live game). Otherwise the standard picture. */
 window.kogWinFallback = (el, std) => {
   const pic = el.closest('.win-pic');
   if (!pic) return;
@@ -1534,17 +1541,18 @@ window.kogWinFallback = (el, std) => {
 function winnerPicture(g, w) {
   const coop = R.isCoop(g);
   const members = coop ? g.teams[g.winnerId] || [] : [{ id: w.id, name: w.name }];
-  const mine = getPref('kog.onboarded', '') ? members.find((p) => isMePerson(g, p)) : null;
+  const known = members.map((p) => ({ p, f: figOf(g, p) })).filter((x) => x.f);
+  const lead = known.find((x) => isMePerson(g, x.p)) || known[0];
   const std = `assets/winner/${coop ? 'duos' : 'solo'}.webp`;
   // If a personal picture is missing, show the standard one instead (and hide the box if even that is missing).
   const img = (cls, src) => `<img class="${cls}" src="${src}" alt="" draggable="false" onerror="kogWinFallback(this,'${std}')">`;
-  if (!mine) return `<div class="win-pic" aria-hidden="true">${img('win-scene', std)}</div>`;
-  const me = myWinFig();
+  if (!lead) return `<div class="win-pic" aria-hidden="true">${img('win-scene', std)}</div>`;
+  const me = lead.f;
   if (!coop) {
     return `<div class="win-pic" aria-hidden="true">${img('win-scene', winScene('solo', [me.suit]))}<span class="win-shadow sh-solo"></span>${img('win-fig f-solo', winFig('winner', me))}</div>`;
   }
-  const other = members.find((p) => p !== mine);
-  const mate = mateWinFig(me, other ? other.name : 'teammate');
+  const other = members.find((p) => p !== lead.p);
+  const mate = (other && figOf(g, other)) || mateWinFig(me, other ? other.name : 'teammate');
   return `<div class="win-pic" aria-hidden="true">${img('win-scene', winScene('duos', [me.suit, mate.suit]))}<span class="win-shadow sh-win"></span><span class="win-shadow sh-mate"></span>${img('win-fig f-win', winFig('winner', me))}${img('win-fig f-mate', winFig('partner', mate))}</div>`;
 }
 
@@ -1572,19 +1580,41 @@ function isMePerson(g, person) {
   const norm = (x) => String(x || '').trim().toLowerCase();
   return [n.first, n.nick, displayName(n).main].filter(Boolean).some((x) => norm(x) === norm(person.name));
 }
-/** Yours matches the card on the home screen; everyone else gets a steady example card. */
-function plateFor(g, person) {
-  if (isMePerson(g, person)) return { me: true, art: 'west', rank: 'Gold II', pct: 59 };
-  const h = seedOf(person.name);
-  return { me: false, art: SAMPLE_ART[h % SAMPLE_ART.length], rank: SAMPLE_RANKS[h % SAMPLE_RANKS.length], pct: 44 + (h % 17) };
+/** Your card, as this phone shares it with the others in a live game (the same card as on the home screen). */
+function myCardData() {
+  const n = myName();
+  const named = n !== NAME_EXAMPLE;
+  return { art: 'west', rank: 'Gold II', pct: 59, suit: myHouse() || '', ruler: TN.currentRuler(), tone: TN.currentTone(), look: TN.pickFor('west'), nick: named ? n.nick : '', first: named ? n.first : '', last: named ? n.last : '' };
 }
+/** Live game: send your card in, so the other phones show the real you. Does nothing if it's already there. */
+function shareMyCard() {
+  const g = activeGame();
+  const me = g && g.sync && g.sync.me;
+  if (!me || !getPref('kog.onboarded', '') || !R.people(g).some((p) => p.id === me)) return;
+  const card = myCardData();
+  const have = g.cards && g.cards[me];
+  if (have && ['art', 'rank', 'suit', 'ruler', 'tone', 'look', 'nick', 'first', 'last'].every((k) => (have[k] || '') === (card[k] || '').trim())) return;
+  dispatch({ type: 'card', pid: me, card });
+}
+/** Yours matches the card on the home screen; a player whose phone shared their card in a live game shows it;
+    anyone else gets a steady example card. */
+function plateFor(g, person) {
+  if (isMePerson(g, person)) return { ...myCardData(), me: true };
+  const c = g.cards && g.cards[person.id];
+  if (c && CH.ART.has(c.art)) return { ...c, me: false, shared: true };
+  const h = seedOf(person.name);
+  return { me: false, art: SAMPLE_ART[h % SAMPLE_ART.length], rank: SAMPLE_RANKS[h % SAMPLE_RANKS.length], pct: 44 + (h % 17), suit: WR.sampleSuit(person.name) };
+}
+/** Banner or badge art for a card: a shared card shows in its owner's look (King or Queen, v1–v4). */
+const plateArt = (c, kind) => (c.shared ? TN.art(`assets/challenges/${kind}-${c.art}.webp`, c.look || c.tone || 'white', c.ruler) : TN.art(`assets/challenges/${kind}-${c.art}.webp`));
+const plateSuit = (c) => (c.me ? WR.mySuit() : c.suit || '');
 /** A player's banner: challenge art behind, then badge, rank, name and win % ball. */
 function scPlayerCard(g, person) {
   const c = plateFor(g, person);
   const rank = RK.RANKS.find((r) => r.name === c.rank);
   return `<div class="sc-card${c.me ? ' me' : ''}">
-    <img class="sc-card-bn" src="${TN.art(`assets/challenges/banner-${c.art}.webp`)}" alt="" draggable="false">
-    <span class="sc-card-plate"><img class="sc-card-badge" src="${TN.art(`assets/challenges/badge-${c.art}.webp`)}" alt="" draggable="false">${rankBadge(rank, 30)}<span class="sc-card-name">${esc(person.name)}${c.me ? ' <em class="you">you</em>' : ''}</span>${WR.winBall(WR.levelFor(c.pct, 100), 24, '', c.me ? WR.mySuit() : WR.sampleSuit(person.name))}</span>
+    <img class="sc-card-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
+    <span class="sc-card-plate"><img class="sc-card-badge" src="${plateArt(c, 'badge')}" alt="" draggable="false">${rankBadge(rank, 30)}<span class="sc-card-name">${esc(person.name)}${c.me ? ' <em class="you">you</em>' : ''}</span>${WR.winBall(WR.levelFor(c.pct, 100), 24, '', plateSuit(c))}</span>
   </div>`;
 }
 
@@ -1640,19 +1670,10 @@ function pcCard(g, person, unit, up) {
   const playing = g.status === 'playing';
   const nRows = R.perPlayer(g) ? R.markerCount(g) : 3;
   const rowName = R.perPlayer(g) ? 'Marker' : 'Set';
-  let nick = person.name;
-  let real = '';
-  if (c.me) {
-    const n = myName();
-    if (n !== NAME_EXAMPLE && n.nick) {
-      nick = n.nick;
-      real = [n.first, n.last].filter(Boolean).join(' ');
-    } else if (n !== NAME_EXAMPLE) {
-      nick = n.first || person.name;
-      real = n.last ? `${n.first} ${n.last}` : '';
-      if (real === nick) real = '';
-    }
-  }
+  // Nickname big, real name under it (when the card has them; otherwise the name typed in for the game).
+  const nick = c.nick || c.first || person.name;
+  let real = c.nick ? [c.first, c.last].filter(Boolean).join(' ') : c.first && c.last ? `${c.first} ${c.last}` : '';
+  if (real === nick) real = '';
   const val = (i, r) => {
     const st = g.stages[i];
     if (!st) return null;
@@ -1694,12 +1715,12 @@ function pcCard(g, person, unit, up) {
   const roundRow = rounds.map((v) => `<td class="${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`).join('');
   const isUp = up && up.person === person.id;
   return `<article class="pc${c.me ? ' me' : ''}${isUp ? ' up' : ''}">
-    <img class="pc-bn" src="${TN.art(`assets/challenges/banner-${c.art}.webp`)}" alt="" draggable="false">
+    <img class="pc-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
     <div class="pc-top">
-      <img class="pc-badge" src="${TN.art(`assets/challenges/badge-${c.art}.webp`)}" alt="" draggable="false">
+      <img class="pc-badge" src="${plateArt(c, 'badge')}" alt="" draggable="false">
       ${rankBadge(rank, 34)}
       <span class="pc-names"><b>${esc(nick)}${c.me ? ' <em class="you">you</em>' : ''}</b>${real ? `<small>${esc(real)}</small>` : ''}${isUp ? `<span class="pc-turn" role="status"><span class="pc-arrow" aria-hidden="true">◀</span>${c.me ? 'Your turn' : 'Up now'}</span>` : ''}</span>
-      ${WR.winBall(WR.levelFor(c.pct, 100), 34, '', c.me ? WR.mySuit() : WR.sampleSuit(person.name))}
+      ${WR.winBall(WR.levelFor(c.pct, 100), 34, '', plateSuit(c))}
     </div>
     <div class="pc-scroll"><table class="pc-sc">
       <thead><tr><th></th>${head}<th class="pc-tot-h">Total</th></tr></thead>
@@ -3793,12 +3814,14 @@ const actions = {
     ui.activePid = null;
     save(db);
     go('game');
+    shareMyCard();
   },
   'set-me-here': (d) => {
     const g = activeGame();
     g.sync.me = d.pid || null;
     ui.activePid = null;
     commit();
+    shareMyCard();
   },
   'share-invite': () => {
     const { code } = activeGame().sync;

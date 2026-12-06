@@ -102,6 +102,28 @@ const APPLY = {
   vote: (g, op) => {
     R.castVote(g, op.id, op.who, op.yes);
   },
+  // A player's card (banner, rank, House, King or Queen, look, name), sent in by their own phone so the
+  // other phones show it on the scorecards and the winner picture.
+  card: (g, op) => {
+    if (!R.people(g).some((p) => p.id === op.pid)) return false;
+    const c = op.card || {};
+    const word = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : '');
+    const text = (v) => (typeof v === 'string' ? v.trim().slice(0, 30) : '');
+    const card = {
+      art: word(c.art),
+      rank: text(c.rank),
+      pct: Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))),
+      suit: ['spades', 'hearts', 'clubs', 'diamonds'].includes(c.suit) ? c.suit : '',
+      ruler: c.ruler === 'queen' ? 'queen' : 'king',
+      tone: word(c.tone),
+      look: word(c.look),
+      nick: text(c.nick),
+      first: text(c.first),
+      last: text(c.last),
+    };
+    if (g.cards && JSON.stringify(g.cards[op.pid]) === JSON.stringify(card)) return false;
+    g.cards = { ...(g.cards || {}), [op.pid]: card };
+  },
   // Fix a set in a round opened by an approved change, then lock it again.
   fix: (g, op) => {
     R.fixSet(g, op.stage, op.pid, op.k, op.score);
