@@ -2296,3 +2296,45 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 }
 .hero-title .t-greens { -webkit-text-stroke: 0.6px #0b3d1c; }
 .splash-title .t-greens { text-shadow: none; filter: drop-shadow(0 2px 0 #0b3d1c) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85)); }
+
+/* ---------- The logo (home title and opening screen): KING of the GREENS, a putting green under GREENS, K.O.G. ----------
+   One line, big; bevelled gold letters, a big gold crown on the K, green GREENS edged in gold. */
+:root { --gold-bevel: linear-gradient(180deg, #fffbe0 0%, #ffe37c 20%, #ecb92f 46%, #a86f0b 68%, #f2cf63 86%, #c48c1b 100%); }
+.hero h1.hero-title, .splash-title { white-space: nowrap; line-height: 1; letter-spacing: 0.005em; }
+.hero h1.hero-title { font-size: clamp(30px, 11vw, 64px); margin: 0.42em 0 0.5em; }
+.splash-title { font-size: clamp(30px, 10.6vw, 62px); }
+.hero-title, .splash-title,
+.hero-title .t-crowned, .hero-title .q-king, .splash-title .t-crowned, .splash-title .q-king {
+  background: var(--gold-bevel); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+}
+.hero-title, .splash-title { text-shadow: none; filter: drop-shadow(0 1.5px 0 #4a2f00) drop-shadow(0 0 1px #3a2500) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85)); }
+.splash-title .q-queen .t-crowned, .hero-title .q-queen .t-crowned { background: none; -webkit-text-fill-color: currentColor; }
+.hero-title .q-queen, .splash-title .q-queen { -webkit-text-fill-color: currentColor; }
+/* "of the": small gold capitals in the middle of the line */
+.hero-title .ht-of, .splash-title .ht-of { display: inline-block; font-size: 0.42em; font-style: normal; font-weight: 800; vertical-align: 0.42em; letter-spacing: 0.06em; margin: 0 0.1em; }
+/* the crown: big, gold, sitting on top of the K a little to the left */
+.hero-title .t-crown, .splash-title .t-crown { width: 0.86em; bottom: 70%; transform: translateX(-62%) rotate(-10deg); }
+.t-crown { fill: url(#t-crown-gold); stroke: #5b3d00; stroke-width: 0.9px; }
+.t-crown .gem { fill: #c8102e; stroke: #5b0010; stroke-width: 0.5px; }
+.t-crown .pearl { fill: #fff8e6; stroke: none; }
+/* GREENS: green with a gold rim */
+.hero-title .t-greens, .splash-title .t-greens {
+  background: linear-gradient(180deg, #d8ffb0 0%, #6fd35c 30%, #2a9a3c 62%, #0f5a22 100%); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; -webkit-text-stroke: 0;
+  filter: drop-shadow(1.2px 0 0 #f1cc58) drop-shadow(-1.2px 0 0 #f1cc58) drop-shadow(0 1.2px 0 #f1cc58) drop-shadow(0 -1.2px 0 #fff0a8);
+}
+.t-greens-wrap { position: relative; display: inline-block; margin-right: 0.5em; } /* room for the flag */
+.t-swoosh { position: absolute; left: -22%; width: 146%; top: 52%; height: auto; overflow: visible; pointer-events: none; }
+.t-swoosh .sw-depth { fill: rgba(0, 0, 0, 0.5); transform: translateY(3px); }
+.t-swoosh .sw-grass { fill: url(#t-sw-grass); stroke: #e6c457; stroke-width: 1.3; }
+.t-swoosh .sw-trail { fill: none; stroke: url(#t-sw-trail); stroke-width: 2.6; stroke-linecap: round; }
+.t-swoosh .sw-pole { stroke: #f1d36b; stroke-width: 2; }
+.t-swoosh .sw-flag { fill: #e3262f; stroke: #7a0a10; stroke-width: 0.6; }
+/* K.O.G. under it: bevelled gold, spaced out, with a long gold line on each side */
+.hero-kog { display: flex; align-items: center; justify-content: center; gap: 0.6em; margin-top: 0; padding-left: 0;
+  font-size: clamp(22px, 6.6vw, 38px); font-weight: 800; letter-spacing: 0.34em; color: #f5d76e; text-shadow: none; }
+.hero-kog span { background: var(--gold-bevel); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+  margin-right: -0.34em; filter: drop-shadow(0 1.5px 0 #4a2f00) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.85)); }
+.hero-kog::before, .hero-kog::after { content: ""; flex: 0 1 4.2em; width: auto; height: 2px; margin: 0; vertical-align: 0;
+  background: linear-gradient(90deg, transparent, #f5d76e); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.hero-kog::after { background: linear-gradient(90deg, #f5d76e, transparent); }

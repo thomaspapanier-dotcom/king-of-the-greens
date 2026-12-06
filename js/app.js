@@ -474,8 +474,8 @@ function viewHome() {
   }
   return `<main class="page home">
     <div class="hero hero-open">
-      <h1 class="hero-title" aria-label="${TN.currentRuler() === 'queen' ? 'Queen' : 'King'} of the Greens">${TN.currentRuler() === 'queen' ? `<span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span>` : `<span>${crowned('K')}ing</span>`} <span class="ht-of">of the</span> ${T_GREENS}</h1>
-      <div class="hero-kog" aria-label="K.O.G.">K.O.G.</div>
+      ${titleHtml('hero-title')}
+      <div class="hero-kog" aria-label="K.O.G."><span>K.O.G.</span></div>
       <p class="hero-irl">A real-life putting game for 1–4 players</p>
     </div>
     ${irlOn() ? `<section class="irl-card" aria-label="How King of the Greens is played">
@@ -2591,14 +2591,27 @@ function applyBackground() {
 
 const LIPS = `<svg class="lips" viewBox="0 0 60 34" aria-hidden="true"><path d="M2 16C8 8 16 3 24 6c3 1 5 3 6 4 1-1 3-3 6-4 8-3 16 2 22 10-12-1-20 0-28 1C22 16 14 15 2 16Z"/><path d="M3 18c11 0 19 1 27 1s16-1 27-1c-5 9-15 14-27 14S8 27 3 18Z"/><path class="crease" d="M12 22l2 5M20 23l1 6M28 24v6M36 23l-1 6M44 22l-2 5M16 11l1 3M42 11l-1 3"/></svg>`;
 /** A little gold crown sitting on a capital letter of the title (the K of King, the Q of Queen). */
-const T_CROWN = `<svg class="t-crown" viewBox="0 0 24 17" aria-hidden="true"><path d="M3 15 1.6 5.4 7.4 10 12 2.6 16.6 10 22.4 5.4 21 15Z"/><rect x="3" y="14" width="18" height="2.8" rx="1.1"/><circle cx="1.6" cy="4.6" r="1.6"/><circle cx="12" cy="1.8" r="1.7"/><circle cx="22.4" cy="4.6" r="1.6"/></svg>`;
+const T_CROWN = `<svg class="t-crown" viewBox="-1 -1 42 30" aria-hidden="true"><defs><linearGradient id="t-crown-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".38" stop-color="#f4c847"/><stop offset=".7" stop-color="#b27a10"/><stop offset="1" stop-color="#e9bf4c"/></linearGradient></defs><path d="M4 25 2 8l6 7 3-10 5 9 4-12 4 12 5-9 3 10 6-7-2 17Z"/><rect x="3.5" y="22" width="33" height="5.2" rx="1.3"/><circle cx="2" cy="7" r="1.9"/><circle cx="11" cy="4" r="1.9"/><circle cx="20" cy="1" r="2"/><circle cx="29" cy="4" r="1.9"/><circle cx="38" cy="7" r="1.9"/><circle class="gem" cx="20" cy="17.5" r="2.2"/><circle class="gem" cx="20" cy="24.6" r="1.5"/><circle class="pearl" cx="11.5" cy="24.6" r="1.1"/><circle class="pearl" cx="28.5" cy="24.6" r="1.1"/></svg>`;
 const crowned = (ch) => `<span class="t-crowned">${ch}${T_CROWN}</span>`;
 const T_GREENS = '<span class="t-greens">Greens</span>';
+/** The logo's putting green under "Greens": a swoosh of grass, a ball rolling toward the cup, and a red flag. */
+const T_SWOOSH = `<svg class="t-swoosh" viewBox="0 0 300 60" aria-hidden="true"><defs>
+<linearGradient id="t-sw-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6ec72"/><stop offset=".45" stop-color="#3fae3a"/><stop offset="1" stop-color="#175a1c"/></linearGradient>
+<linearGradient id="t-sw-trail" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+<radialGradient id="t-sw-ball" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#bfc6cc"/></radialGradient></defs>
+<path class="sw-depth" d="M2 46C70 40 150 30 230 24c32-3 62-2 66 6 2 8-16 14-56 16-70 4-150 4-238 0Z"/>
+<path class="sw-grass" d="M2 46C70 40 150 30 230 24c32-3 62-2 66 6 2 8-16 14-56 16-70 4-150 4-238 0Z"/>
+<path class="sw-trail" d="M135 39.5C165 37.5 192 36.2 216 35"/>
+<ellipse cx="263" cy="32" rx="8.5" ry="2.8" fill="#0a1f0c"/>
+<path class="sw-pole" d="M264 32V-30"/><path class="sw-flag" d="M264.8-30 289-23 264.8-16Z"/>
+<circle cx="222" cy="34.5" r="4.6" fill="url(#t-sw-ball)"/></svg>`;
+const T_GREENS_LOGO = `<span class="t-greens-wrap">${T_GREENS}${T_SWOOSH}</span>`;
+const T_OF = '<span class="ht-of">of the</span>';
 const T_QUEEN = `<span class="q-queen"><span class="q-word">${crowned('Q')}ueen</span>${LIPS}</span>`;
 /** "King of the Greens", or for Queens the same title with King crossed out in lipstick and "Queen" written above it. with King crossed out in lipstick and "Queen" written above it. */
 function titleHtml(cls, animate) {
-  if (TN.currentRuler() !== 'queen') return `<h1 class="${cls}" aria-label="King of the Greens">${crowned('K')}ing of the ${T_GREENS}</h1>`;
-  return `<h1 class="${cls} q-title${animate ? ' q-anim' : ''}" aria-label="Queen of the Greens"><span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span> of the ${T_GREENS}</h1>`;
+  if (TN.currentRuler() !== 'queen') return `<h1 class="${cls}" aria-label="King of the Greens">${crowned('K')}ing ${T_OF} ${T_GREENS_LOGO}</h1>`;
+  return `<h1 class="${cls} q-title${animate ? ' q-anim' : ''}" aria-label="Queen of the Greens"><span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span> ${T_OF} ${T_GREENS_LOGO}</h1>`;
 }
 /** The opening screen: your card behind the title (tap to skip). */
 function showIntro() {
@@ -4844,7 +4857,7 @@ try {
       splash.querySelector('.splash-title').outerHTML = titleHtml('splash-title', true);
     } else {
       // The same crowned K and green "Greens" as the home title (filled in place, so its fade-in carries on).
-      splash.querySelector('.splash-title').innerHTML = `${crowned('K')}ing of the ${T_GREENS}`;
+      splash.querySelector('.splash-title').innerHTML = `${crowned('K')}ing ${T_OF} ${T_GREENS_LOGO}`;
     }
     const done = () => splash.remove();
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
