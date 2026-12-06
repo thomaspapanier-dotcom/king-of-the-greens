@@ -2557,3 +2557,52 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .flag-bar text { font-family: var(--royal-serif); font-size: 12.5px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; text-anchor: end; }
 .flag-bar .fb-o { fill: none; stroke: #1a120a; stroke-width: 1.6; stroke-linejoin: round; }
 .flag-bar .fb-f { fill: #fff; }
+
+/* ---------- Home: hold the Leaderboards box for the full board (js/fullboard.js) ---------- */
+.home .choice.wide-choice.lb-choice { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform 0.45s ease; }
+.home .choice.wide-choice.lb-choice.holding { transform: scale(0.975); }
+.lb-hold { position: absolute; top: 7px; right: 9px; z-index: 4; padding: 4px 8px; border-radius: 999px; pointer-events: none;
+  font: 700 10.5px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.02em; color: #fff4dc;
+  background: rgba(12, 7, 3, 0.62); border: 1px solid rgba(255, 244, 220, 0.55); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+.lb-choice.revealing .lb-hold { opacity: 0; transition: opacity 0.2s; }
+
+body.fbd-lock { overflow: hidden; }
+.fbd { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 34px 10px 12px; }
+.fbd-shade { position: absolute; inset: 0; background: rgba(6, 4, 2, 0.74); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); opacity: 0; transition: opacity 0.3s; }
+.fbd.in .fbd-shade { opacity: 1; }
+/* The board: dark polished wood in a gold-trimmed frame, three crowns on top, like the one in the picture. */
+.fbd-board { position: relative; width: min(94vw, 460px); height: min(86vh, 860px); display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 11px 10px; border-radius: 30px 30px 12px 12px; border: 3px solid #c9a046;
+  background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 7px), linear-gradient(90deg, #3f230e, #6a3c19 9%, #4a2a12 50%, #6a3c19 91%, #3f230e);
+  box-shadow: inset 0 0 0 3px #2a170a, inset 0 0 0 5px rgba(201, 160, 70, 0.55), 0 24px 60px rgba(0, 0, 0, 0.65); }
+.fbd-crowns { position: absolute; left: 50%; top: -30px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 10px; pointer-events: none; }
+.fbd-crowns i { display: block; width: 34px; }
+.fbd-crowns i.big { width: 50px; }
+.fbd-crowns svg { display: block; width: 100%; fill: #e0b54a; stroke: #7a5614; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.fbd-x { position: absolute; top: 8px; right: 10px; z-index: 2; width: 30px; height: 30px; border-radius: 50%; border: 1px solid #c9a046; background: rgba(20, 12, 5, 0.7); color: #f3dd9a; font: 700 20px/1 system-ui, sans-serif; cursor: pointer; }
+.fbd-tabs { display: flex; justify-content: center; gap: 4px; padding: 6px 40px 0; }
+.fbd-tabs button { border: 0; background: none; cursor: pointer; padding: 6px 8px 7px; font: 400 17px/1 "Royal King", Georgia, serif; font-synthesis: none; letter-spacing: 0.02em; color: rgba(243, 221, 154, 0.55); border-bottom: 2px solid transparent; }
+.fbd-tabs button[aria-selected="true"] { color: #ffe9a8; border-bottom-color: #e0b54a; text-shadow: 0 1px 2px #000; }
+.fbd-view { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 8px; background: linear-gradient(180deg, #24170c, #1a1009); box-shadow: inset 0 0 0 2px #8a6a2a, inset 0 3px 10px rgba(0, 0, 0, 0.6); }
+.fbd-track { display: flex; width: 300%; height: 100%; transition: transform 0.3s cubic-bezier(.2,.8,.2,1); }
+.fbd-panel { width: calc(100% / 3); height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; list-style: none; margin: 0; padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 7px; }
+.fbd-row { display: grid; grid-template-columns: 24px 1fr; align-items: center; gap: 6px; }
+.fbd-pos { font: 700 15px/1 var(--royal-serif); font-variant-numeric: lining-nums tabular-nums; color: #e0b54a; text-align: right; }
+.fbd-flagcell { display: grid; gap: 2px; }
+.fbd-flagcell small { font: 600 10.5px/1.1 system-ui, sans-serif; color: rgba(243, 221, 154, 0.75); padding-left: 2px; }
+/* Realms and Kingdoms: cream nameplates with brass rivets, like the board's before it had flags. */
+.fbd-plate { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; height: 34px; padding: 0 14px; border-radius: 4px;
+  background: linear-gradient(180deg, #f8edd4, #e6d2a6); border: 1px solid #24180c; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 3px rgba(0, 0, 0, 0.45); color: #2a1d10; }
+.fbd-plate::before, .fbd-plate::after { content: ""; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f3dd9a, #b88a2e 60%, #5a3e12); }
+.fbd-plate::before { left: 4px; }
+.fbd-plate::after { right: 4px; }
+.fbd-plate b { flex: 1; min-width: 0; font: 700 14.5px/1 var(--royal-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fbd-plate .flag { flex: none; }
+.fbd-suit { flex: none; font-style: normal; font-size: 17px; line-height: 1; }
+.fbd-suit.red { color: #b3121f; }
+.fbd-suit.blk { color: #1a1a1a; }
+.fbd-elo { flex: none; font: 700 16px/1 var(--royal-serif); font-variant-numeric: lining-nums tabular-nums; color: #1c130a; }
+.fbd-foot { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.fbd-hint { font: 600 11.5px/1.2 system-ui, sans-serif; color: rgba(243, 221, 154, 0.8); }
+.fbd-go { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #c9a046; cursor: pointer;
+  background: linear-gradient(180deg, #f3dd9a, #c9a046); color: #2a1a06; font: 800 14px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }

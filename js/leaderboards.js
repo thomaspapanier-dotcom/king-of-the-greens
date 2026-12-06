@@ -114,6 +114,16 @@ const EMPIRE_ROWS = Object.values(KG.EMPIRES).map((e) => {
   return { ...e, players, avg: Math.round(rs.reduce((n, r) => n + r.avg * r.players, 0) / players), kingdoms: rs.reduce((n, r) => n + r.states.length, 0) };
 });
 
+/** The world boards, best average Elo first, for the menu's full-board peek (no players there). */
+export function worldBoards() {
+  const byAvg = (a, b) => b.avg - a.avg;
+  return {
+    empires: [...EMPIRE_ROWS].sort(byAvg).map((e) => ({ code: e.code, name: e.name, country: e.country, avg: e.avg })),
+    realms: [...REALM_ROWS].sort(byAvg).map((r) => ({ id: r.id, name: r.name, suit: r.suit, empire: r.empire, avg: r.avg })),
+    kingdoms: [...KINGDOMS].sort(byAvg).map((k) => ({ code: k.code, name: KG.kingdomPlain(k.code), empire: k.realm.empire, avg: k.avg })),
+  };
+}
+
 /**
  * Tapping around: 'world' shows the globe; 'empire:GB' an Empire's whole map; 'empire' the current Empire again;
  * 'my-…' your own Kingdom, Realm or Empire; a Realm breaks off; tap one of its Kingdoms to pick it (again to let go).

@@ -17,6 +17,7 @@ import * as TN from './tones.js';
 import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards } from './leaderboards.js';
 import { royalScore, royalTeamTotal } from './royal.js';
+import { swallowClick, closeFullBoard } from './fullboard.js';
 
 // Per-device preferences (theme, sound).
 function getPref(key, fallback) {
@@ -136,6 +137,7 @@ function commit() {
 }
 function go(view, params = {}) {
   ui.ranksChart = false;
+  closeFullBoard(); // the menu's full Leaderboards board, if it's up
   ui.entry = null; // the game opens on the scorecards
   if (view === 'game') setTimeout(shareMyCard, 0); // a live game: make sure the others have your card as it is now
   ui.view = view;
@@ -518,7 +520,8 @@ function viewHome() {
           <span class="try-pill" aria-hidden="true">▶ Play now · Beta</span>
           <span class="choice-title">K.O.G. Casual</span>
         </button>
-        <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards">
+        <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards" aria-description="Press and hold to see the whole board">
+          <span class="lb-hold" aria-hidden="true">Hold to see full board</span>
           <span class="lb-title"><span class="lb-ink lb-glow" aria-hidden="true">Leaderboards</span><span class="lb-ink lb-front">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
         </button>
         <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
@@ -4636,6 +4639,7 @@ document.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-pe
 document.addEventListener('click', (e) => {
   unlockAudio(); // phones only allow sound after a tap
   if (peekJustClosed) return;
+  if (swallowClick()) return; // the lift after holding the Leaderboards box (its full board is open)
   if (reveal) return finishReveal(); // a tap during the pause skips it
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
