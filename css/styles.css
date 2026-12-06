@@ -2487,3 +2487,46 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-top[data-action] { cursor: pointer; }
 .pc-top[data-action]:active { filter: brightness(1.12); }
 .pc-team-head .team-title { font-size: 21px; }
+
+/* DIGITS (made by tools/build_score_digits.py) */
+.sd-under .dg { background-image: url("../assets/digits-under.webp"); background-size: 6.4000em 1em; }
+.sd-under .d0 { width: 0.6833em; background-position: 0.0000em 0; }
+.sd-under .d1 { width: 0.4583em; background-position: -0.7333em 0; }
+.sd-under .d2 { width: 0.5833em; background-position: -1.2417em 0; }
+.sd-under .d3 { width: 0.5917em; background-position: -1.8750em 0; }
+.sd-under .d4 { width: 0.6083em; background-position: -2.5167em 0; }
+.sd-under .d5 { width: 0.5750em; background-position: -3.1750em 0; }
+.sd-under .d6 { width: 0.6167em; background-position: -3.8000em 0; }
+.sd-under .d7 { width: 0.5750em; background-position: -4.4667em 0; }
+.sd-under .d8 { width: 0.6333em; background-position: -5.0917em 0; }
+.sd-under .d9 { width: 0.6250em; background-position: -5.7750em 0; }
+.sd-over .dg { background-image: url("../assets/digits-over.webp"); background-size: 6.4583em 1em; }
+.sd-over .d0 { width: 0.7167em; background-position: 0.0000em 0; }
+.sd-over .d1 { width: 0.4667em; background-position: -0.7667em 0; }
+.sd-over .d2 { width: 0.6000em; background-position: -1.2833em 0; }
+.sd-over .d3 { width: 0.6000em; background-position: -1.9333em 0; }
+.sd-over .d4 { width: 0.6000em; background-position: -2.5833em 0; }
+.sd-over .d5 { width: 0.5833em; background-position: -3.2333em 0; }
+.sd-over .d6 { width: 0.6250em; background-position: -3.8667em 0; }
+.sd-over .d7 { width: 0.5833em; background-position: -4.5417em 0; }
+.sd-over .d8 { width: 0.6250em; background-position: -5.1750em 0; }
+.sd-over .d9 { width: 0.6083em; background-position: -5.8500em 0; }
+/* /DIGITS */
+
+/* Scores in Tommy's drawn digits (sprite positions are in the DIGITS block). */
+.sd { display: inline-flex; align-items: center; gap: 0.02em; height: 1em; font-size: 22px; line-height: 1; vertical-align: middle; }
+.sd .dg { display: inline-block; height: 1em; background-repeat: no-repeat; flex: none; }
+/* The sign, drawn to match: a green bar edged in gold under par, a red-and-black cross edged in gold over par. */
+.sd-sign { position: relative; flex: none; width: 0.4em; height: 1em; margin-right: 0.02em; }
+.sd-sign::before, .sd-sign::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 0.12em; margin-top: -0.06em; border-radius: 0.03em; }
+.sd-sign.minus::before { background: linear-gradient(180deg, #2c7a3e, #0b3d1c); box-shadow: 0 0 0 0.03em #e0ae35, 0 0 0 0.05em #3a2400; }
+.sd-sign.minus::after { display: none; }
+.sd-sign.plus::before { background: linear-gradient(90deg, #d42020, #7a0000 55%, #111); box-shadow: 0 0 0 0.025em #d9a54a; }
+.sd-sign.plus::after { left: 50%; right: auto; top: 50%; width: 0.12em; height: 0.4em; margin: -0.2em 0 0 -0.06em; background: linear-gradient(180deg, #d42020, #7a0000 55%, #111); box-shadow: 0 0 0 0.025em #d9a54a; }
+/* Even, until there's a drawn E: gold on black, the neutral between green (good) and red (bad). */
+.sd-even { font: 900 1em/1 Georgia, "Times New Roman", serif; color: #f2c14e; background: linear-gradient(180deg, #ffe08a, #d39a20 60%, #8a5a00); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.04em #111; paint-order: stroke fill; filter: drop-shadow(0 0.04em 0 #000); padding: 0 0.04em; }
+.pc-sc td .sd { font-size: 27px; }
+.pc-sc td.pc-grand .sd { font-size: 32px; }
+.pc-team-tot .sd { font-size: 32px; }
+.pc-sc td { padding-top: 2px; padding-bottom: 2px; }
