@@ -2338,3 +2338,17 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .hero-kog::before, .hero-kog::after { content: ""; flex: 0 1 4.2em; width: auto; height: 2px; margin: 0; vertical-align: 0;
   background: linear-gradient(90deg, transparent, #f5d76e); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .hero-kog::after { background: linear-gradient(90deg, #f5d76e, transparent); }
+
+/* The logo in a box of its own: the welcome screen and the Ranked / Casual top bars (same look as the home title). */
+.logo-box { text-align: center; }
+.logo-box h1.hero-title { margin: 0.5em 0 0.5em; overflow: visible; text-overflow: clip; font-weight: 900; }
+.ob-logo { margin: 4px 0 6px; }
+.ob-logo h1.hero-title { font-size: clamp(25px, 9.2vw, 44px); color: transparent; }
+.ob-logo .hero-kog { font-size: clamp(18px, 5.4vw, 26px); }
+.top-logo h1.hero-title { font-size: 23px; margin: 0.55em 0 0.42em; }
+.top-logo .hero-kog { font-size: 12px; gap: 0.5em; }
+.top-logo .hero-kog::before, .top-logo .hero-kog::after { flex-basis: 3.4em; height: 1px; }
+.topbar .logo-box { min-width: 0; overflow: visible; }
+/* Leaderboards page: its name at the top written like the Leaderboards button (red fading to black, white outline) */
+.topbar h1.lb-top { display: inline-grid; justify-self: center; overflow: visible; font-size: 24px; font-weight: 400; letter-spacing: 1px;
+  line-height: 1; text-transform: uppercase; text-shadow: none; padding: 4px 2px; }

@@ -171,7 +171,7 @@ const specialTitle = (def) => `${dn(def.sets[0])}-putt round`;
 function topbar(title, back = 'home', right = '') {
   return `<header class="topbar">
     <div class="topbar-left"><button class="icon-btn" data-action="nav" data-view="${back}" aria-label="Back">${ICON.back}</button></div>
-    <h1>${title}</h1>
+    ${title.startsWith('<') ? title : `<h1>${title}</h1>`}
     <div class="topbar-right">${right}</div>
   </header>`;
 }
@@ -567,7 +567,7 @@ function viewModes(kind) {
   const duos = ranked ? 'disabled aria-disabled="true"' : 'data-action="new-game" data-mode="coop"';
   const lock = ranked ? `<span class="mode-lock" aria-hidden="true">${ICON.lock}</span>` : '';
   const soon = ranked ? ' <span class="mode-soon">(coming soon)</span>' : '';
-  return `${topbar(ranked ? 'K.O.G. Ranked' : 'K.O.G. Casual')}
+  return `${topbar(logoHtml('top-logo', ranked ? 'K.O.G. Ranked' : 'K.O.G. Casual'))}
   <main class="page">
     ${ranked ? `<p class="muted small">Ranked matches open once accounts are switched on. Until then, see how it works below.</p>` : ''}
     <div class="play-choices modes ${ranked ? 'ranked' : 'casual'}">
@@ -2613,6 +2613,11 @@ function titleHtml(cls, animate) {
   if (TN.currentRuler() !== 'queen') return `<h1 class="${cls}" aria-label="King of the Greens">${crowned('K')}ing ${T_OF} ${T_GREENS_LOGO}</h1>`;
   return `<h1 class="${cls} q-title${animate ? ' q-anim' : ''}" aria-label="Queen of the Greens"><span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span> ${T_OF} ${T_GREENS_LOGO}</h1>`;
 }
+/** The whole logo (title, putting green, K.O.G.) in a box of its own: the welcome screen and the Ranked / Casual top bars.
+    `label` names the page for screen readers when the logo stands in for its title. */
+function logoHtml(cls, label = '') {
+  return `<div class="logo-box ${cls}"${label ? ` role="heading" aria-level="1" aria-label="${label}"` : ''}>${titleHtml('hero-title')}<div class="hero-kog" aria-label="K.O.G."><span>K.O.G.</span></div></div>`;
+}
 /** The opening screen: your card behind the title (tap to skip). */
 function showIntro() {
   document.getElementById('splash')?.remove();
@@ -2637,7 +2642,7 @@ function viewOnboard() {
   if (ob.step === 'join') {
     const typed = ob.form || (ob.form = { first: getPref('kog.name.first', ''), last: getPref('kog.name.last', ''), nick: getPref('kog.name.nick', '') });
     const v = (k) => esc(typed[k] || '');
-    body = `<h1>Welcome to King of the Greens</h1>
+    body = `${logoHtml('ob-logo')}
       <p class="ob-sub">Make your account. It only takes a few seconds.</p>
       <form class="ob-join" data-form="ob-join" novalidate>
       <div class="name-fields ob-fields">
@@ -2702,7 +2707,7 @@ function obSuitsSheet(ruler, ob) {
 // ---------- leaderboards ----------
 function viewLeaderboards() {
   const st = ui.lb || (ui.lb = { tab: 'players', world: true, empire: 'US', realm: null, kingdom: null });
-  return `${topbar('Leaderboards')}
+  return `${topbar('<h1 class="lb-title lb-top" aria-label="Leaderboards"><span class="lb-ink lb-glow" aria-hidden="true">Leaderboards</span><span class="lb-ink lb-front" aria-hidden="true">Leaderboards</span></h1>')}
   <main class="page lb-page">
     ${leaderboardsHtml(st)}
     <button class="btn wide" data-action="nav" data-view="players" data-back="leaderboards">Players &amp; stats on this phone</button>
