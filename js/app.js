@@ -1740,7 +1740,7 @@ function pcCard(g, person, unit, up) {
     <div class="pc-top" data-action="player-open" data-v="${esc(sheetId)}" role="button" tabindex="0" aria-label="Open ${esc(nick)}’s player card">
       <img class="pc-badge" src="${plateArt(c, 'badge')}" alt="" draggable="false">
       ${rankBadge(rank, 34)}
-      <span class="pc-names"><b>${esc(nick)}${c.me ? ' <em class="you">you</em>' : ''}</b>${real ? `<small>${esc(real)}</small>` : ''}${isUp ? `<span class="pc-turn" role="status"><span class="pc-arrow" aria-hidden="true">◀</span>${c.me ? 'Your turn' : 'Up now'}</span>` : ''}</span>
+      <span class="pc-names"><b>${esc(nick)}${c.me ? ' <em class="you">you</em>' : ''}</b>${real ? `<small>${esc(real)}</small>` : ''}${isUp ? `<span class="pc-turn" role="status"><span class="pc-arrow" aria-hidden="true">◀</span>${c.me ? 'Your turn' : 'Putting now'}</span>` : ''}</span>
       ${WR.winBall(WR.levelFor(c.pct, 100), 34, '', plateSuit(c))}
     </div>
     <div class="pc-scroll"><table class="pc-sc">
