@@ -2400,7 +2400,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-solo { margin-bottom: 22px; }
 .pc { position: relative; overflow: hidden; isolation: isolate; border-radius: 16px; background: #0c1b13; color: #fff;
   border: 2px solid #c9a646; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 233, 160, 0.25); }
-.pc.me { border-color: #f5d76e; }
 /* The banner art fills the whole card, zoomed out, and fades into green under the table. */
 .pc-bn { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; z-index: -2; }
 .pc::before { content: ""; position: absolute; inset: 0; z-index: -1;
@@ -2413,7 +2412,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-names b .you { font-size: 11px; }
 .pc-names small { font-size: 12px; font-weight: 600; color: #e8e2c8; margin-top: 2px; }
 /* Whose turn: a gold glow round the card and a bouncing arrow by the name. */
-.pc.up { border-color: #ffd84d; animation: pc-glow 1.6s ease-in-out infinite; }
+.pc.up { animation: pc-glow 1.6s ease-in-out infinite; }
 @keyframes pc-glow { 0%, 100% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 10px 2px rgba(255, 216, 77, 0.45); } 50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 20px 6px rgba(255, 216, 77, 0.8); } }
 .pc-turn { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; padding: 2px 9px 2px 6px; border-radius: 999px;
   background: #ffd84d; color: #1b1300; font-size: 12px; font-weight: 800; text-shadow: none; letter-spacing: 0.02em; text-transform: uppercase; }
@@ -2434,8 +2433,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-round th, .pc-round td { background: rgba(201, 166, 70, 0.14); }
 .pc-round th { color: #f5d76e; }
 .pc-tot-h { font-size: 11px; font-weight: 800; color: #f5d76e; text-transform: uppercase; letter-spacing: 0.04em; }
-.pc-sc td.pc-tot { font-size: 26px; font-weight: 900; background: rgba(201, 166, 70, 0.16); min-width: 54px; }
-.pc-sc td.pc-tot.none { color: rgba(255, 255, 255, 0.45); }
+.pc-sc td.pc-tot { background: rgba(201, 166, 70, 0.12); min-width: 50px; }
+.pc-sc td.pc-grand { font-size: 20px; font-weight: 900; background: rgba(201, 166, 70, 0.32); box-shadow: inset 0 0 0 1px rgba(245, 215, 110, 0.7); }
+.pc-sc td.pc-grand.none { color: rgba(255, 255, 255, 0.45); }
 /* Round headers: R1 Short in blue, R2 Medium in gold, R3 Long in red, the Eagle round in purple. */
 .pc-rd { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; min-height: 40px; padding: 3px 2px; border: 0; border-radius: 8px;
   background: transparent; color: inherit; font: inherit; line-height: 1.05; cursor: pointer; }
@@ -2453,12 +2453,18 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 @keyframes pc-rd-glow { 0%, 100% { box-shadow: 0 0 0 2px #ffd84d inset, 0 0 6px 1px rgba(255, 216, 77, 0.5); } 50% { box-shadow: 0 0 0 2px #fff3b0 inset, 0 0 16px 4px rgba(255, 216, 77, 0.95); } }
 /* Duos: both teammates' cards joined in one border, red for one team, black for the other. */
 .pc-team { margin-bottom: 22px; padding: 6px; border-radius: 20px; }
-.pc-team.pc-red { background: linear-gradient(160deg, #e03131, #8f1414); box-shadow: 0 6px 18px rgba(143, 20, 20, 0.35); }
+.pc-team.pc-red { background: linear-gradient(160deg, #9b1717, #560808); box-shadow: 0 6px 18px rgba(86, 8, 8, 0.45); }
 .pc-team.pc-black { background: linear-gradient(160deg, #2b2b2b, #050505); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
 .pc-team-head { display: flex; align-items: center; gap: 8px; padding: 2px 6px 7px; color: #fff; font-family: "Royal King", Georgia, serif; font-synthesis: none; font-size: 18px; letter-spacing: 0.02em; }
 .pc-team-head .team-cards.mini img { height: 26px; }
-.pc-team-tot { margin-left: auto; }
-.pc-team-tot .score { font-size: 18px; font-weight: 900; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); }
+/* The team's score, top right: a dark box with a gold edge, the number big and raised. */
+.pc-team-tot { margin-left: auto; display: inline-flex; flex-direction: column; align-items: center; min-width: 54px; padding: 2px 10px 3px; border-radius: 10px;
+  background: linear-gradient(180deg, #1d2a22, #07100b); border: 2px solid #e9c46a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font: 900 24px/1 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; font-variant-numeric: tabular-nums; color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.75), 0 0 8px rgba(0, 0, 0, 0.5); }
+.pc-team-tot small { font: 800 9px/1.2 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: #f5d76e; text-shadow: none; }
+.pc-team-tot.under { color: #6ee59b; }
+.pc-team-tot.over { color: #ffa94d; }
 .pc-team .pc { border-radius: 12px; }
 .pc-team .pc + .pc { margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .pc.up, .pc-arrow, .pc-rd.now { animation: none; } }
@@ -2472,3 +2478,13 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .pc-team-head b { display: inline-flex; align-items: center; flex-wrap: wrap; min-width: 0; }
 .pc-team-head .team-title { overflow-wrap: anywhere; }
 .mk-tname .house-pips .pip, .mk-team-head .house-pips .pip { min-width: 15px; height: 15px; font-size: 11px; }
+
+/* Duos team names: white, outlined black on the red team and red on the black team. */
+.pc-red .team-title, .team-red .team-title { color: #fff; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 1px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; }
+.pc-black .team-title, .team-black .team-title { color: #fff; text-shadow: -1px -1px 0 #d42a2a, 1px -1px 0 #d42a2a, -1px 1px 0 #d42a2a, 1px 1px 0 #d42a2a, 0 1px 0 #d42a2a, 0 -1px 0 #d42a2a, 1px 0 0 #d42a2a, -1px 0 0 #d42a2a; }
+/* Each scorecard's rim is its banner's rarity color: Common silver, Rare blue, Very Rare purple, Legendary gold, Mythic red. */
+.pc { border-color: var(--rim, #c9a646); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 8px color-mix(in srgb, var(--rim, #c9a646) 45%, transparent); }
+.pc.rim-very-rare, .pc.rim-legendary, .pc.rim-impossible { border-width: 2.5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 14px color-mix(in srgb, var(--rim) 70%, transparent); }
+.pc-top[data-action] { cursor: pointer; }
+.pc-top[data-action]:active { filter: brightness(1.12); }
+.pc-team-head .team-title { font-size: 21px; }

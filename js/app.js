@@ -1723,13 +1723,21 @@ function pcCard(g, person, unit, up) {
       const v = val(i, r);
       return `<td class="${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`;
     }).join('');
-    return `<tr><th>${rowName} ${r + 1}</th>${cells}${r === 0 ? `<td class="pc-tot ${scoreClass(total)}" rowspan="${nRows + 1}">${total === null ? '–' : fs(total)}</td>` : ''}</tr>`;
+    const across = stages.map((d, i) => (d.kind === 'eagle' ? null : val(i, r))).filter((v) => v !== null);
+    const rowTot = across.length ? across.reduce((a, v) => a + v, 0) : null;
+    return `<tr><th>${rowName} ${r + 1}</th>${cells}<td class="pc-tot ${scoreClass(rowTot)}">${rowTot === null ? '' : fs(rowTot)}</td></tr>`;
   }).join('');
-  const roundRow = rounds.map((v) => `<td class="${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`).join('');
+  const roundRow = rounds.map((v) => `<td class="${scoreClass(v)}">${v === null ? '' : fs(v)}</td>`).join('') + `<td class="pc-tot pc-grand ${scoreClass(total)}">${total === null ? '–' : fs(total)}</td>`;
   const isUp = up && up.person === person.id;
-  return `<article class="pc${c.me ? ' me' : ''}${isUp ? ' up' : ''}">
+  // The rim is the banner's rarity color (whatever badge is worn with it).
+  const ch = CH.CHALLENGES.find((x) => x.id === c.art);
+  const rarity = ch && CH.RARITY[ch.rarity] ? ch.rarity : 'common';
+  // Tap the top of the banner: the full player card (wins and losses, last 10, rank, win %).
+  const sheetId = `gp-${g.id}-${person.id}`;
+  LF.addPlayers([{ id: sheetId, tag: nick, sub: real, rank: rank || RK.RANKS[0], pct: c.pct, art: c.art, kingdom: '', me: c.me, suit: plateSuit(c), look: c.shared ? c.look || c.tone || 'white' : '', ruler: c.shared ? c.ruler : '' }]);
+  return `<article class="pc rim-${rarity}${c.me ? ' me' : ''}${isUp ? ' up' : ''}" style="--rim:${CH.RARITY[rarity].color}">
     <img class="pc-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
-    <div class="pc-top">
+    <div class="pc-top" data-action="player-open" data-v="${esc(sheetId)}" role="button" tabindex="0" aria-label="Open ${esc(nick)}’s player card">
       <img class="pc-badge" src="${plateArt(c, 'badge')}" alt="" draggable="false">
       ${rankBadge(rank, 34)}
       <span class="pc-names"><b>${esc(nick)}${c.me ? ' <em class="you">you</em>' : ''}</b>${real ? `<small>${esc(real)}</small>` : ''}${isUp ? `<span class="pc-turn" role="status"><span class="pc-arrow" aria-hidden="true">◀</span>${c.me ? 'Your turn' : 'Up now'}</span>` : ''}</span>
@@ -1760,7 +1768,7 @@ function viewBoard(g) {
         const theme = TEAM_THEMES[ti];
         const members = mineFirst(g.teams[id], (m) => isMePerson(g, m));
         return `<section class="pc-team ${ti === 0 ? 'pc-red' : 'pc-black'}" aria-label="${theme.name}: ${members.map((m) => esc(m.name)).join(' and ')}">
-          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b><span class="pc-team-tot">${scoreTag(t[id])}</span></div>
+          <div class="pc-team-head">${teamCards(ti, 'mini')}<b>${teamTitle(g, members)}</b><span class="pc-team-tot ${scoreClass(t[id])}"><small>Team</small>${fs(t[id])}</span></div>
           ${members.map((m) => pcCard(g, m, id, up)).join('')}
         </section>`;
       });

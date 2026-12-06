@@ -17,7 +17,7 @@ export const rankByName = (name) => RK.RANKS.find((r) => r.name === name);
 // (Tommy Papanier) or a nickname with their first name small underneath (TJ2Cozy / Tommy).
 // `tag` is how the name reads in sentences; `sub` is the small first name under a nickname.
 // `art` is the challenge whose badge and banner they're wearing.
-const suitOf = (p) => (p.me ? WR.mySuit() : WR.sampleSuit(p.tag));
+const suitOf = (p) => (p.suit !== undefined ? p.suit : p.me ? WR.mySuit() : WR.sampleSuit(p.tag));
 const P = (tag, sub, rank, pct, art, kingdom) => ({ tag, sub, rank: rankByName(rank), pct, art, kingdom });
 export const ME = { tag: 'TJ2Cozy', sub: 'Tommy', rank: RK.rankFor(1447), pct: 52, me: true, art: 'west', kingdom: 'FL' }; // same example as the Current rank panel
 export const PEOPLE = {
@@ -51,6 +51,9 @@ export function playerStats(p) {
   return { played, wins, last10, lost10: 10 - last10 };
 }
 
+/** A player's art: in their own look when their phone shared it (a live game), else in this phone's. */
+const sheetArt = (p, kind) => (p.look ? TN.art(`assets/challenges/${kind}-${p.art}.webp`, p.look, p.ruler || undefined) : TN.art(`assets/challenges/${kind}-${p.art}.webp`));
+
 /** Tap a player card: their whole banner and badge, rank, name, win % and ranked stats. */
 export function playerSheetHtml(id) {
   const p = BY_ID.get(id);
@@ -62,8 +65,8 @@ export function playerSheetHtml(id) {
     <section class="ch-sheet pl-sheet" role="dialog" aria-label="Player card: ${esc(p.tag)}" data-action="ch-stay">
       <div class="ch-grab" aria-hidden="true"></div>
       <div class="pl-hero">
-        <img class="pl-banner" src="${TN.art(`assets/challenges/banner-${p.art}.webp`)}" alt="" draggable="false">
-        <img class="pl-badge" src="${TN.art(`assets/challenges/badge-${p.art}.webp`)}" alt="" draggable="false">
+        <img class="pl-banner" src="${sheetArt(p, 'banner')}" alt="" draggable="false">
+        <img class="pl-badge" src="${sheetArt(p, 'badge')}" alt="" draggable="false">
         <div class="pl-stats">
           <span><small>Ranked matches played</small><b>${st.played}</b></span>
           <span class="pl-wl"><small><em>Wins</em><em>Losses</em></small><b>${st.wins} - ${st.played - st.wins}</b></span>
