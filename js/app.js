@@ -3729,6 +3729,14 @@ function render() {
     (ui.playerOpen && ui.ranksChart ? ranksChartHtml() : '') +
     (ui.winBalls ? winBallsHtml() : '');
   if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
+  // The preview copy on claude.ai has no room for the How to play pictures: hide any that can't load.
+  if (ui.view === 'rules') {
+    $app.querySelectorAll('.htp-pic img').forEach((img) => {
+      const hide = () => img.closest('.htp-pic').remove();
+      if (img.complete && !img.naturalWidth) hide();
+      else img.addEventListener('error', hide, { once: true });
+    });
+  }
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
 }
