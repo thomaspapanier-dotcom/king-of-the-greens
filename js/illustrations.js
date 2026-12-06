@@ -602,39 +602,6 @@ function setFigure() {
   </figure>`;
 }
 
-// ---------- any hole on the green (static) ----------
-function anyHoleFigure() {
-  const chosen = [190, 132];
-  const others = [[84, 96], [290, 84], [282, 194], [104, 196]];
-  // Not to scale here: the point is that every hole can host the three rings.
-  const rings = { S: [10, 17], M: [20, 29], L: [32, 46] };
-  const ring = (x, y, d) => {
-    const [r1, r2] = rings[d];
-    return `<path d="M${x - r2} ${y} a${r2} ${r2} 0 1 0 ${2 * r2} 0 a${r2} ${r2} 0 1 0 ${-2 * r2} 0 Z M${x - r1} ${y} a${r1} ${r1} 0 1 0 ${2 * r1} 0 a${r1} ${r1} 0 1 0 ${-2 * r1} 0 Z" fill="${BAND[d]}" fill-opacity=".38" fill-rule="evenodd" stroke="${BAND[d]}" stroke-width="1.6"/>`;
-  };
-  const marker = (d, deg) => {
-    const r = (rings[d][0] + rings[d][1]) / 2;
-    const x = chosen[0] + r * Math.cos((deg * Math.PI) / 180);
-    const y = chosen[1] + r * Math.sin((deg * Math.PI) / 180);
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${markerShape(9)}<g transform="translate(7.5 0)">${ball('#ffffff', 2.4)}</g><g transform="translate(12.5 0)">${ball('#e03131', 2.4)}</g></g>`;
-  };
-  const ghosts = others
-    .map(([x, y]) => `<circle class="ghost-ring" cx="${x}" cy="${y}" r="46"/><circle class="ghost-ring" cx="${x}" cy="${y}" r="20"/>${hole(x, y)}`)
-    .join('');
-  const svg = practiceGreen(
-    'any',
-    `${ghosts}
-     ${ring(...chosen, 'L')}${ring(...chosen, 'M')}${ring(...chosen, 'S')}
-     ${marker('S', 125)}${marker('M', 205)}${marker('L', 330)}
-     ${hole(...chosen)}
-     ${pill('This round’s hole', chosen[0], chosen[1] + 60, '', 'gold')}`,
-  ).replace('viewBox="0 0 360 300"', 'viewBox="0 0 360 246"');
-  return `<figure class="fig" aria-label="The markers can go around any hole">
-    <div class="fig-art">${svg}</div>
-    <figcaption><p class="fig-text">Everyone’s markers go around the same hole, and it can be <b>any hole</b> on the practice green. Between rounds, the leader may move play to another one (the faint rings).</p></figcaption>
-  </figure>`;
-}
-
 // ---------- Quick Play: Compass (static) ----------
 const COMPASS_DIRS = [
   { name: 'N', deg: -90 },
@@ -762,12 +729,9 @@ export function nextRoundFigure(def) {
 
 export function figures() {
   return {
-    toss: tossFigure(),
     markers: ringsFigure('markers', 'Where the markers can go', ['S', 'M', 'L']),
     set: setFigure(),
-    anyHole: anyHoleFigure(),
     special: ringsFigure('special', 'The first three rounds', ['xS', 'xM', 'xL']),
-    eagle: sequenceFigure('eagle', 'Eagle round, step by step', eagleSvg(), EAGLE.steps),
     tiebreak: tiebreakFigure(),
   };
 }

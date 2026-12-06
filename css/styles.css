@@ -1882,6 +1882,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .cb-table { width: 100%; }
 .cb-table th, .cb-table td { text-align: center; }
 .cb-table tbody th { text-align: left; }
+/* How to play pictures: the words are drawn into each picture, so they show full width. */
+.htp-pic { margin: 12px 0; }
+.htp-pic img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid rgba(214, 170, 62, 0.55); box-shadow: var(--shadow); background: var(--surface); }
 .prose h2.rules-other { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); }
 .prose h3 { margin: 18px 0 4px; font-size: 16px; }
 
