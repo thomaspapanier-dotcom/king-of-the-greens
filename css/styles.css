@@ -1346,7 +1346,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ch-artnote p { margin: 6px 0; }
 .ch-art.locked .ch-bn, .ch-art.locked .ch-bd { filter: grayscale(1) brightness(0.14) contrast(1.15); }
 
-/* Challenges header: neon sign over the four King cards */
+/* Cards Collected header: neon sign over the four King cards */
 .ch-stage { position: relative; overflow: hidden; padding: 10px; border-radius: 16px; border: 2px solid #ff2a3a;
   background: linear-gradient(rgba(20, 22, 21, 0.72), rgba(20, 22, 21, 0.72)), url("../assets/challenges-pattern.webp") center / 100% 100% no-repeat;
   box-shadow: 0 0 0 1px rgba(255, 60, 70, 0.6), 0 0 12px rgba(255, 30, 50, 0.6), inset 0 0 10px rgba(255, 40, 60, 0.2); }
@@ -2075,8 +2075,10 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .cards-fan img:nth-child(2) { transform: rotate(-4deg); }
 .cards-fan img:nth-child(3) { transform: rotate(14deg) translateX(10px); }
 
-/* Cards Collected page: rows of four, face down until collected */
+/* Cards Collected page: the neon banner with the four King cards on top, then rows of four, face down until collected */
 .cc-page p { margin: 0 0 4px; }
+.cc-page .ch-stage { margin-bottom: 14px; }
+.cc-page .ch-deck-hint { margin: 8px 0 0; }
 .cc-total { padding: 10px 14px; border-radius: 14px; background: rgba(201, 162, 39, 0.12); border: 1px solid rgba(201, 162, 39, 0.5); font-size: 15px; }
 .cc-total b { color: #f5d76e; font-size: 20px; }
 .cc-row { margin: 0 0 14px; }

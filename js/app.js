@@ -2839,7 +2839,33 @@ function cardsHomeBox() {
   </button>`;
 }
 
+/** The red neon banner over the four King cards (top of Cards Collected). The neon sign splits and slides away once
+    each time the menu is opened, then the page below comes in. Tap a card to see it big and switch your deck's look. */
+function kingsStage() {
+  const intro = !ui.chIntroDone;
+  if (intro && !ui.chIntroTimer) ui.chIntroTimer = setTimeout(() => { ui.chIntroDone = true; ui.chIntroTimer = null; }, 2900);
+  return { intro, html: `<section class="ch-stage ${intro ? 'intro' : 'done'}" aria-label="The four Kings">
+      ${intro ? '<div class="ch-neon" aria-hidden="true"><img class="nl" src="assets/neon-left.webp" alt="" draggable="false"><img class="nr" src="assets/neon-right.webp" alt="" draggable="false"></div>' : ''}
+      <div class="ch-cards">${['spades', 'hearts', 'clubs', 'diamonds'].map((k) => `<button class="ch-card" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck"><img src="${TN.art(`assets/cards/king-${k}.webp`)}" alt="" draggable="false"></button>`).join('')}</div>
+      <p class="ch-deck-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>
+    </section>` };
+}
+function kingCardSheet() {
+  // Tap a card: see it big, and switch every card's look (King v1 / v2 / v3).
+  return ui.cardOpen ? `<div class="ch-pop" data-action="ch-close">
+    <section class="ch-sheet card-sheet" role="dialog" aria-label="${rulerWord()} of ${ui.cardOpen}" data-action="ch-stay">
+      <div class="ch-grab" aria-hidden="true"></div>
+      <img class="card-big" src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`)}" alt="${rulerWord()} of ${ui.cardOpen}" draggable="false">
+      <div class="card-looks${TN.looksFor().length === 4 ? ' four' : ''}" role="group" aria-label="Look">${TN.looksFor().map(([v]) => `<button class="card-look" data-action="king-tone" data-v="${v}" aria-pressed="${TN.currentTone() === v}"><img src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`, v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`).join('')}</div>
+      <p class="legend">${legendOf(ui.cardOpen)}</p>
+      <p class="muted small">Picking a look changes all four ${rulerWord()}s, and their badges and banners as that art comes in.</p>
+      <button class="btn primary wide" data-action="ch-close">Close</button>
+    </section>
+  </div>` : '';
+}
+
 function viewCards() {
+  const stage = kingsStage();
   const have = collected();
   const row = ({ ruler, look }) => {
     const cells = SUITS.map((suit) => {
@@ -2860,6 +2886,8 @@ function viewCards() {
   const open = ui.ccOpen && have.has(ui.ccOpen) ? ui.ccOpen.split('-') : null;
   return `${topbar('Cards Collected')}
   <main class="page cc-page">
+    ${stage.html}
+    <div class="cc-body${stage.intro ? ' ch-body intro' : ''}">
     <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card turns face up once you’re Sworn to your House. Tap a face-down card to peek at it.</p>
     ${getPref('kog.onboarded', '') ? swornBox() : ''}
     <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
@@ -2867,11 +2895,12 @@ function viewCards() {
     ${rows.filter((r) => r.ruler === 'king').map(row).join('')}
     <div class="section-head"><h2>Queens</h2></div>
     ${rows.filter((r) => r.ruler === 'queen').map(row).join('')}
+    </div>
   </main>
   ${open ? `<div class="cc-zoom" data-action="cc-close" role="dialog" aria-label="${cardLabel(ui.ccOpen)}">
     <img src="${cardFor(open[0], open[2], open[1])}" alt="">
     <b>${cardName(open[0], open[1])}</b><span>${TN.lookName(open[2], open[0])}</span>
-  </div>` : ''}`;
+  </div>` : ''}${kingCardSheet()}`;
 }
 /** Everyone shares one background: a ranked duos match, Kings and Queens on both teams, a few more watching. */
 const APP_BG = 'assets/app-background.webp';
@@ -3157,9 +3186,6 @@ function chGroups(view) {
 }
 
 function viewChallenges() {
-  // The neon sign splits and slides away once each time the menu is opened, then the list appears.
-  const intro = !ui.chIntroDone;
-  if (intro && !ui.chIntroTimer) ui.chIntroTimer = setTimeout(() => { ui.chIntroDone = true; ui.chIntroTimer = null; }, 2900);
   const preview = Boolean(ui.chPreview);
   const loyal = loyaltyEarned();
   const isDone = (ch) => preview || loyal.has(ch.id); // House Loyalty is real now; the rest arrives with accounts and ranked play
@@ -3194,25 +3220,9 @@ function viewChallenges() {
       <button class="btn primary wide" data-action="ch-close">Close</button>
     </section>
   </div>` : '';
-  // Tap a card: see it big, and switch every card's look (King v1 / v2 / v3).
-  const cardSheet = ui.cardOpen ? `<div class="ch-pop" data-action="ch-close">
-    <section class="ch-sheet card-sheet" role="dialog" aria-label="${rulerWord()} of ${ui.cardOpen}" data-action="ch-stay">
-      <div class="ch-grab" aria-hidden="true"></div>
-      <img class="card-big" src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`)}" alt="${rulerWord()} of ${ui.cardOpen}" draggable="false">
-      <div class="card-looks${TN.looksFor().length === 4 ? ' four' : ''}" role="group" aria-label="Look">${TN.looksFor().map(([v]) => `<button class="card-look" data-action="king-tone" data-v="${v}" aria-pressed="${TN.currentTone() === v}"><img src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`, v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`).join('')}</div>
-      <p class="legend">${legendOf(ui.cardOpen)}</p>
-      <p class="muted small">Picking a look changes all four ${rulerWord()}s, and their badges and banners as that art comes in.</p>
-      <button class="btn primary wide" data-action="ch-close">Close</button>
-    </section>
-  </div>` : '';
   return `${topbar('Conquests')}
   <main class="page challenges-page">
-    <section class="ch-stage ${intro ? 'intro' : 'done'}" aria-label="The four Kings">
-      ${intro ? '<div class="ch-neon" aria-hidden="true"><img class="nl" src="assets/neon-left.webp" alt="" draggable="false"><img class="nr" src="assets/neon-right.webp" alt="" draggable="false"></div>' : ''}
-      <div class="ch-cards">${['spades', 'hearts', 'clubs', 'diamonds'].map((k) => `<button class="ch-card" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck"><img src="${TN.art(`assets/cards/king-${k}.webp`)}" alt="" draggable="false"></button>`).join('')}</div>
-      <p class="ch-deck-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>
-    </section>
-    <div class="ch-body ${intro ? 'intro' : ''}">
+    <div class="ch-body">
     <section class="card ch-intro">
       <p>Every conquest earns a <b>badge</b> and a <b>banner</b>. Wear them together or mix and match. Almost all of them come from <b>ranked</b>, where both players confirm the score, so nobody can fake them.</p>
       <div class="ch-legend">${Object.keys(CH.RARITY).map(rarityInk).join('<span class="ch-dot">·</span>')}</div>
@@ -3224,7 +3234,7 @@ function viewChallenges() {
     ${sections}
     </div>
   </main>
-  ${sheet}${cardSheet}`;
+  ${sheet}`;
 }
 
 /** The version you picked for each unlocked challenge. */
@@ -3978,7 +3988,7 @@ const actions = {
   },
   nav: (d) => {
     if (d.view === 'lfg' && ui.lfg) ui.lfg.pick = null; // opening the board always starts at the list
-    if (d.view === 'challenges') ui.chIntroDone = false; // play the neon intro each time the menu opens
+    if (d.view === 'cards') ui.chIntroDone = false; // play the neon intro each time Cards Collected opens
     if (d.view === 'card') ui.cardTipDone = true; // found the scorecard: the Round 1 tip has done its job
     go(d.view, { pid: d.pid, game: d.game, back: d.back });
     if (d.confetti === 'kings') kingRain();
@@ -4162,6 +4172,7 @@ const actions = {
   },
   'cc-open': (d) => {
     ui.ccOpen = d.id;
+    ui.chIntroDone = true;
     render();
   },
   'cc-close': () => {
