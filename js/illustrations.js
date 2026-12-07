@@ -488,7 +488,11 @@ function markerSet(key, n) {
  * A cream label with a line to a tee, like the labels in the How to play pictures. lines: one array per line
  * of [text, cls] parts (cls p1: Player 1 in black, p2: Player 2 in red).
  */
-function callout({ x, y, w, lines }, [tx, ty]) {
+function callout({ x, r, y, lines: raw }, [tx, ty], names) {
+  // Player 1 / Player 2, or the team names on the Duos page; the box grows to fit and right-side boxes keep their right edge.
+  const lines = raw.map((parts) => parts.map(([t, cls]) => [cls ? names[cls] : t, cls]));
+  const w = Math.ceil(Math.max(...lines.map((parts) => parts.reduce((n, [t]) => n + t.length, 0))) * 5.9 + 14);
+  if (r !== undefined) x = r - w;
   const h = lines.length * 13 + 9;
   const bx = Math.min(Math.max(tx, x + 8), x + w - 8);
   const by = Math.min(Math.max(ty, y), y + h);
@@ -499,8 +503,8 @@ function callout({ x, y, w, lines }, [tx, ty]) {
     <circle class="callout-dot" cx="${(bx + (tx - bx) * k).toFixed(1)}" cy="${(by + (ty - by) * k).toFixed(1)}" r="1.8"/>
     <g class="callout"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><text>${text}</text></g>`;
 }
-const P1 = ['Player 1', 'p1'];
-const P2 = ['Player 2', 'p2'];
+const P1 = ['', 'p1'];
+const P2 = ['', 'p2'];
 
 /** A distance name in its ring color: Short (blue), Medium (orange), Long (red). */
 export const dn = (k, text = DISTANCES[k].name) => `<span class="d-${k}">${text}</span>`;
@@ -514,8 +518,8 @@ const RING_PRESETS = {
     label: dn('S'), show: ['S'], dims: 'S',
     markers: [{ d: 'S', a: -140, r: 3.75, br: 3.6, dir: -1 }, { d: 'S', a: 58, r: 4.25, br: 4.4 }],
     callouts: [
-      { to: 0, x: 8, y: 12, w: 140, lines: [[P1, [' chose to place']], [['their tee here (~3 ft)']], [['for the short round.']]] },
-      { to: 1, x: 190, y: 262, w: 140, lines: [[P2, [' chose to place']], [['their tee here (~5 ft)']], [['for the short round.']]] },
+      { to: 0, x: 8, y: 12, lines: [[P1, [' chose to place']], [['their tee here (~3 ft)']], [['for the short round.']]] },
+      { to: 1, r: 330, y: 262, lines: [[P2, [' chose to place']], [['their tee here (~5 ft)']], [['for the short round.']]] },
     ],
     text: `${dn('S')} putts: 3–5 ft from the hole. Put your marker anywhere in the shaded ring.<span class="fig-note">*Notice how the marker is placed at the appropriate distance for the corresponding round.</span>`,
   },
@@ -523,8 +527,8 @@ const RING_PRESETS = {
     label: dn('M'), show: ['M'], dims: 'M',
     markers: [{ d: 'M', a: -150, r: 7.1, dir: -1 }, { d: 'M', a: 50, r: 8.1 }],
     callouts: [
-      { to: 0, x: 10, y: 22, w: 92, lines: [[[`${P1[0]}’s`, 'p1'], [' tee']]] },
-      { to: 1, x: 236, y: 296, w: 94, lines: [[[`${P2[0]}’s`, 'p2'], [' tee']]] },
+      { to: 0, x: 10, y: 22, lines: [[P1, ['’s tee']]] },
+      { to: 1, r: 330, y: 296, lines: [[P2, ['’s tee']]] },
     ],
     text: `${dn('M')} putts: 6–9 ft from the hole.`,
   },
@@ -532,8 +536,8 @@ const RING_PRESETS = {
     label: dn('L'), show: ['L'], dims: 'L',
     markers: [{ d: 'L', a: -135, r: 11.8, dir: -1 }, { d: 'L', a: 40, r: 13.2 }],
     callouts: [
-      { to: 0, x: 6, y: 6, w: 92, lines: [[[`${P1[0]}’s`, 'p1'], [' tee']]] },
-      { to: 1, x: 240, y: 312, w: 94, lines: [[[`${P2[0]}’s`, 'p2'], [' tee']]] },
+      { to: 0, x: 6, y: 6, lines: [[P1, ['’s tee']]] },
+      { to: 1, r: 334, y: 312, lines: [[P2, ['’s tee']]] },
     ],
     text: `${dn('L')} putts: 10–15 ft from the hole.`,
   },
@@ -628,7 +632,8 @@ function applyRings(fig) {
     line.setAttribute('x2', x.toFixed(1));
     line.setAttribute('y2', y.toFixed(1));
   });
-  el('callouts').innerHTML = (preset.callouts || []).map((c) => callout(c, tees[c.to])).join('');
+  const names = { p1: fig.dataset.p1 || 'Player 1', p2: fig.dataset.p2 || 'Player 2' };
+  el('callouts').innerHTML = (preset.callouts || []).map((c) => callout(c, tees[c.to], names)).join('');
   fig.querySelectorAll('[data-fig-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.figTab === ringState[fig.dataset.fig])));
   const text = fig.querySelector('.fig-text');
   if (text.dataset.preset !== ringState[fig.dataset.fig]) {
@@ -641,10 +646,11 @@ function applyRings(fig) {
   }
 }
 
-function ringsFigure(id, title, keys, { tabs: withTabs = true } = {}) {
+function ringsFigure(id, title, keys, { tabs: withTabs = true, names = null } = {}) {
   if (!ringState[id] || !withTabs) ringState[id] = keys[0];
   const tabs = keys.map((k) => `<button class="fig-tab" data-fig-tab="${k}" aria-pressed="false">${RING_PRESETS[k].label}</button>`).join('');
-  return `<figure class="fig rings-fig" data-fig="${id}" aria-label="${title}">
+  const who = names ? ` data-p1="${names[0]}" data-p2="${names[1]}"` : '';
+  return `<figure class="fig rings-fig" data-fig="${id}" aria-label="${title}"${who}>
     ${withTabs ? `<div class="fig-tabs" role="group" aria-label="${title}">${tabs}</div>` : ''}
     <div class="fig-art">${ringsSvg(id)}</div>
     <figcaption><p class="fig-text" aria-live="polite"></p></figcaption>
@@ -800,9 +806,10 @@ export function nextRoundFigure(def) {
   return ringsFigure('next-round', 'Where the markers go this round', [key], { tabs: false });
 }
 
-export function figures() {
+/** The How to play figures. teams: the Duos page, where the labels say Black Team and Red Team. */
+export function figures({ teams = false } = {}) {
   return {
-    markers: ringsFigure('markers', 'Where the markers can go', ['S', 'M', 'L']),
+    markers: ringsFigure('markers', 'Where the markers can go', ['S', 'M', 'L'], { names: teams ? ['Black Team', 'Red Team'] : null }),
     set: setFigure(),
     special: ringsFigure('special', 'The first three rounds', ['xS', 'xM', 'xL']),
     tiebreak: tiebreakFigure(),
