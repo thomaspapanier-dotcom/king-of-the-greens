@@ -3937,10 +3937,25 @@ function render() {
   if (ui.view === 'rules') mountHowtoPics($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
-  // The speaker button sits just above a page's bottom bar, if it has one.
-  const dock = $app.querySelector('.dock');
-  document.documentElement.style.setProperty('--dock-h', dock ? `${dock.offsetHeight}px` : '');
+  placeMusicButton();
 }
+
+/* The speaker button hugs the right edge, at the height just under "GREENS" in the home logo (measured from the logo
+   on home, so it lines up on any phone), and stays at that spot on every screen. */
+let musicTop = Number(getPref('kog.musicTop', '')) || 0;
+function placeMusicButton() {
+  const img = ui.view === 'home' && $app.querySelector('.hero-logo img');
+  if (img) {
+    const r = img.getBoundingClientRect();
+    if (r.width) {
+      musicTop = Math.round(r.top + window.scrollY + ((r.width * 367) / 1400) * 0.585); // logo.webp is 1400×367
+      setPref('kog.musicTop', String(musicTop));
+    }
+  }
+  document.documentElement.style.setProperty('--music-top', musicTop ? `${musicTop}px` : '');
+}
+window.addEventListener('resize', placeMusicButton);
+window.addEventListener('load', placeMusicButton);
 
 // Home: the background picture shows bright at the top, then dims to the usual wash as you scroll down
 // (so the menu stays easy to read). Every other screen keeps the usual wash.
@@ -5421,7 +5436,7 @@ document.addEventListener('error', (e) => {
   if (next !== src) img.src = next;
 }, true);
 
-/** A see-through speaker button in the bottom corner of every page: tap to stop the music at once, tap again for it
+/** A see-through speaker button on the right edge of every page: tap to stop the music at once, tap again for it
  *  to come back. Remembered for next time. */
 function mountMusicButton() {
   const btn = document.createElement('button');

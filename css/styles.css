@@ -2089,7 +2089,10 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
     drop-shadow(0 0.4cqw 0.7cqw rgba(0, 0, 0, 0.8)); }
 .cards-choice .ccb-black, .cards-choice .ccb-red { -webkit-background-clip: text; background-clip: text; color: transparent;
   -webkit-text-fill-color: transparent; }
-.cards-choice .ccb-black { background-image: linear-gradient(180deg, #8a8a8a 0%, #3c3c3c 30%, #0b0b0b 55%, #2e2e2e 78%, #050505 100%); }
+.cards-choice .ccb-black { background-image: linear-gradient(180deg, #8a8a8a 0%, #3c3c3c 30%, #0b0b0b 55%, #2e2e2e 78%, #050505 100%);
+  /* a white outline so the black word reads on the dark felt (the title's gold edge then goes around it) */
+  display: inline-block;
+  filter: drop-shadow(0.22cqw 0 0 #fff) drop-shadow(-0.22cqw 0 0 #fff) drop-shadow(0 0.22cqw 0 #fff) drop-shadow(0 -0.22cqw 0 #fff); }
 .cards-choice .ccb-red { background-image: linear-gradient(180deg, #ff9aa0 0%, #e3283b 30%, #a00c1d 55%, #e2364a 78%, #6e0410 100%); }
 .choice.wide-choice.cards-choice .ccb-count { font: 700 3.9cqw/1.15 Georgia, "Times New Roman", serif; color: #f3ead2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); }
 .choice.wide-choice.cards-choice .ccb-count b { color: #f5d76e; }
@@ -2759,11 +2762,12 @@ body.fbd-lock { overflow: hidden; }
 .callout > .golf-flag { width: 30px; height: 30px; }
 .mk-btn .golf-flag { width: 1.4em; height: 1.4em; vertical-align: -0.35em; }
 
-/* ---------- The music button: a see-through speaker in the bottom corner of every page, above a bottom bar ---------- */
+/* ---------- The music button: a see-through speaker hugging the right edge of every page, just under "GREENS" in the
+   home logo (--music-top, measured in app.js) ---------- */
 .music-btn {
   position: fixed; z-index: 15;
-  left: max(calc(env(safe-area-inset-left, 0px) + 10px), calc(50% - 270px));
-  bottom: calc(var(--dock-h, env(safe-area-inset-bottom, 0px)) + 10px);
+  right: max(calc(env(safe-area-inset-right, 0px) + 6px), calc(50% - 280px + 6px));
+  top: var(--music-top, 66dvh);
   width: 40px; height: 40px; padding: 0; border-radius: 50%;
   display: grid; place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.35);
