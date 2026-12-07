@@ -39,7 +39,7 @@ function setPref(key, value) {
 // KOG is dark-only: it looks best that way, so there's no light mode or theme setting.
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
-const musicOn = () => getPref('kog.music', 'on') === 'on'; // the lofi in the background (the speaker button)
+const musicOn = () => getPref('kog.music', 'on') === 'on'; // the background music (the speaker button)
 const musicVolPref = () => { // 0–1, set on the bar you get by holding the speaker button
   const v = Number(getPref('kog.musicVol', '0.25'));
   return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.25;
@@ -5592,7 +5592,7 @@ try {
       // The logo picture, the same as on the home screen.
       splash.querySelector('.splash-title').outerHTML = logoImg('splash-title');
     }
-    // When it's gone, the lofi starts.
+    // When it's gone, the music starts.
     const done = () => {
       splash.remove();
       startMusic(!musicOn(), musicVolPref());

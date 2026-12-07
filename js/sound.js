@@ -102,25 +102,14 @@ async function playClip(kind, rate = 1) {
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */
 export const playFlip = () => playClip('flip', 0.96 + Math.random() * 0.08);
 
-/* Background music: the lofi songs Tommy picked (Pixabay, free for commercial use), in a new random order each time
-   the app opens, quietly under everything else. Each song streams through one <audio> element, routed through the
-   sound system so its volume can be turned down on iPhones too (they ignore an element's own volume). */
-const MUSIC = [
-  'lofi-background-music', // dailyvibe
-  'lofi-restaurant', // Alex Morgan
-  'lofi-late-night-stacks', // Ornave
-  'lofi-study-rainy-night', // Alex Morgan
-  'lofi-vinyl-teapot', // Ornave
-  'lofi-coffee-shop', // Alex Morgan
-  'lofi-beat', // ZephiraMusic
-  'lofi-relaxing', // VelarioMusic
-  'lofi-midnight-club', // Alex Morgan
-  'lofi-sentimental-jazzy-love', // Sonican
-].map((n) => new URL(`../assets/music/${n}.mp3`, import.meta.url).href);
+/* Background music: "Tension" by ApalonBeats (Pixabay, free for commercial use), Tommy's pick, looping quietly under
+   everything else. It streams through an <audio> element, routed through the sound system so its volume can be turned
+   down on iPhones too (they ignore an element's own volume). */
+const MUSIC_URL = new URL('../assets/music/tension.mp3', import.meta.url).href;
 // The volume bar (hold the speaker button) runs 0–1; full is a gain of 0.4, and the usual quarter is 0.1.
 const MUSIC_MAX = 0.4;
 let musicLevel = 0.25;
-let music = null; // { el, gain, order, at, misses, primed, loud }
+let music = null; // { el, gain, primed, loud }
 let musicWanted = false; // the opening screen is done
 let musicMuted = false;
 
@@ -141,12 +130,8 @@ function ensureMusic() {
   if (music) return music;
   const el = new Audio();
   el.preload = 'auto';
-  const order = MUSIC.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  music = { el, gain: null, order, at: 0, misses: 0, primed: false, loud: false };
+  el.loop = true;
+  music = { el, gain: null, primed: false, loud: false };
   if (ctx && ctx.createMediaElementSource) {
     try {
       const gain = ctx.createGain();
@@ -158,17 +143,8 @@ function ensureMusic() {
     }
   }
   if (!music.gain) el.volume = 0;
-  el.addEventListener('ended', nextSong);
-  el.addEventListener('error', () => { if (++music.misses < MUSIC.length) nextSong(); }); // a song that won't load is skipped
-  el.addEventListener('playing', () => { music.misses = 0; });
-  el.src = MUSIC[order[0]];
+  el.src = MUSIC_URL;
   return music;
-}
-
-function nextSong() {
-  music.at = (music.at + 1) % music.order.length;
-  music.el.src = MUSIC[music.order[music.at]];
-  if (musicWanted && !musicMuted && !document.hidden) music.el.play().catch(() => {});
 }
 
 function playMusic(fade) {
