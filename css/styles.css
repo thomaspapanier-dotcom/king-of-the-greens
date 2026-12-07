@@ -2237,7 +2237,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9);
 }
 
-/* Home: How to play box. The film room: a King leans over the desk studying the screen while three more stare at it.
+/* Home: How to play box. The classroom: the King of Spades teaches at a chalkboard green while the King of Clubs looks on.
    A dark shade over the desk at the bottom holds the name, lettered in gold, and a short line under it. */
 .home .choice.sq-choice.rules-choice {
   justify-content: flex-end; align-items: center; text-align: center; padding: 10px 9px 9px; gap: 2px; color: #fff;
