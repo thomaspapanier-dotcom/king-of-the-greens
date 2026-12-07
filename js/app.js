@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, fadeMenuSound, playDeals, playFlip, playHawk, playMenuSound, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, RANKED_BOOM_MS, fadeMenuSound, playDeals, playFlip, playHawk, playMenuSound, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -4899,11 +4899,14 @@ document.addEventListener('click', (e) => {
   // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice, .home .rules-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // Conquests: a royal fanfare, and the picture's opening runs 3.5 s in time with it (see .art-pop.epic).
-    // K.O.G. Ranked: a big cinematic hit on the tap, ringing out over the usual 2.5 s.
+    // K.O.G. Ranked: its words hold 0.3 s longer, then blow away right as a big cinematic hit booms; the opening runs
+    // 0.3 s longer too (2.8 s) so the hit rings out until the menu opens.
     const epic = el.matches('.home .challenges-choice');
-    const sound = epic ? 'fanfare' : el.matches('.home .art-ranked') ? 'rankedHit' : null;
-    if (sound && menuSoundOn()) playMenuSound(sound, epic ? 0.5 : 0.4);
-    reveal = { el, epic, sound, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 3500 : 2500), pop: popArt(el) };
+    const ranked = el.matches('.home .art-ranked');
+    const sound = epic ? 'fanfare' : ranked ? 'rankedHit' : null;
+    const dustAt = ranked ? performance.now() + DUST_WAIT + 300 : null;
+    if (sound && menuSoundOn()) playMenuSound(sound, epic ? 0.5 : 0.4, ranked ? dustAt - RANKED_BOOM_MS : undefined);
+    reveal = { el, epic, sound, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 3500 : ranked ? 2800 : 2500), pop: popArt(el, dustAt) };
     if (epic) reveal.pop.forEach((n) => n.classList.contains('art-pop') && n.classList.add('epic'));
     return;
   }
@@ -4923,9 +4926,9 @@ function finishReveal() {
 /** The tapped box's picture lifts out and grows to the middle of the screen while the rest dims, and the box's words
  *  (copied onto the picture) crumble away to dust, left to right. Returns the added pieces, so finishReveal can fade
  *  them away. */
-function popArt(el) {
+function popArt(el, dustAt) {
   const r = el.getBoundingClientRect();
-  const dust = dustCanvas(el, r); // copy the words before the box starts to fade them
+  const dust = dustCanvas(el, r, dustAt); // copy the words before the box starts to fade them
   el.classList.add('revealing');
   // Head-to-Head and Duos boxes: the picture stays in its box (it just brightens); only the words turn to dust.
   if (el.matches('.art-mode')) {
@@ -4976,9 +4979,11 @@ function artRatio(bg) {
   return im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0;
 }
 
-/** A canvas laid over the picture with the box's words, icons and tags drawn on it; after a moment they blow away as
- *  dust (each speck drifts up and right and fades, sweeping from left to right). It stretches with the picture. */
-function dustCanvas(el, r) {
+/** A canvas laid over the picture with the box's words, icons and tags drawn on it; after a moment (DUST_WAIT, or at
+ *  the performance.now() time `dustAt`) they blow away as dust (each speck drifts up and right and fades, sweeping
+ *  from left to right). It stretches with the picture. */
+const DUST_WAIT = 150;
+function dustCanvas(el, r, dustAt) {
   const S = 2; // canvas pixels per screen pixel
   const M = 40; // room around the box for the dust to drift into
   const W = Math.ceil((r.width + 2 * M) * S), H = Math.ceil((r.height + 2 * M) * S);
@@ -5041,7 +5046,8 @@ function dustCanvas(el, r) {
     im.onerror = done;
     im.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`;
   }));
-  Promise.race([Promise.all(icons), new Promise((ok) => setTimeout(ok, 300))]).then(() => setTimeout(() => blowAway(cv, ctx, W, H), 120));
+  const blowAt = dustAt ?? performance.now() + DUST_WAIT;
+  Promise.race([Promise.all(icons), new Promise((ok) => setTimeout(ok, 300))]).then(() => setTimeout(() => blowAway(cv, ctx, W, H), Math.max(0, blowAt - performance.now())));
   return cv;
 }
 

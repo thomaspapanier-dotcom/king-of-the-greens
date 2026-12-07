@@ -107,17 +107,22 @@ async function playClip(kind, rate = 1) {
 }
 
 /** A menu's opening sound ('fanfare' for Conquests, 'rankedHit' for Ranked), fading out over its last `fade` seconds
- *  so the cut doesn't show. */
-export async function playMenuSound(kind, fade = 0.5) {
+ *  so the cut doesn't show. `at` (a performance.now() time) starts it later, on the dot even if the file is still
+ *  loading; a skip before then (fadeMenuSound) keeps it from playing at all. */
+let menuId = 0;
+/** How far into ranked-hit.mp3 its boom lands. */
+export const RANKED_BOOM_MS = 170;
+export async function playMenuSound(kind, fade = 0.5, at = performance.now()) {
   unlockAudio();
   if (!ctx) return;
+  const id = ++menuId;
   const buf = await loadClip(kind);
-  if (!buf) return;
+  if (!buf || id !== menuId) return;
   try {
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const gain = ctx.createGain();
-    const t0 = ctx.currentTime;
+    const t0 = ctx.currentTime + Math.max(0, at - performance.now()) / 1000;
     const end = t0 + buf.duration;
     gain.gain.setValueAtTime(0.9, t0);
     gain.gain.setValueAtTime(0.9, end - fade);
@@ -131,6 +136,7 @@ export async function playMenuSound(kind, fade = 0.5) {
 }
 /** Skipped a menu's opening: let its sound die away quickly. */
 export function fadeMenuSound() {
+  menuId++; // one still loading won't start
   if (!ctx || !menuGain) return;
   const g = menuGain.gain;
   const t = ctx.currentTime;
