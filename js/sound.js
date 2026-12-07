@@ -6,6 +6,10 @@ let call = null; // decoded recording
 let loading = null;
 
 const CALL_URL = new URL('../assets/eagle.wav', import.meta.url);
+// One card dealt onto the felt (Cards Collected): made by tools/make_card_deal_sound.py.
+const DEAL_URL = new URL('../assets/card-deal.wav', import.meta.url);
+let dealBuf = null;
+let dealLoading = null;
 
 function loadCall() {
   if (!ctx) return Promise.resolve(null);
@@ -19,6 +23,49 @@ function loadCall() {
   return loading;
 }
 
+function loadDeal() {
+  if (!ctx) return Promise.resolve(null);
+  if (!dealLoading) {
+    dealLoading = fetch(DEAL_URL)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((bytes) => new Promise((resolve, reject) => ctx.decodeAudioData(bytes, resolve, reject)))
+      .then((buf) => (dealBuf = buf))
+      .catch(() => null);
+  }
+  return dealLoading;
+}
+
+/**
+ * Card-dealing sounds, one per card, `delays` milliseconds from now. Each is a touch higher or lower and
+ * louder or softer than the last so a run of four doesn't sound mechanical. A sound that would come too
+ * late (the recording still loading) is skipped rather than played out of step with its card.
+ */
+export async function playDeals(delays) {
+  unlockAudio();
+  if (!ctx) return;
+  const t0 = ctx.currentTime;
+  const buf = dealBuf || (await loadDeal());
+  if (!buf) return;
+  const now = ctx.currentTime;
+  const PITCH = [1, 0.95, 1.04, 0.97, 1.02];
+  const LOUD = [0.8, 0.68, 0.84, 0.72, 0.76];
+  delays.forEach((ms, i) => {
+    const when = t0 + ms / 1000;
+    if (when < now - 0.04) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = PITCH[i % PITCH.length] * (0.985 + Math.random() * 0.03);
+      const gain = ctx.createGain();
+      gain.gain.value = LOUD[i % LOUD.length] * (0.94 + Math.random() * 0.12);
+      src.connect(gain).connect(ctx.destination);
+      src.start(Math.max(when, now));
+    } catch {
+      /* no sound: the cards still deal */
+    }
+  });
+}
+
 /** Phones only allow sound after a tap, so unlock audio on the first tap anywhere. */
 export function unlockAudio() {
   try {
@@ -27,6 +74,7 @@ export function unlockAudio() {
       if (!AC) return;
       ctx = new AC();
       loadCall();
+      loadDeal();
     }
     if (ctx.state === 'suspended') ctx.resume();
   } catch {

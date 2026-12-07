@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { playHawk, unlockAudio } from './sound.js';
+import { playDeals, playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -39,6 +39,7 @@ function setPref(key, value) {
 // KOG is dark-only: it looks best that way, so there's no light mode or theme setting.
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
+const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
 
 
 const $app = document.getElementById('app');
@@ -2831,24 +2832,57 @@ const cardLabel = (id) => {
   return `${cardName(ruler, suit)} (${TN.lookName(look, ruler)})`;
 };
 
+/** Home: Cards Collected, the Kings and Queens around the poker table, with the count on the felt. */
 function cardsHomeBox() {
   const have = collected();
-  return `<button class="choice wide-choice cards-choice" data-action="nav" data-view="cards">
-    <span class="cards-fan" aria-hidden="true"><img src="assets/card-back-black.svg" alt=""><img src="assets/card-back-red.svg" alt=""><img src="${myCard()}" alt=""></span>
-    <span class="choice-text"><span class="choice-title">Cards Collected</span><span class="choice-sub">${have.size} of ${allCardIds().size} turned face up. Play someone new to turn over their card.</span></span>
+  preloadImgs([TABLE_ART, ...SUIT_ORDER.map((k) => TN.art(`assets/cards/king-${k}.webp`))]); // ready for the deal
+  return `<button class="choice wide-choice cards-choice" data-action="nav" data-view="cards" aria-label="Cards Collected: ${have.size} of ${allCardIds().size} collected">
+    <span class="ccb-text">
+      <span class="choice-title ccb-title">Cards Collected</span>
+      <span class="ccb-count"><b>${have.size}</b> of ${allCardIds().size} Collected</span>
+      <span class="ccb-sub">Play someone new to turn over their card.</span>
+    </span>
   </button>`;
 }
 
-/** The red neon banner over the four King cards (top of Cards Collected). The neon sign splits and slides away once
-    each time the menu is opened, then the page below comes in. Tap a card to see it big and switch your deck's look. */
-function kingsStage() {
-  const intro = !ui.chIntroDone;
-  if (intro && !ui.chIntroTimer) ui.chIntroTimer = setTimeout(() => { ui.chIntroDone = true; ui.chIntroTimer = null; }, 2900);
-  return { intro, html: `<section class="ch-stage ${intro ? 'intro' : 'done'}" aria-label="The four Kings">
-      ${intro ? '<div class="ch-neon" aria-hidden="true"><img class="nl" src="assets/neon-left.webp" alt="" draggable="false"><img class="nr" src="assets/neon-right.webp" alt="" draggable="false"></div>' : ''}
-      <div class="ch-cards">${['spades', 'hearts', 'clubs', 'diamonds'].map((k) => `<button class="ch-card" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck"><img src="${TN.art(`assets/cards/king-${k}.webp`)}" alt="" draggable="false"></button>`).join('')}</div>
-      <p class="ch-deck-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>
-    </section>` };
+const TABLE_ART = 'assets/menu/poker-table.webp';
+const SUIT_ORDER = ['spades', 'hearts', 'clubs', 'diamonds'];
+const preloaded = new Set();
+function preloadImgs(urls) {
+  urls.forEach((u) => {
+    if (preloaded.has(u)) return;
+    preloaded.add(u);
+    const img = new Image();
+    img.src = u;
+  });
+}
+
+/* Cards Collected opens on the poker table: the four cards of your deck are dealt onto the felt one at a time,
+   left to right. Timing in ms: a short pause, then a card every 180, each sliding for 350. Switching decks
+   sweeps the old cards back to the dealer first. The deal runs off a start time, so a redraw part way through
+   picks up where it was (negative animation delays) instead of starting over. */
+const DEAL = { pause: 150, step: 180, move: 350, sweep: 260 };
+const DEAL_TILT = ['-12deg', '-5deg', '7deg', '13deg'];
+function startDeal(sweep = null) {
+  ui.ccDeal = null;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const base = sweep ? DEAL.sweep + 40 : DEAL.pause;
+  ui.ccDeal = { at: performance.now(), base, sweep };
+  if (dealSoundOn()) playDeals(SUIT_ORDER.map((_, i) => base + i * DEAL.step));
+}
+function tableStage() {
+  const d = ui.ccDeal;
+  const el = d ? performance.now() - d.at : Infinity;
+  const dealing = d && el < d.base + 3 * DEAL.step + DEAL.move + 40;
+  const sweeping = dealing && d.sweep && el < DEAL.sweep + 3 * 25;
+  const card = (k, i, v) => `<img src="${TN.art(`assets/cards/king-${k}.webp`, v)}" alt="" draggable="false">`;
+  const vars = (i) => `--i:${i};--r:${DEAL_TILT[i]}`;
+  return `<section class="tbl-stage${dealing ? ' dealing' : ''}" aria-label="The four ${rulerWord()}s on the table" style="--el:${dealing ? -Math.round(el) : 0}ms;--base:${d ? d.base : 0}ms">
+      <img class="tbl-art" src="${TABLE_ART}" alt="" draggable="false">
+      ${sweeping ? `<div class="tbl-row tbl-old" aria-hidden="true">${SUIT_ORDER.map((k, i) => `<span class="tbl-card" style="${vars(i)}">${card(k, i, d.sweep)}</span>`).join('')}</div>` : ''}
+      <div class="tbl-row">${SUIT_ORDER.map((k, i) => `<button class="tbl-card" style="${vars(i)}" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck">${card(k, i)}</button>`).join('')}</div>
+    </section>
+    <p class="ch-deck-hint tbl-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>`;
 }
 function kingCardSheet() {
   // Tap a card: see it big, and switch every card's look (King v1 / v2 / v3).
@@ -2865,7 +2899,6 @@ function kingCardSheet() {
 }
 
 function viewCards() {
-  const stage = kingsStage();
   const have = collected();
   const row = ({ ruler, look }) => {
     const cells = SUITS.map((suit) => {
@@ -2886,8 +2919,7 @@ function viewCards() {
   const open = ui.ccOpen && have.has(ui.ccOpen) ? ui.ccOpen.split('-') : null;
   return `${topbar('Cards Collected')}
   <main class="page cc-page">
-    ${stage.html}
-    <div class="cc-body${stage.intro ? ' ch-body intro' : ''}">
+    ${tableStage()}
     <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card turns face up once you’re Sworn to your House. Tap a face-down card to peek at it.</p>
     ${getPref('kog.onboarded', '') ? swornBox() : ''}
     <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
@@ -2895,7 +2927,6 @@ function viewCards() {
     ${rows.filter((r) => r.ruler === 'king').map(row).join('')}
     <div class="section-head"><h2>Queens</h2></div>
     ${rows.filter((r) => r.ruler === 'queen').map(row).join('')}
-    </div>
   </main>
   ${open ? `<div class="cc-zoom" data-action="cc-close" role="dialog" aria-label="${cardLabel(ui.ccOpen)}">
     <img src="${cardFor(open[0], open[2], open[1])}" alt="">
@@ -3711,6 +3742,10 @@ function viewSettings() {
       <span><b>Eagle call</b><span class="muted small">Plays when someone drains an eagle putt. Turn off your phone’s silent switch to hear it.</span></span>
     </label>
     <button class="btn wide" data-action="test-sound">Play the eagle call</button>
+    <label class="switch-row">
+      <input type="checkbox" id="deal-sound" data-pref="dealSound" ${dealSoundOn() ? 'checked' : ''}>
+      <span><b>Card dealing</b><span class="muted small">The soft slide of each card onto the felt when you open Cards Collected.</span></span>
+    </label>
     <section class="card soon">
       <div class="eyebrow">Coming next</div>
       <p class="small">Sign in with Google, Apple or your phone number, a profile picture that follows you, and friends from your contacts.</p>
@@ -3988,7 +4023,7 @@ const actions = {
   },
   nav: (d) => {
     if (d.view === 'lfg' && ui.lfg) ui.lfg.pick = null; // opening the board always starts at the list
-    if (d.view === 'cards') ui.chIntroDone = false; // play the neon intro each time Cards Collected opens
+    if (d.view === 'cards') startDeal(); // deal the four cards onto the table each time Cards Collected opens
     if (d.view === 'card') ui.cardTipDone = true; // found the scorecard: the Round 1 tip has done its job
     go(d.view, { pid: d.pid, game: d.game, back: d.back });
     if (d.confetti === 'kings') kingRain();
@@ -4519,6 +4554,7 @@ const actions = {
     render();
   },
   'king-tone': (d) => {
+    if (!ui.ccPrevTone) ui.ccPrevTone = TN.currentTone(); // the deck on the table, swept away when this closes
     setMyCard(getPref('kog.ruler', 'king'), d.v, myHouse());
     ui.chIntroDone = true;
     render();
@@ -4652,6 +4688,8 @@ const actions = {
     render();
   },
   'ch-close': () => {
+    if (ui.cardOpen && ui.ccPrevTone && ui.ccPrevTone !== TN.currentTone()) startDeal(ui.ccPrevTone);
+    ui.ccPrevTone = null;
     ui.chOpen = null;
     ui.playerOpen = null;
     ui.ranksChart = false;
@@ -5117,6 +5155,10 @@ document.addEventListener('change', async (e) => {
     setPref('kog.sound', t.checked ? 'on' : 'off');
     return;
   }
+  if (t.dataset.pref === 'dealSound') {
+    setPref('kog.dealSound', t.checked ? 'on' : 'off');
+    return;
+  }
   if (t.dataset.accountPhoto && t.files && t.files[0]) {
     acctTask(async () => {
       const blob = await (await fetch(await photoToDataUrl(t.files[0], 320))).blob();
@@ -5165,7 +5207,10 @@ document.addEventListener('touchend', () => {
   if (sheetDy > 90) {
     sheet.style.transition = 'transform 0.2s ease-in';
     sheet.style.transform = 'translateY(110%)';
-    setTimeout(() => { ui.chOpen = null; ui.playerOpen = null; ui.cardOpen = null; ui.housePick = null; if (ui.ob) { ui.ob.suits = false; ui.ob.confirm = false; } render(); }, 180);
+    setTimeout(() => {
+      if (ui.cardOpen && ui.ccPrevTone && ui.ccPrevTone !== TN.currentTone()) startDeal(ui.ccPrevTone); // swiped the card away after switching decks
+      ui.ccPrevTone = null;
+      ui.chOpen = null; ui.playerOpen = null; ui.cardOpen = null; ui.housePick = null; if (ui.ob) { ui.ob.suits = false; ui.ob.confirm = false; } render(); }, 180);
   } else {
     sheet.style.transition = 'transform 0.2s ease-out';
     sheet.style.transform = '';

@@ -1346,29 +1346,45 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ch-artnote p { margin: 6px 0; }
 .ch-art.locked .ch-bn, .ch-art.locked .ch-bd { filter: grayscale(1) brightness(0.14) contrast(1.15); }
 
-/* Cards Collected header: neon sign over the four King cards */
-.ch-stage { position: relative; overflow: hidden; padding: 10px; border-radius: 16px; border: 2px solid #ff2a3a;
-  background: linear-gradient(rgba(20, 22, 21, 0.72), rgba(20, 22, 21, 0.72)), url("../assets/challenges-pattern.webp") center / 100% 100% no-repeat;
-  box-shadow: 0 0 0 1px rgba(255, 60, 70, 0.6), 0 0 12px rgba(255, 30, 50, 0.6), inset 0 0 10px rgba(255, 40, 60, 0.2); }
-.ch-neon { position: relative; width: 80%; margin: 0 auto 8px; aspect-ratio: 904 / 522; max-height: 220px; }
-.ch-neon img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.5)) drop-shadow(0 0 10px rgba(255, 40, 40, 0.35)); }
-.ch-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.ch-cards img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 7px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55); }
-/* Intro: spade + heart slide out left, club + diamond pull out right, the sign's space closes,
-   the cards hold for a second on their own, then the challenge list comes in. */
-.ch-stage.intro .ch-neon .nl { animation: neon-out-l 0.75s cubic-bezier(0.55, 0, 0.85, 0.35) 0.6s forwards; }
-.ch-stage.intro .ch-neon .nr { animation: neon-out-r 0.75s cubic-bezier(0.55, 0, 0.85, 0.35) 0.6s forwards; }
-.ch-stage.intro .ch-neon { animation: neon-close 0.45s ease-in-out 1.35s forwards; }
-.ch-stage.intro .ch-cards img { animation: card-glow 0.6s ease-out 1.5s both; }
-.ch-body.intro { animation: ch-body-in 0.5s ease-out 2.8s both; }
-@keyframes neon-out-l { 30% { transform: translateX(6%); } to { transform: translateX(-140%) rotate(-12deg); opacity: 0; } }
-@keyframes neon-out-r { 30% { transform: translateX(-6%); } to { transform: translateX(140%) rotate(12deg); opacity: 0; } }
-@keyframes neon-close { to { max-height: 0; margin-bottom: 0; } }
+/* Cards Collected: the poker table (assets/menu/poker-table.webp, 1877x838 as drawn). The four cards sit in the
+   clear felt between the chips, drinks and hands: 31% of the table's height, centered across and 47.8% down.
+   Phones crop a little off both ends of the table (never stretch it) so the cards can be bigger. */
+.tbl-stage { position: relative; margin: 0 0 6px; aspect-ratio: 1877 / 838; border-radius: 14px; overflow: hidden;
+  container-type: size; background: #1a110b; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
+@media (max-width: 560px) { .tbl-stage { aspect-ratio: 1.55; margin: -12px -16px 6px; border-radius: 0; } }
+.tbl-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.tbl-row { position: absolute; left: 0; right: 0; top: 32.3%; height: 31%; display: flex; justify-content: center; gap: 3.4cqh; pointer-events: none; }
+.tbl-card { position: relative; display: block; flex: none; height: 100%; aspect-ratio: 2 / 3; padding: 0; border: 0; background: none;
+  border-radius: 6%; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.tbl-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6% / 4%;
+  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4); transition: transform 0.14s ease-out, box-shadow 0.14s ease-out; }
+.tbl-card:active img { transform: translateY(-4%) scale(1.04); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.6); }
+.tbl-hint { margin: 0 0 12px; }
+.cc-page .tbl-hint { margin: 0 0 12px; }
+/* Kept as it was: this later card-glow is the one the browser uses (it also wins over the one by .kog-flash). */
 @keyframes card-glow { 50% { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 16px rgba(245, 215, 110, 0.7); } }
-@keyframes ch-body-in { from { opacity: 0; transform: translateY(18px); } }
+/* The deal: each card starts near the top middle of the table (where a dealer would be), tilted and a little
+   lifted, then slides to its spot, straightening and settling with its shadow tightening as it touches down. */
+.tbl-stage.dealing .tbl-row:not(.tbl-old) .tbl-card { animation: tbl-deal 350ms cubic-bezier(0.16, 0.72, 0.28, 1) both;
+  animation-delay: calc(var(--base) + var(--i) * 180ms + var(--el)); }
+.tbl-stage.dealing .tbl-row:not(.tbl-old) .tbl-card img { animation: tbl-land 350ms cubic-bezier(0.16, 0.72, 0.28, 1) both;
+  animation-delay: calc(var(--base) + var(--i) * 180ms + var(--el)); }
+.tbl-old .tbl-card { animation: tbl-sweep 240ms cubic-bezier(0.5, 0, 0.75, 0.4) both; animation-delay: calc(var(--i) * 25ms + var(--el)); }
+@keyframes tbl-deal {
+  from { opacity: 0; transform: translate(calc((1.5 - var(--i)) * (100% + 3.4cqh)), -27cqh) rotate(var(--r)) scale(0.94); }
+  12% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tbl-land {
+  from { box-shadow: 0 10px 14px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.2); }
+  to { box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4); }
+}
+@keyframes tbl-sweep {
+  to { opacity: 0; transform: translate(calc((1.5 - var(--i)) * (100% + 3.4cqh)), -27cqh) rotate(var(--r)) scale(0.94); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .ch-stage.intro .ch-neon { display: none; }
-  .ch-stage.intro .ch-cards img, .ch-body.intro { animation: none; }
+  .tbl-stage.dealing .tbl-card, .tbl-stage.dealing .tbl-card img { animation: none !important; }
+  .tbl-old { display: none; }
 }
 
 /* Plain placeholder tiles (the real badge and banner art drops in later) */
@@ -1676,7 +1692,6 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-note { margin: 0 2px 8px; }
 
 /* Challenges: tap a card to see it big and switch looks */
-.ch-card { display: block; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 7px; }
 .card-sheet { justify-items: center; }
 .card-big { display: block; width: auto; max-width: 100%; max-height: 58dvh; aspect-ratio: 2 / 3; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6); }
 .card-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
@@ -2050,35 +2065,29 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   text-shadow: 0 0 2px #fff, 0 0 6px #ff2a3a, 0 0 14px rgba(255, 42, 58, 0.85), 0 0 24px rgba(255, 42, 58, 0.5);
 }
 
-/* Home: Cards Collected, a felt-green box with a little fan of cards */
-/* Poker felt: green baize with a fine grain, lit from above, inside a dark padded rail with a thin gold line. */
+/* Home: Cards Collected, the poker table picture as the whole button (its own shape, never stretched), with the
+   title, count and line centered on the empty felt: 50% across, 47.8% down. Sizes follow the box's width. */
 .choice.wide-choice.cards-choice, .home .choice.wide-choice.cards-choice {
-  position: relative; overflow: hidden; gap: 14px; padding: 12px 14px; min-height: 104px; color: #fff;
-  background:
-    radial-gradient(ellipse 85% 120% at 50% 30%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.42) 100%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 140px 140px repeat,
-    #1d6b3c;
-  border: 4px solid #1a110b;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px #c9a227, inset 0 0 0 4px rgba(0, 0, 0, 0.35), inset 0 0 22px rgba(0, 0, 0, 0.5);
+  position: relative; display: block; overflow: hidden; padding: 0; min-height: 0; aspect-ratio: 1877 / 838; color: #fff;
+  container-type: inline-size; border: 0; border-radius: 16px;
+  background: radial-gradient(ellipse 30% 24% at 50% 47.8%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 100%),
+    url("../assets/menu/poker-table.webp") center / cover no-repeat, #1a110b;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
-.cards-choice .choice-title { color: #f5d76e; font-size: 19px; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.9); }
-.cards-choice .choice-sub { color: rgba(255, 255, 255, 0.92); font-size: 12.5px; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.8); }
-/* Crisp words: the soft glow other menu boxes put behind their text made these two look blurry. */
-.choice.cards-choice .choice-title, .choice.cards-choice .choice-sub { text-shadow: 0 1px 1px rgba(0, 0, 0, 0.85); }
-.choice.rules-choice .choice-title, .choice.rules-choice .choice-sub { text-shadow: none; }
-.cards-fan { position: relative; flex: none; width: 92px; height: 78px; }
-.cards-fan img {
-  position: absolute; bottom: 0; left: 26px; width: 44px; aspect-ratio: 2 / 3; height: auto; object-fit: cover;
-  border-radius: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); transform-origin: 50% 100%;
-}
-.cards-fan img:nth-child(1) { transform: rotate(-20deg) translateX(-8px); }
-.cards-fan img:nth-child(2) { transform: rotate(-4deg); }
-.cards-fan img:nth-child(3) { transform: rotate(14deg) translateX(10px); }
+.cards-choice .ccb-text { position: absolute; left: 50%; top: 47.8%; transform: translate(-50%, -50%); width: 62%;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6cqw; text-align: center; pointer-events: none; }
+/* The title: Royal King lettering, metallic dark Masters green rising into gold, a thin gold bevel and a soft shadow. */
+.choice.wide-choice.cards-choice .choice-title.ccb-title { margin: 0; font-size: 6.6cqw; font-weight: 400; line-height: 1.05; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #0c3d22 0%, #1d6a3c 26%, #4f8a3f 44%, #c9a23a 60%, #ffe9a3 78%, #d2a032 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.025em #ecc65c; text-shadow: none;
+  filter: drop-shadow(0 0.12cqw 0 #3a2500) drop-shadow(0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.75)); }
+.choice.wide-choice.cards-choice .ccb-count { font: 700 3.9cqw/1.15 Georgia, "Times New Roman", serif; color: #f3ead2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); }
+.choice.wide-choice.cards-choice .ccb-count b { color: #f5d76e; }
+.choice.wide-choice.cards-choice .ccb-sub { font-size: 2.75cqw; white-space: nowrap; line-height: 1.25; font-weight: 600; color: rgba(255, 248, 225, 0.92); text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8); }
 
 /* Cards Collected page: the neon banner with the four King cards on top, then rows of four, face down until collected */
 .cc-page p { margin: 0 0 4px; }
-.cc-page .ch-stage { margin-bottom: 14px; }
-.cc-page .ch-deck-hint { margin: 8px 0 0; }
 .cc-total { padding: 10px 14px; border-radius: 14px; background: rgba(201, 162, 39, 0.12); border: 1px solid rgba(201, 162, 39, 0.5); font-size: 15px; }
 .cc-total b { color: #f5d76e; font-size: 20px; }
 .cc-row { margin: 0 0 14px; }
