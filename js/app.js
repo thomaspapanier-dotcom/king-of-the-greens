@@ -3435,14 +3435,17 @@ function viewRules() {
     ${htpPic('tee-flip', 'The King flicks the blue tee up and it spins in the air between them.', ...HTP_WIDE)}
     <p>Picture a line straight down the middle between you. Whoever the tee’s <b>pointed tip</b> lands facing <b>putts first</b>. In Duos, the team it points at putts first. Lands right on the line? Flip it again.</p>
     ${htpPic('tee-points', 'Seen from above: the tee pointing to Player 1’s side means Player 1 putts first, pointing to Player 2’s side means Player 2 putts first, and lying right on the line means re-flip.', ...HTP_TALL)}
-    <p><b>Three players?</b> Stand in a triangle and picture three lines splitting the green into three slices. Whoever’s slice the tee points into putts first and steps away, and the other two flip again for who putts second. On a line? Flip it again.</p>
-    ${htpPic('tee-points-3p', 'Three players in a triangle with three dashed lines between them. The tee points into Player 3’s slice, so Player 3 putts first. A tee lying on a line is re-flipped.', ...HTP_TALL)}
+    <details class="htp-more">
+      <summary>How to determine order for 1v1v1 (three players)</summary>
+      <p>Stand in a triangle and picture three lines splitting the green into three slices. Whoever’s slice the tee points into putts first and steps away, and the other two flip again for who putts second. On a line? Flip it again.</p>
+      ${htpPic('tee-points-3p', 'Three players in a triangle with three dashed lines between them. The tee points into Player 3’s slice, so Player 3 putts first. A tee lying on a line is re-flipped.', ...HTP_TALL)}
+    </details>
 
     <h2>2 · Two markers</h2>
     <p>Every round has <b>2 markers</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. Head to Head: one each. Duos: one per team.</p>
     ${htpPic('markers', 'Two tees on the green: the yellow tee is Marker 1, Player 1’s or the Black Team’s marker. The blue tee is Marker 2, Player 2’s or the Red Team’s marker.', 1254, 1254)}
     <details class="htp-more">
-      <summary>How to determine order for 1v1v1 (three players)</summary>
+      <summary>Who sets the markers in 1v1v1 (three players)</summary>
       <p>Whoever is <b>furthest behind</b> doesn’t set a marker; the other two set one each. Everyone still putts at both. In Round 1 the tee flips settle it: the 2nd and 3rd putters set the markers, and the first putter leads off at the 2nd putter’s. Tied for last? Countback decides (the worse last round is further behind), and if it’s still level, whichever of them putts first.</p>
     </details>
     <p class="marker-note"><span class="marker-tees" aria-hidden="true">${MARKER_TEE('#f4c430', '#6b4e00')}${MARKER_TEE('#3d8bfd', '#0a2a5e')}</span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures and the diagrams, Marker 1 is a yellow tee and Marker 2 a blue tee.</span></p>
