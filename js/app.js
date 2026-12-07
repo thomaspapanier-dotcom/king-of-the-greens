@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, RANKED_BOOM_MS, fadeMenuSound, playDeals, playFlip, playHawk, playMenuSound, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, RANKED_BOOM_MS, fadeMenuSound, playDeals, playFlip, playHawk, playMenuSound, playOpening, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -40,7 +40,7 @@ function setPref(key, value) {
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
 const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
-const menuSoundOn = () => getPref('kog.fanfareSound', 'on') === 'on'; // the Conquests fanfare and the Ranked hit
+const menuSoundOn = () => getPref('kog.fanfareSound', 'on') === 'on'; // the opening sound, the Conquests fanfare and the Ranked hit
 
 
 const $app = document.getElementById('app');
@@ -3746,7 +3746,7 @@ function viewSettings() {
     <button class="btn wide" data-action="test-sound">Play the eagle call</button>
     <label class="switch-row">
       <input type="checkbox" id="fanfare-sound" data-pref="fanfareSound" ${menuSoundOn() ? 'checked' : ''}>
-      <span><b>Menu sounds</b><span class="muted small">A royal fanfare when you open Conquests, and a big hit when you open K.O.G. Ranked.</span></span>
+      <span><b>Menu sounds</b><span class="muted small">A dramatic sound as the app opens, a royal fanfare when you open Conquests, and a big hit when you open K.O.G. Ranked.</span></span>
     </label>
     <label class="switch-row">
       <input type="checkbox" id="deal-sound" data-pref="dealSound" ${dealSoundOn() ? 'checked' : ''}>
@@ -5450,6 +5450,8 @@ try {
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
     setTimeout(done, queen ? 5600 : 4200);
   }
+  // The opening sound, under the splash, fading out as you reach the home screen.
+  if (menuSoundOn()) playOpening();
 } catch {
   /* not available here */
 }
