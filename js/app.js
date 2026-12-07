@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, setMusicMuted, startMusic, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -39,6 +39,7 @@ function setPref(key, value) {
 // KOG is dark-only: it looks best that way, so there's no light mode or theme setting.
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
+const musicOn = () => getPref('kog.music', 'on') === 'on'; // the lofi in the background (the speaker button)
 const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
 
 
@@ -3936,6 +3937,9 @@ function render() {
   if (ui.view === 'rules') mountHowtoPics($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
+  // The speaker button sits just above a page's bottom bar, if it has one.
+  const dock = $app.querySelector('.dock');
+  document.documentElement.style.setProperty('--dock-h', dock ? `${dock.offsetHeight}px` : '');
 }
 
 // Home: the background picture shows bright at the top, then dims to the usual wash as you scroll down
@@ -5417,6 +5421,30 @@ document.addEventListener('error', (e) => {
   if (next !== src) img.src = next;
 }, true);
 
+/** A see-through speaker button in the bottom corner of every page: tap to stop the music at once, tap again for it
+ *  to come back. Remembered for next time. */
+function mountMusicButton() {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'music-btn';
+  const speaker = '<path d="M3.5 9.5h3.2L11.5 5.5v13l-4.8-4H3.5z" fill="currentColor" stroke="none"/>';
+  const paint = () => {
+    const on = musicOn();
+    btn.classList.toggle('off', !on);
+    btn.setAttribute('aria-label', on ? 'Mute the music' : 'Play the music');
+    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${speaker}${
+      on ? '<path d="M15 9a4.2 4.2 0 0 1 0 6"/><path d="M17.8 6.3a8 8 0 0 1 0 11.4"/>' : '<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>'}</svg>`;
+  };
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation(); // just the music: not a tap on the page under it
+    setPref('kog.music', musicOn() ? 'off' : 'on');
+    setMusicMuted(!musicOn());
+    paint();
+  });
+  paint();
+  document.body.append(btn);
+}
+
 // Offline support where the host allows service workers (not inside a claude.ai preview).
 try {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -5432,10 +5460,15 @@ try {
       // The logo picture, the same as on the home screen.
       splash.querySelector('.splash-title').outerHTML = logoImg('splash-title');
     }
-    const done = () => splash.remove();
+    // When it's gone, the lofi starts.
+    const done = () => {
+      splash.remove();
+      startMusic(!musicOn());
+    };
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
     setTimeout(done, queen ? 5600 : 4200);
-  }
+  } else startMusic(!musicOn());
+  mountMusicButton();
 } catch {
   /* not available here */
 }

@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so KOG works on the course with no signal.
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'kog-v263';
+const VERSION = 'kog-v264';
 const SHELL = [
   './',
   './index.html',
@@ -393,7 +393,9 @@ self.addEventListener('activate', (e) => {
 
 // Network first (so updates arrive when online), cache fallback when offline.
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/assets/music/')) return; // the songs stream straight from the network (too big to keep)
   e.respondWith(
     fetch(e.request)
       .then((res) => {

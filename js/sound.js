@@ -102,12 +102,131 @@ async function playClip(kind, rate = 1) {
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */
 export const playFlip = () => playClip('flip', 0.96 + Math.random() * 0.08);
 
+/* Background music: the lofi songs Tommy picked (Pixabay, free for commercial use), in a new random order each time
+   the app opens, quietly under everything else. Each song streams through one <audio> element, routed through the
+   sound system so its volume can be turned down on iPhones too (they ignore an element's own volume). */
+const MUSIC = [
+  'lofi-background-music', // dailyvibe
+  'lofi-restaurant', // Alex Morgan
+  'lofi-late-night-stacks', // Ornave
+  'lofi-study-rainy-night', // Alex Morgan
+  'lofi-vinyl-teapot', // Ornave
+  'lofi-coffee-shop', // Alex Morgan
+  'lofi-beat', // ZephiraMusic
+  'lofi-relaxing', // VelarioMusic
+  'lofi-midnight-club', // Alex Morgan
+  'lofi-sentimental-jazzy-love', // Sonican
+].map((n) => new URL(`../assets/music/${n}.mp3`, import.meta.url).href);
+const MUSIC_VOL = 0.2;
+let music = null; // { el, gain, order, at, misses, primed, loud }
+let musicWanted = false; // the opening screen is done
+let musicMuted = false;
+
+function musicVol(v, ramp = 0) {
+  if (!music) return;
+  if (!music.gain) {
+    music.el.volume = v;
+    return;
+  }
+  const g = music.gain.gain;
+  const t = ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(ramp ? g.value : v, t);
+  if (ramp) g.linearRampToValueAtTime(v, t + ramp);
+}
+
+function ensureMusic() {
+  if (music) return music;
+  const el = new Audio();
+  el.preload = 'auto';
+  const order = MUSIC.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  music = { el, gain: null, order, at: 0, misses: 0, primed: false, loud: false };
+  if (ctx && ctx.createMediaElementSource) {
+    try {
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      ctx.createMediaElementSource(el).connect(gain).connect(ctx.destination);
+      music.gain = gain;
+    } catch {
+      /* plain volume instead */
+    }
+  }
+  if (!music.gain) el.volume = 0;
+  el.addEventListener('ended', nextSong);
+  el.addEventListener('error', () => { if (++music.misses < MUSIC.length) nextSong(); }); // a song that won't load is skipped
+  el.addEventListener('playing', () => { music.misses = 0; });
+  el.src = MUSIC[order[0]];
+  return music;
+}
+
+function nextSong() {
+  music.at = (music.at + 1) % music.order.length;
+  music.el.src = MUSIC[music.order[music.at]];
+  if (musicWanted && !musicMuted && !document.hidden) music.el.play().catch(() => {});
+}
+
+function playMusic(fade) {
+  if (!musicWanted || musicMuted || document.hidden) return;
+  ensureMusic();
+  const loud = () => {
+    music.loud = true;
+    musicVol(MUSIC_VOL, fade);
+  };
+  if (!music.el.paused) { // already going (silently, if a tap let it start early): bring it up
+    if (!music.loud) loud();
+    return;
+  }
+  quietMusic();
+  music.el.play().then(() => { if (musicWanted && !musicMuted && !music.loud) loud(); }).catch(() => {});
+}
+
+function quietMusic() {
+  music.loud = false;
+  musicVol(0);
+}
+
+/** The opening screen is done: start the music (where sound isn't allowed yet, it starts at the first tap). */
+export function startMusic(muted) {
+  musicMuted = muted;
+  if (musicWanted) return;
+  musicWanted = true;
+  unlockAudio(); // starts it, fading in
+}
+
+/** The speaker button: off stops the music at once; on brings it back in where it left off. */
+export function setMusicMuted(muted) {
+  musicMuted = muted;
+  if (muted) {
+    if (music) {
+      quietMusic();
+      music.el.pause();
+    }
+    return;
+  }
+  unlockAudio();
+}
+
+// Leaving the app (another app, the lock screen) pauses the music; coming back picks it up again.
+document.addEventListener('visibilitychange', () => {
+  if (!music) return;
+  if (document.hidden) {
+    quietMusic();
+    music.el.pause();
+  } else playMusic(1);
+});
+
 /** Phones only allow sound after a tap, so unlock audio on the first tap anywhere. */
 export function unlockAudio() {
   try {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
+      // Our sounds mix with whatever else is playing (the player's own music keeps going) and follow the silent switch.
+      if (navigator.audioSession) navigator.audioSession.type = 'ambient';
       ctx = new AC();
       loadCall();
       loadDeal();
@@ -116,6 +235,16 @@ export function unlockAudio() {
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   } catch {
     ctx = null;
+    return;
+  }
+  // The music: start it if it's due, or (a tap before the opening screen ends) let this tap allow it to start later.
+  if (musicWanted) playMusic(2);
+  else if (!musicMuted && navigator.userActivation?.isActive !== false) {
+    const m = ensureMusic();
+    if (!m.primed) {
+      m.primed = true;
+      m.el.play().then(() => { if (!musicWanted || musicMuted) m.el.pause(); }).catch(() => { m.primed = false; });
+    }
   }
 }
 
