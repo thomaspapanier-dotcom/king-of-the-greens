@@ -536,7 +536,6 @@ function viewHome() {
         </button>
         <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
           <span class="choice-title">How to play</span>
-          <span class="choice-sub">The rounds, the scoring, the markers and the rare rules</span>
         </button>
         <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Conquests">
           <span class="sq-label">Conquests</span>
