@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { playClap, playDeals, playHawk, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, playClap, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -2870,7 +2870,8 @@ function startDeal(sweep = null) {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const base = sweep ? DEAL.sweep + 40 : DEAL.pause;
   ui.ccDeal = { at: performance.now(), base, sweep };
-  if (dealSoundOn()) playDeals(SUIT_ORDER.map((_, i) => base + i * DEAL.step));
+  // Each card's sound snaps just as that card settles on the felt.
+  if (dealSoundOn()) playDeals(SUIT_ORDER.map((_, i) => base + i * DEAL.step + DEAL.move - DEAL_SNAP_MS));
 }
 function tableStage() {
   const d = ui.ccDeal;
@@ -3745,7 +3746,7 @@ function viewSettings() {
     <button class="btn wide" data-action="test-sound">Play the eagle call</button>
     <label class="switch-row">
       <input type="checkbox" id="deal-sound" data-pref="dealSound" ${dealSoundOn() ? 'checked' : ''}>
-      <span><b>Card dealing</b><span class="muted small">The soft slide of each card onto the felt when you open Cards Collected.</span></span>
+      <span><b>Card sounds</b><span class="muted small">Each card dealt onto the felt when you open Cards Collected, and the flip when you turn a card over.</span></span>
     </label>
     <label class="switch-row">
       <input type="checkbox" id="clap-sound" data-pref="clapSound" ${clapSoundOn() ? 'checked' : ''}>
@@ -4209,6 +4210,7 @@ const actions = {
     else ui.ccPeek.delete(d.id);
     el.classList.toggle('peek', on);
     el.setAttribute('aria-pressed', String(on));
+    if (dealSoundOn()) playFlip();
   },
   'cc-open': (d) => {
     ui.ccOpen = d.id;
