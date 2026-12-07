@@ -17,8 +17,11 @@ const CLIPS = {
   // Opening Conquests: "Royal fanfare with a synth" (Pixabay / Freesound community, free for commercial use),
   // cut to its first 3.5 s. Its big hits land at 1.6 s and 2.0 s and the final chord at 2.4 s.
   fanfare: new URL('../assets/fanfare.mp3', import.meta.url),
+  // Opening K.O.G. Ranked: "Cinematic hit door" (Pixabay / soundreality, free for commercial use), cut to the 2.5 s
+  // from just before its hit, so it lands on the tap and rings out as the menu opens.
+  rankedHit: new URL('../assets/ranked-hit.mp3', import.meta.url),
 };
-let fanfareGain = null;
+let menuGain = null;
 const clipLoading = {};
 
 function loadCall() {
@@ -103,11 +106,12 @@ async function playClip(kind, rate = 1) {
   }
 }
 
-/** The Conquests fanfare, fading out over its last half second so the cut doesn't show. */
-export async function playFanfare() {
+/** A menu's opening sound ('fanfare' for Conquests, 'rankedHit' for Ranked), fading out over its last `fade` seconds
+ *  so the cut doesn't show. */
+export async function playMenuSound(kind, fade = 0.5) {
   unlockAudio();
   if (!ctx) return;
-  const buf = await loadClip('fanfare');
+  const buf = await loadClip(kind);
   if (!buf) return;
   try {
     const src = ctx.createBufferSource();
@@ -116,24 +120,24 @@ export async function playFanfare() {
     const t0 = ctx.currentTime;
     const end = t0 + buf.duration;
     gain.gain.setValueAtTime(0.9, t0);
-    gain.gain.setValueAtTime(0.9, end - 0.5);
+    gain.gain.setValueAtTime(0.9, end - fade);
     gain.gain.linearRampToValueAtTime(0.0001, end);
     src.connect(gain).connect(ctx.destination);
     src.start(t0);
-    fanfareGain = gain;
+    menuGain = gain;
   } catch {
     /* no sound */
   }
 }
-/** Skipped the Conquests opening: let the fanfare die away quickly. */
-export function fadeFanfare() {
-  if (!ctx || !fanfareGain) return;
-  const g = fanfareGain.gain;
+/** Skipped a menu's opening: let its sound die away quickly. */
+export function fadeMenuSound() {
+  if (!ctx || !menuGain) return;
+  const g = menuGain.gain;
   const t = ctx.currentTime;
   g.cancelScheduledValues(t);
   g.setValueAtTime(g.value, t);
   g.linearRampToValueAtTime(0.0001, t + 0.3);
-  fanfareGain = null;
+  menuGain = null;
 }
 
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */
