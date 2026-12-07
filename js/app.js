@@ -529,6 +529,7 @@ function viewHome() {
           <span class="try-pill" aria-hidden="true">▶ Play now · Beta</span>
           <span class="choice-title">K.O.G. Casual</span>
         </button>
+        <div class="suit-bar" aria-hidden="true"></div>
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards" aria-description="Press and hold to see the whole board">
           <span class="lb-hold" aria-hidden="true">Hold to see full board</span>
           <span class="lb-title"><span class="lb-ink lb-glow" aria-hidden="true">Leaderboards</span><span class="lb-ink lb-front">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
