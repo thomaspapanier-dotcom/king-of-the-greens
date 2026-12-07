@@ -498,9 +498,11 @@ function viewHome() {
   }
   return `<main class="page home">
     <div class="hero hero-open">
-      ${logoImg('hero-logo')}
-      ${SUIT_RULE}
-      <p class="hero-irl">A real-life putting game for 1–4 players</p>
+      <div class="hero-brand">
+        ${logoImg('hero-logo')}
+        ${SUIT_RULE}
+        <p class="hero-irl">A real-life putting game for 1–4 players</p>
+      </div>
     </div>
     ${irlOn() ? `<section class="irl-card" aria-label="How King of the Greens is played">
       <button class="irl-x" data-action="irl-x" aria-label="Hide this box" aria-expanded="${!!ui.irlAsk}">×</button>
