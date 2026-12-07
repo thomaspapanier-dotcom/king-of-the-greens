@@ -2630,7 +2630,6 @@ body.fbd-lock { overflow: hidden; }
 .fbd-chip .fbd-suit.red { color: #ff7a6e; }
 .fbd-chip.on .fbd-suit.red { color: #b3121f; }
 /* The suit flag icon reads better a touch bigger than the line icons. */
-.irl-ico .golf-flag { width: 30px; height: 30px; }
 .king-crown .golf-flag { width: 36px; height: 36px; }
 .callout > .golf-flag { width: 30px; height: 30px; }
 .mk-btn .golf-flag { width: 1.4em; height: 1.4em; vertical-align: -0.35em; }

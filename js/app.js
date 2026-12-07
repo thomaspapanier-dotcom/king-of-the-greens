@@ -86,6 +86,7 @@ const ICON = {
   clock: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 9v4l3 2M9 2.5h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   flag: golfFlag(), // the suit flag (ivory); ICON.flagDark is the black one
   flagDark: golfFlag({ dark: true }),
+  flagPlain: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 3.5l11 3.8L7 11.2z" fill="currentColor"/><ellipse cx="6" cy="21" rx="4" ry="1.2" fill="currentColor" opacity=".5"/></svg>', // the simple line flag (the "In person" box keeps it)
   target: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>',
   chevron: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
 };
@@ -503,7 +504,7 @@ function viewHome() {
       </div>` : ''}
       <div class="irl-head"><span class="irl-pill">In person</span><span class="irl-line">Played on a real practice green, not on your phone</span></div>
       <ol class="irl-steps">
-        <li><span class="irl-ico">${ICON.flag}</span><b>Meet at a practice green</b><span>Any course’s putting green, before your tee time</span></li>
+        <li><span class="irl-ico">${ICON.flagPlain}</span><b>Meet at a practice green</b><span>Any course’s putting green, before your tee time</span></li>
         <li><span class="irl-ico">${IRL_PUTTER}</span><b>Putt for real</b><span>Your own putter and golf balls, real holes, real pressure</span></li>
         <li><span class="irl-ico">${IRL_PHONE}</span><b>The app keeps score</b><span>One phone tracks every putt, the rounds and who’s King</span></li>
       </ol>
@@ -3394,9 +3395,31 @@ function viewHistory() {
 
 /** A How to play picture (assets/howto). The words are part of the picture, so it shows full width. */
 function htpPic(name, alt, w, h) {
-  return `<figure class="htp-pic"><img src="assets/howto/${name}.webp" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async" draggable="false"></figure>`;
+  return `<figure class="htp-pic"><img src="assets/howto/${name}.webp" data-pic="${name}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async" draggable="false"></figure>`;
 }
 const HTP_WIDE = [1536, 1024];
+// The claude.ai preview copy has no room for the picture files and blocks pictures from other sites, so
+// when one fails it comes from js/howto-pics.js instead (one file, loaded only then). Still failing: hide it.
+let howtoPack = null;
+function mountHowtoPics(root) {
+  root.querySelectorAll('.htp-pic img').forEach((img) => {
+    const hide = () => img.closest('.htp-pic')?.remove();
+    const fallback = async () => {
+      try {
+        howtoPack ||= import('./howto-pics.js');
+        const uri = (await howtoPack).HOWTO_PICS[img.dataset.pic];
+        if (uri) {
+          img.addEventListener('error', hide, { once: true });
+          img.src = uri;
+          return;
+        }
+      } catch { /* no pack: fall through */ }
+      hide();
+    };
+    if (img.complete && !img.naturalWidth) fallback();
+    else img.addEventListener('error', fallback, { once: true });
+  });
+}
 const HTP_TALL = [1024, 1536];
 
 function viewRules() {
@@ -3730,14 +3753,7 @@ function render() {
     (ui.playerOpen && ui.ranksChart ? ranksChartHtml() : '') +
     (ui.winBalls ? winBallsHtml() : '');
   if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
-  // The preview copy on claude.ai has no room for the How to play pictures: hide any that can't load.
-  if (ui.view === 'rules') {
-    $app.querySelectorAll('.htp-pic img').forEach((img) => {
-      const hide = () => img.closest('.htp-pic').remove();
-      if (img.complete && !img.naturalWidth) hide();
-      else img.addEventListener('error', hide, { once: true });
-    });
-  }
+  if (ui.view === 'rules') mountHowtoPics($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
 }
