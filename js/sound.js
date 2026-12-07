@@ -11,11 +11,8 @@ const DEAL_URL = new URL('../assets/card-deal.mp3', import.meta.url);
 export const DEAL_SNAP_MS = 70;
 let dealBuf = null;
 let dealLoading = null;
-// Tommy's clips, as given: claps when a set is submitted (one at -1 or better, the other at Even), and the
-// flip of a card in Cards Collected.
+// Tommy's clip, as given: the flip of a card in Cards Collected.
 const CLIPS = {
-  under: new URL('../assets/clap.mp3', import.meta.url),
-  even: new URL('../assets/clap-even.mp3', import.meta.url),
   flip: new URL('../assets/card-flip.mp3', import.meta.url),
 };
 const clipLoading = {};
@@ -101,9 +98,6 @@ async function playClip(kind, rate = 1) {
     /* no sound */
   }
 }
-
-/** A clap for a submitted set: kind 'under' (-1 or better) or 'even'. */
-export const playClap = (kind) => playClip(kind);
 
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */
 export const playFlip = () => playClip('flip', 0.96 + Math.random() * 0.08);

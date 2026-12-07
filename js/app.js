@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, playClap, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -40,7 +40,6 @@ function setPref(key, value) {
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
 const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
-const clapSoundOn = () => getPref('kog.clapSound', 'on') === 'on';
 
 
 const $app = document.getElementById('app');
@@ -3748,10 +3747,7 @@ function viewSettings() {
       <input type="checkbox" id="deal-sound" data-pref="dealSound" ${dealSoundOn() ? 'checked' : ''}>
       <span><b>Card sounds</b><span class="muted small">Each card dealt onto the felt when you open Cards Collected, and the flip when you turn a card over.</span></span>
     </label>
-    <label class="switch-row">
-      <input type="checkbox" id="clap-sound" data-pref="clapSound" ${clapSoundOn() ? 'checked' : ''}>
-      <span><b>Applause</b><span class="muted small">Plays when you submit a set you finished at Even or better (a different clap for -1 or better).</span></span>
-    </label>
+
     <section class="card soon">
       <div class="eyebrow">Coming next</div>
       <p class="small">Sign in with Google, Apple or your phone number, a profile picture that follows you, and friends from your contacts.</p>
@@ -4322,11 +4318,7 @@ const actions = {
     if (d.follow) window.scrollTo(0, 0);
   },
   'submit-set': () => {
-    const { g, idx, def, pid } = currentStage();
-    // Applause for the set just submitted: one clap at -1 or better, another at Even.
-    const e = g.stages[idx].entries[pid]?.[ui.turnK];
-    const score = e ? R.setScore(e, R.ballTypes(def, e.balls.length)) : null;
-    if (score !== null && score <= 0 && clapSoundOn()) playClap(score < 0 ? 'under' : 'even');
+    const { idx, pid } = currentStage();
     dispatch({ type: 'submit', stage: idx, pid, k: ui.turnK });
     ui.turnSel = null;
     toast('Submitted');
@@ -5175,10 +5167,6 @@ document.addEventListener('change', async (e) => {
   }
   if (t.dataset.pref === 'dealSound') {
     setPref('kog.dealSound', t.checked ? 'on' : 'off');
-    return;
-  }
-  if (t.dataset.pref === 'clapSound') {
-    setPref('kog.clapSound', t.checked ? 'on' : 'off');
     return;
   }
   if (t.dataset.accountPhoto && t.files && t.files[0]) {
