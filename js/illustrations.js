@@ -14,13 +14,17 @@ const PLAYERS = [
 ];
 const BAND = { S: '#74c0fc', M: '#ffd43b', L: '#ff6b5b' };
 
-/** The marker: a small yellow X (a thin dark edge keeps it readable on the grass), so it never looks like a ball. */
-function markerShape(size = 13) {
-  const h = size * 0.36;
-  const w = Math.max(2.2, size * 0.24);
-  const x = `M${-h} ${-h} L${h} ${h} M${h} ${-h} L${-h} ${h}`;
-  return `<path d="${x}" stroke="#6b4e00" stroke-width="${w + 1.6}" stroke-linecap="round" fill="none"/>
-    <path d="${x}" stroke="#f4c430" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+/**
+ * The marker: a small golf tee standing in the green, seen from the side, centered on 0,0 (about 8 x 13 at s = 1).
+ * Yellow (y) is Marker 1, Player 1's; blue (b) is Marker 2, Player 2's, like the How to play pictures.
+ */
+const TEE_TONES = { y: ['#f4c430', '#6b4e00', '#fff1b0'], b: ['#3d8bfd', '#0a2a5e', '#c4dcff'] };
+function teeMarker(tone = 'y', s = 1) {
+  const [fill, edge, rim] = TEE_TONES[tone];
+  return `<g transform="scale(${s})">
+    <path d="M-3.6 -5.4 L3.6 -5.4 L1.1 -2.4 L0.95 3.7 L0 5.9 L-0.95 3.7 L-1.1 -2.4 Z" fill="${fill}" stroke="${edge}" stroke-width=".9" stroke-linejoin="round"/>
+    <ellipse cy="-5.4" rx="3.6" ry="1.05" fill="${rim}" stroke="${edge}" stroke-width=".7"/>
+  </g>`;
 }
 const tr = (x, y) => `transform: translate(${x}px, ${y}px)`;
 
@@ -33,13 +37,18 @@ function defs(p) {
   </defs>`;
 }
 
-/** A hole with its flag: the KOG suit flag, ivory or black (dark). */
-function hole(x, y, key = '', dark = false) {
+/** The small red pennant, kept on the distance-rings diagram where the suit flag is too small to read. */
+const PLAIN_FLAG = `<line x1="0" y1="0" x2="0" y2="-27" stroke="#f8f9fa" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M0 -27 L16 -22 L0 -17 Z" fill="#e5383b"/>
+    <path d="M0 -27 L16 -22 L8 -21.5 L0 -21 Z" fill="#ff6b6b" opacity=".6"/>`;
+
+/** A hole with its flag: the KOG suit flag, ivory or black (dark), or the plain red pennant. */
+function hole(x, y, key = '', dark = false, plain = false) {
   return `<g class="hole" ${key ? `data-k="${key}"` : ''} style="${tr(x, y)}">
     <circle class="hole-glow" r="11" fill="none" stroke="#ffe066" stroke-width="2.5"/>
     <circle r="4.4" fill="url(#cup)"/>
     <circle r="4.4" fill="none" stroke="#f1f8f1" stroke-opacity=".55" stroke-width="1"/>
-    ${golfFlagIn({ dark, x: 0, top: -27, bottom: 0 })}
+    ${plain ? PLAIN_FLAG : golfFlagIn({ dark, x: 0, top: -27, bottom: 0 })}
   </g>`;
 }
 
@@ -461,35 +470,83 @@ function annulus(r1, r2) {
   return `M${C - r2} ${C} a${r2} ${r2} 0 1 0 ${2 * r2} 0 a${r2} ${r2} 0 1 0 ${-2 * r2} 0 Z M${C - r1} ${C} a${r1} ${r1} 0 1 0 ${2 * r1} 0 a${r1} ${r1} 0 1 0 ${-2 * r1} 0 Z`;
 }
 
-/** Marker coin with its set of balls: two birdie balls (white) and the par ball (red). */
+/**
+ * A marker tee with its set of balls: two birdie balls (white) and the par ball (red). The tee and each ball
+ * are placed on their own (applyRings), so the set follows the curve of its ring and stays inside it.
+ */
 function markerSet(key, n) {
-  return `<g class="mv marker hidden" data-k="${key}" style="${tr(C, C)}">
-    <line class="putt-line" x1="0" y1="0" x2="0" y2="0"/>
-    ${markerShape(13)}
-    <g transform="translate(11 -4)">${ball('#ffffff', 3.2)}</g>
-    <g transform="translate(11 5)">${ball('#ffffff', 3.2)}</g>
-    <g transform="translate(18 0.5)">${ball('#e03131', 3.2)}</g>
-    <g class="num" transform="translate(-10 -10)"><circle r="6.5" fill="#15211a" stroke="#fff" stroke-width="1.1"/><text y="3.2" text-anchor="middle">${n}</text></g>
+  const balls = ['#ffffff', '#ffffff', '#e03131'].map((c, i) => `<g data-ball="${i}" style="${tr(C, C)}">${ball(c, 3.2)}</g>`).join('');
+  return `<g class="marker fade hidden" data-k="${key}">
+    <line class="putt-line" x1="${C}" y1="${C}" x2="${C}" y2="${C}"/>
+    ${balls}
+    <g data-tee style="${tr(C, C)}"><g data-tone="y">${teeMarker('y')}</g><g data-tone="b">${teeMarker('b')}</g></g>
+    <g class="num" style="${tr(C, C)}"><circle r="6.5" fill="#15211a" stroke="#fff" stroke-width="1.1"/><text y="3.2" text-anchor="middle">${n}</text></g>
   </g>`;
 }
+
+/**
+ * A cream label with a line to a tee, like the labels in the How to play pictures. lines: one array per line
+ * of [text, cls] parts (cls p1: Player 1 in black, p2: Player 2 in red).
+ */
+function callout({ x, y, w, lines }, [tx, ty]) {
+  const h = lines.length * 13 + 9;
+  const bx = Math.min(Math.max(tx, x + 8), x + w - 8);
+  const by = Math.min(Math.max(ty, y), y + h);
+  const len = Math.hypot(tx - bx, ty - by);
+  const k = len > 11 ? (len - 11) / len : 0; // stop just short of the tee
+  const text = lines.map((parts, i) => `<tspan x="${x + 7}" y="${y + 16 + i * 13}">${parts.map(([t, cls]) => (cls ? `<tspan class="${cls}">${t}</tspan>` : t)).join('')}</tspan>`).join('');
+  return `<line class="callout-line" x1="${bx}" y1="${by}" x2="${(bx + (tx - bx) * k).toFixed(1)}" y2="${(by + (ty - by) * k).toFixed(1)}"/>
+    <circle class="callout-dot" cx="${(bx + (tx - bx) * k).toFixed(1)}" cy="${(by + (ty - by) * k).toFixed(1)}" r="1.8"/>
+    <g class="callout"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7"/><text>${text}</text></g>`;
+}
+const P1 = ['Player 1', 'p1'];
+const P2 = ['Player 2', 'p2'];
 
 /** A distance name in its ring color: Short (blue), Medium (orange), Long (red). */
 export const dn = (k, text = DISTANCES[k].name) => `<span class="d-${k}">${text}</span>`;
 
+// Each marker: its ring (d), the angle around the hole (a, degrees, 0 = right, 90 = down), the tee's distance
+// in feet (r, default the middle of the ring), the balls' distance (br, default r), which way the balls run
+// (dir, 1 = clockwise) and the tee's color (tone: y yellow, b blue; default yellow for the first, blue for the second).
+// A tee is about 15 px tall and wide at most, so its center sits at least 0.75 ft inside each edge of its ring.
 const RING_PRESETS = {
-  S: { label: dn('S'), show: ['S'], markers: [['S', 125]], text: `${dn('S')} putts: 3–5 ft from the hole. Put your marker anywhere in the shaded ring.`, dims: 'S' },
-  M: { label: dn('M'), show: ['M'], markers: [['M', 205]], text: `${dn('M')} putts: 6–9 ft from the hole.`, dims: 'M' },
-  L: { label: dn('L'), show: ['L'], markers: [['L', 320]], text: `${dn('L')} putts: 10–15 ft from the hole.`, dims: 'L' },
+  S: {
+    label: dn('S'), show: ['S'], dims: 'S',
+    markers: [{ d: 'S', a: -140, r: 3.75, br: 3.6, dir: -1 }, { d: 'S', a: 58, r: 4.25, br: 4.4 }],
+    callouts: [
+      { to: 0, x: 8, y: 12, w: 140, lines: [[P1, [' chose to place']], [['their tee here (~3 ft)']], [['for the short round.']]] },
+      { to: 1, x: 190, y: 262, w: 140, lines: [[P2, [' chose to place']], [['their tee here (~5 ft)']], [['for the short round.']]] },
+    ],
+    text: `${dn('S')} putts: 3–5 ft from the hole. Put your marker anywhere in the shaded ring.<span class="fig-note">*Notice how the marker is placed at the appropriate distance for the corresponding round.</span>`,
+  },
+  M: {
+    label: dn('M'), show: ['M'], dims: 'M',
+    markers: [{ d: 'M', a: -150, r: 7.1, dir: -1 }, { d: 'M', a: 50, r: 8.1 }],
+    callouts: [
+      { to: 0, x: 10, y: 22, w: 92, lines: [[[`${P1[0]}’s`, 'p1'], [' tee']]] },
+      { to: 1, x: 236, y: 296, w: 94, lines: [[[`${P2[0]}’s`, 'p2'], [' tee']]] },
+    ],
+    text: `${dn('M')} putts: 6–9 ft from the hole.`,
+  },
+  L: {
+    label: dn('L'), show: ['L'], dims: 'L',
+    markers: [{ d: 'L', a: -135, r: 11.8, dir: -1 }, { d: 'L', a: 40, r: 13.2 }],
+    callouts: [
+      { to: 0, x: 6, y: 6, w: 92, lines: [[[`${P1[0]}’s`, 'p1'], [' tee']]] },
+      { to: 1, x: 240, y: 312, w: 94, lines: [[[`${P2[0]}’s`, 'p2'], [' tee']]] },
+    ],
+    text: `${dn('L')} putts: 10–15 ft from the hole.`,
+  },
   round: {
     label: 'Remix round',
     show: ['S', 'M', 'L'],
-    markers: [['S', 125], ['M', 205], ['L', 320]],
+    markers: [{ d: 'S', a: 125, tone: 'y' }, { d: 'M', a: 205, tone: 'y' }, { d: 'L', a: 320, tone: 'y' }],
     text: `A Remix round (coming soon): one marker in each ring. Everyone putts ${dn('S')}, then ${dn('M')}, then ${dn('L')}.`,
   },
   // Standard's rounds: two markers, all at one distance.
-  xS: { label: `${dn('S')} round`, show: ['S'], markers: [['S', 130], ['S', 310]], text: `${dn('S')} round: 2 markers, 3–5 ft. Round 1.`, short: `2 markers, ${dn('S')}, 3–5 ft from the hole.` },
-  xM: { label: `${dn('M')} round`, show: ['M'], markers: [['M', 40], ['M', 205]], text: `${dn('M')} round: 2 markers, 6–9 ft. Round 2.`, short: `2 markers, ${dn('M')}, 6–9 ft from the hole.` },
-  xL: { label: `${dn('L')} round`, show: ['L'], markers: [['L', 155], ['L', 320]], text: `${dn('L')} round: 2 markers, 10–15 ft. Round 3.`, short: `2 markers, ${dn('L')}, 10–15 ft from the hole.` },
+  xS: { label: `${dn('S')} round`, show: ['S'], markers: [{ d: 'S', a: 130 }, { d: 'S', a: 310 }], text: `${dn('S')} round: 2 markers, 3–5 ft. Round 1.`, short: `2 markers, ${dn('S')}, 3–5 ft from the hole.` },
+  xM: { label: `${dn('M')} round`, show: ['M'], markers: [{ d: 'M', a: 40 }, { d: 'M', a: 205 }], text: `${dn('M')} round: 2 markers, 6–9 ft. Round 2.`, short: `2 markers, ${dn('M')}, 6–9 ft from the hole.` },
+  xL: { label: `${dn('L')} round`, show: ['L'], markers: [{ d: 'L', a: 155 }, { d: 'L', a: 320 }], text: `${dn('L')} round: 2 markers, 10–15 ft. Round 3.`, short: `2 markers, ${dn('L')}, 10–15 ft from the hole.` },
 };
 
 function ringsSvg(p) {
@@ -528,8 +585,9 @@ function ringsSvg(p) {
     ${bands}
     ${dims}
     ${Object.keys(DISTANCES).map((d) => `<text class="ghost-dist fade hidden" data-k="ghost-${d}" x="16" y="326">${DISTANCES[d].range}</text>`).join('')}
+    ${hole(C, C, '', false, true).replace('url(#cup)', `url(#${p}-cup)`)}
     ${markerSet('mk-0', 1)}${markerSet('mk-1', 2)}${markerSet('mk-2', 3)}
-    ${hole(C, C, '', true).replace('url(#cup)', `url(#${p}-cup)`)}
+    <g class="callouts" data-k="callouts"></g>
   </svg>`;
 }
 
@@ -544,18 +602,33 @@ function applyRings(fig) {
     // Faint distance watermark for single-distance views (not Full round).
     show(el(`ghost-${d}`), preset.show.length === 1 && preset.show[0] === d);
   }
+  const tees = [];
   [0, 1, 2].forEach((n) => {
     const m = el(`mk-${n}`);
     const spec = preset.markers[n];
     show(m, Boolean(spec));
-    m.querySelector('.num').style.display = preset.markers.length > 1 ? '' : 'none';
     if (!spec) return;
-    const [x, y] = polar(spec[1], mid(spec[0]));
-    place(m, x, y);
+    const { d, a, dir = 1, tone = n === 1 ? 'b' : 'y' } = spec;
+    const r = spec.r ? spec.r * PX_PER_FT : mid(d);
+    const br = spec.br ? spec.br * PX_PER_FT : r;
+    const [x, y] = polar(a, r);
+    tees.push([x, y]);
+    place(m.querySelector('[data-tee]'), x, y);
+    m.querySelectorAll('[data-tone]').forEach((t) => t.setAttribute('display', t.dataset.tone === tone ? 'inline' : 'none'));
+    // The balls run along the ring from the tee: 9 px to the first, then 7.5 px apart.
+    m.querySelectorAll('[data-ball]').forEach((b) => {
+      const arc = 9 + 7.5 * Number(b.dataset.ball);
+      place(b, ...polar(a + (dir * arc * 180) / (Math.PI * br), br));
+    });
+    // Numbers only when the colors can't tell the markers apart (three markers).
+    const num = m.querySelector('.num');
+    num.style.display = preset.markers.length > 2 ? '' : 'none';
+    place(num, x - 10, y - 10);
     const line = m.querySelector('.putt-line');
-    line.setAttribute('x2', String(C - x));
-    line.setAttribute('y2', String(C - y));
+    line.setAttribute('x2', x.toFixed(1));
+    line.setAttribute('y2', y.toFixed(1));
   });
+  el('callouts').innerHTML = (preset.callouts || []).map((c) => callout(c, tees[c.to])).join('');
   fig.querySelectorAll('[data-fig-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.figTab === ringState[fig.dataset.fig])));
   const text = fig.querySelector('.fig-text');
   if (text.dataset.preset !== ringState[fig.dataset.fig]) {
@@ -586,7 +659,7 @@ function setFigure() {
       ${defs(p)}
       <rect width="340" height="130" rx="16" fill="url(#${p}-mow)"/>
       <line class="putt-line long" x1="124" y1="62" x2="292" y2="62"/>
-      <g transform="translate(36 62)">${markerShape(18)}</g>
+      <g transform="translate(36 60)">${teeMarker('y', 1.6)}</g>
       <text class="lbl" x="36" y="88" text-anchor="middle">Marker</text>
       <g transform="translate(72 62)">${ball('#ffffff', 5.5)}</g>
       <g transform="translate(90 62)">${ball('#ffffff', 5.5)}</g>

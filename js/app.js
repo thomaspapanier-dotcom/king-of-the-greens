@@ -3421,6 +3421,8 @@ function mountHowtoPics(root) {
   });
 }
 const HTP_TALL = [1024, 1536];
+/** A small standing golf tee, the marker in the How to play diagrams. */
+const MARKER_TEE = (fill, edge) => `<svg viewBox="-5 -7.5 10 14" width="13" height="19"><path d="M-3.6 -5.4 L3.6 -5.4 L1.1 -2.4 L0.95 3.7 L0 5.9 L-0.95 3.7 L-1.1 -2.4 Z" fill="${fill}" stroke="${edge}" stroke-width=".9" stroke-linejoin="round"/><ellipse cy="-5.4" rx="3.6" ry="1.05" fill="${fill}" stroke="${edge}" stroke-width=".7"/></svg>`;
 
 function viewRules() {
   const fig = figures();
@@ -3439,11 +3441,19 @@ function viewRules() {
     <h2>2 · Two markers</h2>
     <p>Every round has <b>2 markers</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. Head to Head: one each. Duos: one per team.</p>
     ${htpPic('markers', 'Two tees on the green: the yellow tee is Marker 1, Player 1’s or the Black Team’s marker. The blue tee is Marker 2, Player 2’s or the Red Team’s marker.', 1254, 1254)}
-    <p><b>Three players?</b> Whoever is <b>furthest behind</b> doesn’t set a marker; the other two set one each. Everyone still putts at both. In Round 1 the tee flips settle it: the 2nd and 3rd putters set the markers, and the first putter leads off at the 2nd putter’s. Tied for last? Countback decides (the worse last round is further behind), and if it’s still level, whichever of them putts first.</p>
-    <p class="marker-note"><span class="marker-x" aria-hidden="true"></span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures Marker 1 is a yellow tee and Marker 2 a blue tee. In the diagrams a marker is a small yellow <b>X</b>.</span></p>
-    <p>The ranges are a rough estimate, so you don’t need to measure. Want to be exact, or can’t agree on a marker’s distance? <b>Use your putter as a yardstick:</b> a standard putter is just under 3 ft, so two putters laid end to end from the hole, plus a few inches, make 6 ft.</p>
-    ${htpPic('putter-measure', 'The King kneels and lays his putter on the green from the edge of the hole. A ruler beside it shows the putter is just under 3 feet.', ...HTP_WIDE)}
-    ${htpPic('two-putters', 'The King and the Queen lay two putters end to end from the hole. Together they fall a few inches short of 6 feet.', ...HTP_WIDE)}
+    <details class="htp-more">
+      <summary>How to determine order for 1v1v1 (three players)</summary>
+      <p>Whoever is <b>furthest behind</b> doesn’t set a marker; the other two set one each. Everyone still putts at both. In Round 1 the tee flips settle it: the 2nd and 3rd putters set the markers, and the first putter leads off at the 2nd putter’s. Tied for last? Countback decides (the worse last round is further behind), and if it’s still level, whichever of them putts first.</p>
+    </details>
+    <p class="marker-note"><span class="marker-tees" aria-hidden="true">${MARKER_TEE('#f4c430', '#6b4e00')}${MARKER_TEE('#3d8bfd', '#0a2a5e')}</span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures and the diagrams, Marker 1 is a yellow tee and Marker 2 a blue tee.</span></p>
+    <p class="htp-key">Each round has a <b>closest</b> and a <b>furthest</b> spot a marker can go. There’s no need to measure: eyeball it and trust your judgment. K.O.G. is built this way on purpose, to respect your time and keep the game moving.</p>
+    <details class="htp-more">
+      <summary>For more accuracy on marker placement distances</summary>
+      <p class="htp-dev">(A way to measure distances right in the app is in development.)</p>
+      <p>For the sweats, or when you and your opponent can’t agree on a marker’s distance: <b>use your putter as a yardstick.</b> A standard putter is just under 3 ft, so two putters laid end to end from the hole, plus a few inches, make 6 ft.</p>
+      ${htpPic('putter-measure', 'The King kneels and lays his putter on the green from the edge of the hole. A ruler beside it shows the putter is just under 3 feet.', ...HTP_WIDE)}
+      ${htpPic('two-putters', 'The King and the Queen lay two putters end to end from the hole. Together they fall a few inches short of 6 feet.', ...HTP_WIDE)}
+    </details>
     <p>All the markers go around <b>the same hole</b>, and it can be any hole on the practice green. After each round, the <b>leader</b> (lowest total) may move play to a different hole before the next flip. Tied for the lead? Stay at the same hole.</p>
     ${htpPic('markers-set', 'A practice green with several holes. Around the chosen hole for the Medium round, Player 1’s yellow tee sits about 9 feet away and Player 2’s blue tee about 6 feet away.', ...HTP_TALL)}
     ${fig.markers}
