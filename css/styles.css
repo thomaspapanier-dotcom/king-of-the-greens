@@ -2172,9 +2172,8 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .art-pop-dust { position: absolute; pointer-events: none; }
 .art-pop-words { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
 .art-shade.out, .art-pop.out { opacity: 0; }
-/* Conquests: 3.5 s in time with its fanfare (assets/fanfare.mp3). Once the picture has grown (0.55 s) it pushes slowly
-   up the path toward the castle, flaring gold on the music's two big hits (1.6 s, 2.0 s) and glowing through the final
-   chord (2.4 s) until the menu opens. */
+/* Conquests: a 3.5 s opening. Once the picture has grown (0.55 s) it pushes slowly up the path toward the castle,
+   flaring gold twice (1.6 s, 2.0 s) and glowing from 2.4 s until the menu opens. */
 .art-pop.epic .art-pop-img { overflow: hidden; animation: conquest-hits 3.5s linear both; }
 .art-pop.epic .art-pop-img::before { content: ""; position: absolute; inset: 0; background: inherit; border-radius: inherit;
   transform-origin: 72% 30%; animation: conquest-push 2.95s cubic-bezier(0.3, 0, 0.4, 1) 0.55s both; }

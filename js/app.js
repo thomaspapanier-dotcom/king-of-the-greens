@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, RANKED_BOOM_MS, fadeMenuSound, playDeals, playFlip, playHawk, playMenuSound, playOpening, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -40,7 +40,6 @@ function setPref(key, value) {
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
 const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
-const menuSoundOn = () => getPref('kog.fanfareSound', 'on') === 'on'; // the opening sound, the Conquests fanfare and the Ranked hit
 
 
 const $app = document.getElementById('app');
@@ -3745,10 +3744,6 @@ function viewSettings() {
     </label>
     <button class="btn wide" data-action="test-sound">Play the eagle call</button>
     <label class="switch-row">
-      <input type="checkbox" id="fanfare-sound" data-pref="fanfareSound" ${menuSoundOn() ? 'checked' : ''}>
-      <span><b>Menu sounds</b><span class="muted small">A dramatic sound as the app opens, a royal fanfare when you open Conquests, and a big hit when you open K.O.G. Ranked.</span></span>
-    </label>
-    <label class="switch-row">
       <input type="checkbox" id="deal-sound" data-pref="dealSound" ${dealSoundOn() ? 'checked' : ''}>
       <span><b>Card sounds</b><span class="muted small">Each card dealt onto the felt when you open Cards Collected, and the flip when you turn a card over.</span></span>
     </label>
@@ -4888,25 +4883,20 @@ document.addEventListener('click', (e) => {
   unlockAudio(); // phones only allow sound after a tap
   if (peekJustClosed) return;
   if (swallowClick()) return; // the lift after holding the Leaderboards box (its full board is open)
-  if (reveal) { // a tap during the pause skips it
-    if (reveal.sound) fadeMenuSound();
-    return finishReveal();
-  }
+  if (reveal) return finishReveal(); // a tap during the pause skips it
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const fn = actions[el.dataset.action];
   if (!fn) return;
   // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice, .home .rules-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // Conquests: a royal fanfare, and the picture's opening runs 3.5 s in time with it (see .art-pop.epic).
-    // K.O.G. Ranked: its words hold 0.3 s longer, then blow away right as a big cinematic hit booms; the opening runs
-    // 0.3 s longer too (2.8 s) so the hit rings out until the menu opens.
+    // Conquests: a longer, grander opening, 3.5 s (see .art-pop.epic).
+    // K.O.G. Ranked: its words hold on the picture 0.3 s longer before they blow away, and the opening runs 0.3 s
+    // longer too (2.8 s).
     const epic = el.matches('.home .challenges-choice');
     const ranked = el.matches('.home .art-ranked');
-    const sound = epic ? 'fanfare' : ranked ? 'rankedHit' : null;
     const dustAt = ranked ? performance.now() + DUST_WAIT + 300 : null;
-    if (sound && menuSoundOn()) playMenuSound(sound, epic ? 0.5 : 0.4, ranked ? dustAt - RANKED_BOOM_MS : undefined);
-    reveal = { el, epic, sound, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 3500 : ranked ? 2800 : 2500), pop: popArt(el, dustAt) };
+    reveal = { el, epic, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 3500 : ranked ? 2800 : 2500), pop: popArt(el, dustAt) };
     if (epic) reveal.pop.forEach((n) => n.classList.contains('art-pop') && n.classList.add('epic'));
     return;
   }
@@ -5185,10 +5175,6 @@ document.addEventListener('change', async (e) => {
     setPref('kog.sound', t.checked ? 'on' : 'off');
     return;
   }
-  if (t.dataset.pref === 'fanfareSound') {
-    setPref('kog.fanfareSound', t.checked ? 'on' : 'off');
-    return;
-  }
   if (t.dataset.pref === 'dealSound') {
     setPref('kog.dealSound', t.checked ? 'on' : 'off');
     return;
@@ -5450,8 +5436,6 @@ try {
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
     setTimeout(done, queen ? 5600 : 4200);
   }
-  // The opening sound, under the splash, fading out as you reach the home screen.
-  if (menuSoundOn()) playOpening();
 } catch {
   /* not available here */
 }

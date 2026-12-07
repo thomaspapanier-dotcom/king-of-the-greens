@@ -14,20 +14,7 @@ let dealLoading = null;
 // Tommy's clip, as given: the flip of a card in Cards Collected.
 const CLIPS = {
   flip: new URL('../assets/card-flip.mp3', import.meta.url),
-  // Opening Conquests: "Royal fanfare with a synth" (Pixabay / Freesound community, free for commercial use),
-  // cut to its first 3.5 s. Its big hits land at 1.6 s and 2.0 s and the final chord at 2.4 s.
-  fanfare: new URL('../assets/fanfare.mp3', import.meta.url),
-  // Opening K.O.G. Ranked: "Cinematic hit door" (Pixabay / soundreality, free for commercial use), cut to the 2.5 s
-  // from just before its hit, so it lands on the tap and rings out as the menu opens.
-  rankedHit: new URL('../assets/ranked-hit.mp3', import.meta.url),
-  // Opening the app: Tommy's pick, "Dungeon sound effect" (Pixabay, free for commercial use), cut to its first 10 s.
-  opening: new URL('../assets/opening.mp3', import.meta.url),
 };
-// The opening sound sits under the splash at background level, then fades out by 10 s.
-const OPEN_VOL = 0.55, OPEN_HOLD = 6, OPEN_END = 10;
-let openGain = null;
-let openDone = false;
-let menuGain = null;
 const clipLoading = {};
 
 function loadCall() {
@@ -110,98 +97,6 @@ async function playClip(kind, rate = 1) {
   } catch {
     /* no sound */
   }
-}
-
-/** A menu's opening sound ('fanfare' for Conquests, 'rankedHit' for Ranked), fading out over its last `fade` seconds
- *  so the cut doesn't show. `at` (a performance.now() time) starts it later, on the dot even if the file is still
- *  loading; a skip before then (fadeMenuSound) keeps it from playing at all. */
-let menuId = 0;
-/** How far into ranked-hit.mp3 its boom lands. */
-export const RANKED_BOOM_MS = 170;
-export async function playMenuSound(kind, fade = 0.5, at = performance.now()) {
-  unlockAudio();
-  if (!ctx) return;
-  quietOpening();
-  const id = ++menuId;
-  const buf = await loadClip(kind);
-  if (!buf || id !== menuId) return;
-  try {
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const gain = ctx.createGain();
-    const t0 = ctx.currentTime + Math.max(0, at - performance.now()) / 1000;
-    const end = t0 + buf.duration;
-    gain.gain.setValueAtTime(0.9, t0);
-    gain.gain.setValueAtTime(0.9, end - fade);
-    gain.gain.linearRampToValueAtTime(0.0001, end);
-    src.connect(gain).connect(ctx.destination);
-    src.start(t0);
-    menuGain = gain;
-  } catch {
-    /* no sound */
-  }
-}
-/** Skipped a menu's opening: let its sound die away quickly. */
-export function fadeMenuSound() {
-  menuId++; // one still loading won't start
-  if (!ctx || !menuGain) return;
-  const g = menuGain.gain;
-  const t = ctx.currentTime;
-  g.cancelScheduledValues(t);
-  g.setValueAtTime(g.value, t);
-  g.linearRampToValueAtTime(0.0001, t + 0.3);
-  menuGain = null;
-}
-
-/** The app's opening sound, timed from when the app loaded. Phones don't allow sound before the first tap, so where
- *  it can't start right away it joins at that tap, picking up where it would be by then (a moment of fade-in so it
- *  doesn't jump in), or not at all once it would have finished. */
-export async function playOpening() {
-  const loaded = performance.now();
-  unlockAudio();
-  if (!ctx) return;
-  const buf = await loadClip('opening');
-  if (!buf) return;
-  const start = (fromTop) => {
-    const late = fromTop ? 0 : (performance.now() - loaded) / 1000;
-    if (openDone || late > OPEN_END - 0.5) return;
-    openDone = true;
-    const level = (t) => (t < OPEN_HOLD ? OPEN_VOL : OPEN_VOL * Math.max(0, (OPEN_END - t) / (OPEN_END - OPEN_HOLD)));
-    try {
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const gain = ctx.createGain();
-      const now = ctx.currentTime;
-      const g = gain.gain;
-      if (late < 0.1) g.setValueAtTime(OPEN_VOL, now);
-      else { g.setValueAtTime(0.0001, now); g.linearRampToValueAtTime(level(late + 0.3), now + 0.3); }
-      if (late + 0.3 < OPEN_HOLD) g.setValueAtTime(OPEN_VOL, now + OPEN_HOLD - late);
-      g.linearRampToValueAtTime(0.0001, now + OPEN_END - late);
-      src.connect(gain).connect(ctx.destination);
-      src.start(now, late);
-      openGain = gain;
-    } catch {
-      /* no sound */
-    }
-  };
-  if (ctx.state === 'running') return start(true); // allowed right away: from the top, once it has loaded
-  const wake = () => {
-    if (ctx.state !== 'running') return;
-    ctx.removeEventListener('statechange', wake);
-    start(false);
-  };
-  ctx.addEventListener('statechange', wake);
-}
-/** A menu's own sound is about to play: the opening sound gives way (or won't start at all). */
-function quietOpening() {
-  openDone = true;
-  if (!openGain) return;
-  const g = openGain.gain;
-  const t = ctx.currentTime;
-  g.cancelScheduledValues(t);
-  g.setValueAtTime(g.value, t);
-  g.linearRampToValueAtTime(0.0001, t + 0.4);
-  openGain = null;
 }
 
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */
