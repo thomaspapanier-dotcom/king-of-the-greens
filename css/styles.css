@@ -2764,15 +2764,15 @@ body.fbd-lock { overflow: hidden; }
   position: fixed; z-index: 15;
   left: max(calc(env(safe-area-inset-left, 0px) + 10px), calc(50% - 270px));
   bottom: calc(var(--dock-h, env(safe-area-inset-bottom, 0px)) + 10px);
-  width: 38px; height: 38px; padding: 0; border-radius: 50%;
+  width: 40px; height: 40px; padding: 0; border-radius: 50%;
   display: grid; place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.25); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
-  color: rgba(255, 255, 255, 0.9); opacity: 0.7;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  color: #fff; opacity: 0.8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   transition: opacity 0.2s ease, transform 0.1s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.music-btn svg { width: 20px; height: 20px; }
+.music-btn svg { width: 21px; height: 21px; }
 .music-btn:active { transform: scale(0.9); opacity: 1; }
-.music-btn.off { opacity: 0.5; }
+.music-btn.off { opacity: 0.6; }
 @media print { .music-btn { display: none; } }

@@ -117,7 +117,7 @@ const MUSIC = [
   'lofi-midnight-club', // Alex Morgan
   'lofi-sentimental-jazzy-love', // Sonican
 ].map((n) => new URL(`../assets/music/${n}.mp3`, import.meta.url).href);
-const MUSIC_VOL = 0.2;
+const MUSIC_VOL = 0.1;
 let music = null; // { el, gain, order, at, misses, primed, loud }
 let musicWanted = false; // the opening screen is done
 let musicMuted = false;

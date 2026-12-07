@@ -5445,9 +5445,13 @@ function mountMusicButton() {
   document.body.append(btn);
 }
 
-// Offline support where the host allows service workers (not inside a claude.ai preview).
+// Offline support where the host allows service workers (not inside a claude.ai preview, where even asking throws).
 try {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
+} catch {
+  /* not available here */
+}
+try {
   preloadKings();
   // Opening splash (markup in index.html, timing in CSS): tap to skip, and tidy it away when done.
   const splash = document.getElementById('splash');
@@ -5468,7 +5472,7 @@ try {
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
     setTimeout(done, queen ? 5600 : 4200);
   } else startMusic(!musicOn());
-  mountMusicButton();
 } catch {
-  /* not available here */
+  startMusic(!musicOn());
 }
+mountMusicButton();
