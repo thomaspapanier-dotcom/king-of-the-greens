@@ -117,7 +117,9 @@ const MUSIC = [
   'lofi-midnight-club', // Alex Morgan
   'lofi-sentimental-jazzy-love', // Sonican
 ].map((n) => new URL(`../assets/music/${n}.mp3`, import.meta.url).href);
-const MUSIC_VOL = 0.1;
+// The volume bar (hold the speaker button) runs 0–1; full is a gain of 0.4, and the usual quarter is 0.1.
+const MUSIC_MAX = 0.4;
+let musicLevel = 0.25;
 let music = null; // { el, gain, order, at, misses, primed, loud }
 let musicWanted = false; // the opening screen is done
 let musicMuted = false;
@@ -174,7 +176,7 @@ function playMusic(fade) {
   ensureMusic();
   const loud = () => {
     music.loud = true;
-    musicVol(MUSIC_VOL, fade);
+    musicVol(musicLevel * MUSIC_MAX, fade);
   };
   if (!music.el.paused) { // already going (silently, if a tap let it start early): bring it up
     if (!music.loud) loud();
@@ -190,11 +192,18 @@ function quietMusic() {
 }
 
 /** The opening screen is done: start the music (where sound isn't allowed yet, it starts at the first tap). */
-export function startMusic(muted) {
+export function startMusic(muted, level = musicLevel) {
   musicMuted = muted;
+  musicLevel = level;
   if (musicWanted) return;
   musicWanted = true;
   unlockAudio(); // starts it, fading in
+}
+
+/** The volume bar: 0–1, heard at once (with a moment's smoothing so a drag doesn't crackle). */
+export function setMusicVolume(level) {
+  musicLevel = Math.min(1, Math.max(0, level));
+  if (music && music.loud) musicVol(musicLevel * MUSIC_MAX, 0.05);
 }
 
 /** The speaker button: off stops the music at once; on brings it back in where it left off. */

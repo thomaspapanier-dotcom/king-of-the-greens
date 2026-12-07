@@ -2762,12 +2762,12 @@ body.fbd-lock { overflow: hidden; }
 .callout > .golf-flag { width: 30px; height: 30px; }
 .mk-btn .golf-flag { width: 1.4em; height: 1.4em; vertical-align: -0.35em; }
 
-/* ---------- The music button: a see-through speaker hugging the right edge of every page, just under "GREENS" in the
-   home logo (--music-top, measured in app.js) ---------- */
+/* ---------- The music button: a see-through speaker in the top-right corner of every page (--music-top, set in app.js
+   on screens with a top bar) ---------- */
 .music-btn {
   position: fixed; z-index: 15;
   right: max(calc(env(safe-area-inset-right, 0px) + 6px), calc(50% - 280px + 6px));
-  top: var(--music-top, 66dvh);
+  top: var(--music-top, calc(env(safe-area-inset-top, 0px) + 10px));
   width: 40px; height: 40px; padding: 0; border-radius: 50%;
   display: grid; place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -2775,8 +2775,28 @@ body.fbd-lock { overflow: hidden; }
   color: #fff; opacity: 0.8; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   transition: opacity 0.2s ease, transform 0.1s ease;
   -webkit-tap-highlight-color: transparent;
+  touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; /* so it can be held */
 }
 .music-btn svg { width: 21px; height: 21px; }
 .music-btn:active { transform: scale(0.9); opacity: 1; }
 .music-btn.off { opacity: 0.6; }
-@media print { .music-btn { display: none; } }
+/* Hold the speaker: a see-through volume bar above it (or below, if there's no room) */
+.music-bar {
+  position: fixed; z-index: 16; box-sizing: border-box;
+  right: max(calc(env(safe-area-inset-right, 0px) + 6px), calc(50% - 280px + 6px));
+  width: 40px; height: 176px; padding: 18px 0;
+  display: flex; justify-content: center;
+  border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  opacity: 0; transform: translateY(10px) scale(0.95); pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.music-bar.open { opacity: 1; transform: none; pointer-events: auto; }
+.mb-track { position: relative; width: 6px; height: 100%; border-radius: 3px; background: rgba(255, 255, 255, 0.25); }
+.mb-fill { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lv, 0.25) * 100%); border-radius: 3px;
+  background: linear-gradient(#fff3c4, #e6be4a); }
+.mb-knob { position: absolute; left: 50%; bottom: calc(var(--lv, 0.25) * 100%); width: 18px; height: 18px; margin: 0 0 -9px -9px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+@media print { .music-btn, .music-bar { display: none; } }
