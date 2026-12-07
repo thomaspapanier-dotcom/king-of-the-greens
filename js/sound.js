@@ -10,6 +10,9 @@ const CALL_URL = new URL('../assets/eagle.wav', import.meta.url);
 const DEAL_URL = new URL('../assets/card-deal.wav', import.meta.url);
 let dealBuf = null;
 let dealLoading = null;
+// Claps when a set is submitted (Tommy's clips, as given): one at -1 or better, the other at Even.
+const CLAPS = { under: new URL('../assets/clap.mp3', import.meta.url), even: new URL('../assets/clap-even.mp3', import.meta.url) };
+const clapLoading = {};
 
 function loadCall() {
   if (!ctx) return Promise.resolve(null);
@@ -66,6 +69,33 @@ export async function playDeals(delays) {
   });
 }
 
+function loadClap(kind) {
+  if (!ctx) return Promise.resolve(null);
+  if (!clapLoading[kind]) {
+    clapLoading[kind] = fetch(CLAPS[kind])
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+      .then((bytes) => new Promise((resolve, reject) => ctx.decodeAudioData(bytes, resolve, reject)))
+      .catch(() => null);
+  }
+  return clapLoading[kind];
+}
+
+/** A clap for a submitted set: kind 'under' (-1 or better) or 'even'. */
+export async function playClap(kind) {
+  unlockAudio();
+  if (!ctx || !CLAPS[kind]) return;
+  const buf = await loadClap(kind);
+  if (!buf) return;
+  try {
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.start();
+  } catch {
+    /* no sound */
+  }
+}
+
 /** Phones only allow sound after a tap, so unlock audio on the first tap anywhere. */
 export function unlockAudio() {
   try {
@@ -75,6 +105,8 @@ export function unlockAudio() {
       ctx = new AC();
       loadCall();
       loadDeal();
+      loadClap('under');
+      loadClap('even');
     }
     if (ctx.state === 'suspended') ctx.resume();
   } catch {

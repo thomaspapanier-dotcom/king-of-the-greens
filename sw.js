@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so KOG works on the course with no signal.
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'kog-v255';
+const VERSION = 'kog-v256';
 const SHELL = [
   './',
   './index.html',
@@ -21,6 +21,8 @@ const SHELL = [
   './js/sound.js',
   './assets/eagle.wav',
   './assets/card-deal.wav',
+  './assets/clap.mp3',
+  './assets/clap-even.mp3',
   './assets/menu/poker-table.webp',
   './assets/menu/felt.webp',
   './assets/four-kings.webp',
