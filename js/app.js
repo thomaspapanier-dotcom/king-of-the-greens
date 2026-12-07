@@ -3421,6 +3421,24 @@ function mountHowtoPics(root) {
   });
 }
 const HTP_TALL = [1024, 1536];
+/** How to play, "Played in person": a putter, a ball and the flag on a little green. */
+const IP_ART = `<svg class="ip-art" viewBox="0 0 120 76" aria-hidden="true">
+  <ellipse cx="66" cy="62" rx="44" ry="10" fill="#2c5a34" stroke="#d6aa3e" stroke-width="1.2"/>
+  <ellipse cx="82" cy="62" rx="5.5" ry="2" fill="#0b120d"/>
+  <path d="M22 6 L35.5 57" stroke="#d6aa3e" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M35.5 57 L26 61.5 L23.5 58.5" fill="none" stroke="#d6aa3e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46" cy="58" r="4.6" fill="#fbf7ec" stroke="#b9b2a2" stroke-width=".7"/>
+  <path d="M82 62 V10" stroke="#e9d9b0" stroke-width="2" stroke-linecap="round"/>
+  <path d="M83 10 C92 7.5 100 12.5 108 10 V30 C100 32.5 92 27.5 83 30 Z" fill="#f4ead3" stroke="#c8102e" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M90.5 15.2C89.2 17 87.5 18 87.5 19.6A1.5 1.5 0 0 0 90 20.4L89.4 22H91.6L91 20.4A1.5 1.5 0 0 0 93.5 19.6C93.5 18 91.8 17 90.5 15.2Z" fill="#151515"/>
+  <path d="M100.5 23.5C98.4 21.8 96.9 20.6 96.9 19A1.8 1.8 0 0 1 100.5 18.2A1.8 1.8 0 0 1 104.1 19C104.1 20.6 102.6 21.8 100.5 23.5Z" fill="#c8102e"/>
+</svg>`;
+/** Its three gold line icons: a flag, two people, a phone. */
+const IP_ICON = {
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.5M6 4.5c3-1.6 5.5 1.6 8.5 0s4 0 4 0v8c-1.3-.9-3-1-4.6 0-3 1.6-5.4-1.6-7.9 0"/></svg>',
+  people: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6"/><circle cx="16.8" cy="8.6" r="2.7"/><path d="M17 14.4c2.6.2 4.2 2 4.5 4.6"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.3h3"/></svg>',
+};
 /** A small standing golf tee, the marker in the How to play diagrams. */
 const MARKER_TEE = (fill, edge) => `<svg viewBox="-5 -7.5 10 14" width="13" height="19"><path d="M-3.6 -5.4 L3.6 -5.4 L1.1 -2.4 L0.95 3.7 L0 5.9 L-0.95 3.7 L-1.1 -2.4 Z" fill="${fill}" stroke="${edge}" stroke-width=".9" stroke-linejoin="round"/><ellipse cy="-5.4" rx="3.6" ry="1.05" fill="${fill}" stroke="${edge}" stroke-width=".7"/></svg>`;
 
@@ -3428,7 +3446,19 @@ function viewRules() {
   const fig = figures();
   return `${topbar('How to play')}
   <main class="page prose">
-    <p class="irl-note"><b>Played in person.</b> Everyone putts on a real practice green with their own putter and balls. The app is just the scorecard.</p>
+    <section class="ip-hero" aria-labelledby="ip-title">
+      ${IP_ART}
+      <h2 class="ip-title" id="ip-title">Played in person</h2>
+      <p class="ip-tag">Real greens. Real putts. Real competition.</p>
+      <hr class="ip-rule">
+      <p class="ip-text">King of the Greens is played on a real practice putting green using your own golf equipment. The app is your digital scorecard, not a virtual golf game.</p>
+      <ul class="ip-points">
+        <li>${IP_ICON.flag}<span>Real putting green</span></li>
+        <li>${IP_ICON.people}<span>In-person opponents</span></li>
+        <li>${IP_ICON.phone}<span>Digital scorecard</span></li>
+      </ul>
+    </section>
+    <div class="ip-divider" aria-hidden="true"><span>♠ ♥ ♣ ♦</span></div>
     <h2>1 · Flip a tee</h2>
     <p>Before each of the first three rounds, stand across from each other and someone flips a tee into the air. It doesn’t matter who flips it.</p>
     ${htpPic('face-off', 'The King of Spades, Player 1, and the Queen of Diamonds, Player 2, stand about 3 feet apart. The King holds a blue tee, ready to toss it.', ...HTP_WIDE)}

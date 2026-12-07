@@ -1735,6 +1735,30 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ver-opt[aria-pressed="true"] { border-color: #f5d76e; box-shadow: 0 0 0 2px #f5d76e inset; color: #f5d76e; }
 .ver-opt:disabled { opacity: 0.5; cursor: default; }
 
+/* How to play: "Played in person", the opening panel. Forest green, a thin antique-gold edge, the title in gold
+   (the largest words on the page), three gold line icons with cream labels, then a gold divider with the suits. */
+.ip-hero {
+  margin: 4px 0 0; padding: 22px clamp(14px, 5vw, 26px) 20px; text-align: center; color: #f3ead2;
+  border: 1px solid rgba(214, 170, 62, 0.75); border-radius: 18px;
+  background: radial-gradient(120% 80% at 50% 0%, #22382a 0%, #172a1e 55%, #122219 100%);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 236, 180, 0.08);
+}
+.ip-art { display: block; width: 112px; height: auto; margin: 0 auto 6px; }
+.prose .ip-title {
+  margin: 0; font-size: clamp(30px, 10.5vw, 46px); line-height: 1.02; letter-spacing: 0.04em; text-transform: uppercase;
+  color: #dcb866; text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55); text-wrap: balance;
+}
+.ip-tag { margin: 10px 0 0; font-weight: 700; font-size: clamp(13px, 3.9vw, 16px); color: #f6eedb; text-wrap: balance; }
+.ip-rule { margin: 16px 0; border: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(214, 170, 62, 0.55), transparent); }
+.ip-text { margin: 0 auto; max-width: 34em; font-size: 15px; line-height: 1.5; color: #e9e1cc; text-wrap: pretty; }
+.ip-points { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ip-points li { display: grid; justify-items: center; gap: 7px; font-size: 13px; font-weight: 600; line-height: 1.25; color: #f3ead2; }
+.ip-points svg { width: 28px; height: 28px; fill: none; stroke: #dcb866; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ip-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 4px; color: #d6aa3e; }
+.ip-divider::before, .ip-divider::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(214, 170, 62, 0.7)); }
+.ip-divider::after { background: linear-gradient(90deg, rgba(214, 170, 62, 0.7), transparent); }
+.ip-divider span { font-size: 13px; letter-spacing: 0.35em; margin-right: -0.35em; }
+
 /* How to play: the marker note, with the yellow and blue tees from the pictures and diagrams */
 .marker-note { display: flex; gap: 10px; align-items: flex-start; }
 .marker-tees { flex: none; display: inline-flex; gap: 1px; margin-top: 2px; }
