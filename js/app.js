@@ -18,6 +18,7 @@ import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards } from './leaderboards.js';
 import { royalScore, royalTeamTotal } from './royal.js';
 import { swallowClick, closeFullBoard } from './fullboard.js';
+import { qrSvg } from './qr.js';
 import { golfFlag } from './golfflag.js';
 
 // Per-device preferences (theme, sound).
@@ -440,7 +441,12 @@ async function joinGame(raw) {
   }
 }
 
-const inviteLink = (code) => `${location.origin}${location.pathname}?join=${code}`;
+// The website, for invite links made inside a copy of the app that others can't open (like the claude.ai preview).
+const SITE_URL = 'https://thomaspapanier-dotcom.github.io/king-of-the-greens/';
+const inviteLink = (code) => {
+  const here = /(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+  return `${here ? `${location.origin}${location.pathname}` : SITE_URL}?join=${code}`;
+};
 
 function liveButton(g) {
   if (!SYNC || g.players.length < 2) return '';
@@ -835,9 +841,11 @@ function viewShare() {
   return `${topbar('Live game', 'game')}
   <main class="page">
     <section class="code-card">
-      <div class="eyebrow">Game code</div>
+      <div class="eyebrow">Join this game</div>
+      <div class="qr-wrap">${qrSvg(inviteLink(code), { label: `QR code to join game ${code}` })}</div>
+      <p class="qr-note"><b>Scan to join:</b> the others point their phone’s camera here.</p>
       <div class="code" aria-label="${code.split('').join(' ')}">${code}</div>
-      <p class="muted small">Others tap <b>Join a game</b> and enter this code, or open your invite link.</p>
+      <p class="muted small">Or they tap <b>Join a game</b> and enter this code, or open your invite link.</p>
       <div class="row-btns">
         <button class="btn primary" data-action="share-invite">Share invite</button>
         <button class="btn" data-action="copy-code">Copy code</button>
@@ -3614,8 +3622,8 @@ function viewRules() {
     <div class="ip-divider" aria-hidden="true"><span>♠ ♥ ♣ ♦</span></div>
 
     <h2>1 · Connect your phones</h2>
-    <p>One of you starts the game and taps <b>Live</b>, then <b>Go live</b>. That phone shows a <b>6-character game code</b> and a <b>Share invite</b> button.</p>
-    <p>Everyone else taps <b>Join a game</b> on the home screen and types in the code, or opens the invite link. Each phone then picks which player it is, and from there every score shows up on every phone in a couple of seconds.</p>
+    <p>One of you starts the game and taps <b>Live</b>, then <b>Go live</b>. That phone shows a <b>QR code</b>, a <b>6-character game code</b> and a <b>Share invite</b> button.</p>
+    <p>Everyone else <b>scans the QR code</b> with their phone’s camera. Or they tap <b>Join a game</b> on the home screen and type in the code, or open the invite link. Each phone then picks which player it is, and from there every score shows up on every phone in a couple of seconds.</p>
     <p class="muted small">Only one phone between you? That works too: one person can keep score for everyone.</p>
 
     <h2 id="htp-pick">2 · Pick your game</h2>
