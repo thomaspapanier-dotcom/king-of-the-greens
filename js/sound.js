@@ -14,7 +14,11 @@ let dealLoading = null;
 // Tommy's clip, as given: the flip of a card in Cards Collected.
 const CLIPS = {
   flip: new URL('../assets/card-flip.mp3', import.meta.url),
+  // Opening Conquests: "Royal fanfare with a synth" (Pixabay / Freesound community, free for commercial use),
+  // cut to its first 3.5 s. Its big hits land at 1.6 s and 2.0 s and the final chord at 2.4 s.
+  fanfare: new URL('../assets/fanfare.mp3', import.meta.url),
 };
+let fanfareGain = null;
 const clipLoading = {};
 
 function loadCall() {
@@ -97,6 +101,39 @@ async function playClip(kind, rate = 1) {
   } catch {
     /* no sound */
   }
+}
+
+/** The Conquests fanfare, fading out over its last half second so the cut doesn't show. */
+export async function playFanfare() {
+  unlockAudio();
+  if (!ctx) return;
+  const buf = await loadClip('fanfare');
+  if (!buf) return;
+  try {
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const gain = ctx.createGain();
+    const t0 = ctx.currentTime;
+    const end = t0 + buf.duration;
+    gain.gain.setValueAtTime(0.9, t0);
+    gain.gain.setValueAtTime(0.9, end - 0.5);
+    gain.gain.linearRampToValueAtTime(0.0001, end);
+    src.connect(gain).connect(ctx.destination);
+    src.start(t0);
+    fanfareGain = gain;
+  } catch {
+    /* no sound */
+  }
+}
+/** Skipped the Conquests opening: let the fanfare die away quickly. */
+export function fadeFanfare() {
+  if (!ctx || !fanfareGain) return;
+  const g = fanfareGain.gain;
+  const t = ctx.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(0.0001, t + 0.3);
+  fanfareGain = null;
 }
 
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */

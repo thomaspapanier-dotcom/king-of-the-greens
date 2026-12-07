@@ -2172,6 +2172,34 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .art-pop-dust { position: absolute; pointer-events: none; }
 .art-pop-words { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
 .art-shade.out, .art-pop.out { opacity: 0; }
+/* Conquests: 3.5 s in time with its fanfare (assets/fanfare.mp3). Once the picture has grown (0.55 s) it pushes slowly
+   up the path toward the castle, flaring gold on the music's two big hits (1.6 s, 2.0 s) and glowing through the final
+   chord (2.4 s) until the menu opens. */
+.art-pop.epic .art-pop-img { overflow: hidden; animation: conquest-hits 3.5s linear both; }
+.art-pop.epic .art-pop-img::before { content: ""; position: absolute; inset: 0; background: inherit; border-radius: inherit;
+  transform-origin: 72% 30%; animation: conquest-push 2.95s cubic-bezier(0.3, 0, 0.4, 1) 0.55s both; }
+.art-pop.epic.open { animation: conquest-glow 3.5s linear both; }
+@keyframes conquest-push { from { transform: scale(1); } to { transform: scale(1.18); } }
+@keyframes conquest-hits {
+  0% { filter: brightness(1) saturate(1); }
+  15.7% { filter: brightness(1.12) saturate(1.1); }
+  43% { filter: brightness(1.12) saturate(1.1); }
+  45.7% { filter: brightness(1.32) saturate(1.2); }
+  52% { filter: brightness(1.14) saturate(1.1); }
+  57.1% { filter: brightness(1.4) saturate(1.25); }
+  63% { filter: brightness(1.16) saturate(1.12); }
+  68.6% { filter: brightness(1.32) saturate(1.2); }
+  86% { filter: brightness(1.22) saturate(1.15); }
+  100% { filter: brightness(1.18) saturate(1.12); }
+}
+@keyframes conquest-glow {
+  0%, 43% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 214, 90, 0.55); }
+  45.7% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 224, 120, 0.95), 0 0 34px 6px rgba(255, 200, 70, 0.7); }
+  52% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 214, 90, 0.6), 0 0 12px 2px rgba(255, 200, 70, 0.25); }
+  57.1% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2.5px rgba(255, 232, 140, 1), 0 0 46px 10px rgba(255, 200, 70, 0.8); }
+  63% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 214, 90, 0.7), 0 0 18px 4px rgba(255, 200, 70, 0.35); }
+  68.6%, 100% { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7), 0 0 0 2.5px rgba(255, 228, 130, 0.95), 0 0 38px 8px rgba(255, 200, 70, 0.6); }
+}
 
 /* Sworn: loyalty to your House */
 .sworn-box { margin-top: 10px; }

@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, fadeFanfare, playDeals, playFanfare, playFlip, playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -40,6 +40,7 @@ function setPref(key, value) {
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
 const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
+const fanfareOn = () => getPref('kog.fanfareSound', 'on') === 'on';
 
 
 const $app = document.getElementById('app');
@@ -3744,6 +3745,10 @@ function viewSettings() {
     </label>
     <button class="btn wide" data-action="test-sound">Play the eagle call</button>
     <label class="switch-row">
+      <input type="checkbox" id="fanfare-sound" data-pref="fanfareSound" ${fanfareOn() ? 'checked' : ''}>
+      <span><b>Conquests fanfare</b><span class="muted small">A royal fanfare when you open Conquests from home.</span></span>
+    </label>
+    <label class="switch-row">
       <input type="checkbox" id="deal-sound" data-pref="dealSound" ${dealSoundOn() ? 'checked' : ''}>
       <span><b>Card sounds</b><span class="muted small">Each card dealt onto the felt when you open Cards Collected, and the flip when you turn a card over.</span></span>
     </label>
@@ -4883,14 +4888,21 @@ document.addEventListener('click', (e) => {
   unlockAudio(); // phones only allow sound after a tap
   if (peekJustClosed) return;
   if (swallowClick()) return; // the lift after holding the Leaderboards box (its full board is open)
-  if (reveal) return finishReveal(); // a tap during the pause skips it
+  if (reveal) { // a tap during the pause skips it
+    if (reveal.epic) fadeFanfare();
+    return finishReveal();
+  }
   const el = e.target.closest('[data-action]');
   if (!el || el.disabled) return;
   const fn = actions[el.dataset.action];
   if (!fn) return;
   // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice, .home .rules-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    reveal = { el, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, 2500), pop: popArt(el) };
+    // Conquests: a royal fanfare, and the picture's opening runs 3.5 s in time with it (see .art-pop.epic).
+    const epic = el.matches('.home .challenges-choice');
+    if (epic && fanfareOn()) playFanfare();
+    reveal = { el, epic, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 3500 : 2500), pop: popArt(el) };
+    if (epic) reveal.pop.forEach((n) => n.classList.contains('art-pop') && n.classList.add('epic'));
     return;
   }
   fn(el.dataset, el);
@@ -5163,6 +5175,10 @@ document.addEventListener('change', async (e) => {
   }
   if (t.dataset.pref === 'sound') {
     setPref('kog.sound', t.checked ? 'on' : 'off');
+    return;
+  }
+  if (t.dataset.pref === 'fanfareSound') {
+    setPref('kog.fanfareSound', t.checked ? 'on' : 'off');
     return;
   }
   if (t.dataset.pref === 'dealSound') {
