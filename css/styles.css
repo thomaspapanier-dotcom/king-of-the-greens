@@ -488,8 +488,12 @@ input {
 
 /* ---------- home: ways to play ---------- */
 .play-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-/* Home: the green-and-gold bar with the four suits, full width under K.O.G. Ranked and K.O.G. Casual */
-.suit-bar { grid-column: 1 / -1; aspect-ratio: 10 / 1; background: url("../assets/menu/suit-bar.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
+/* Home: the four-suit divider under the logo. The logo picture is 1400 wide and its K.O.G. line is centered at
+   47% across, with 45/1400 of clear space below it; the divider is about 78% of the visible logo's width (67% of the
+   picture), centered under K.O.G., tucked up into that clear space, with a soft shadow for the artwork behind it. */
+.hero .suit-rule { display: block; width: calc((100% + 16px) * 0.67); height: auto; aspect-ratio: 10 / 1;
+  margin: calc((100% + 16px) * -0.016) 0 0 calc((100% + 16px) * 0.135 - 8px);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45)); }
 .choice {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
   min-height: 116px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);

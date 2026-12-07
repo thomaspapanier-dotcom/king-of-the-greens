@@ -499,6 +499,7 @@ function viewHome() {
   return `<main class="page home">
     <div class="hero hero-open">
       ${logoImg('hero-logo')}
+      ${SUIT_RULE}
       <p class="hero-irl">A real-life putting game for 1–4 players</p>
     </div>
     ${irlOn() ? `<section class="irl-card" aria-label="How King of the Greens is played">
@@ -529,7 +530,6 @@ function viewHome() {
           <span class="try-pill" aria-hidden="true">▶ Play now · Beta</span>
           <span class="choice-title">K.O.G. Casual</span>
         </button>
-        <div class="suit-bar" aria-hidden="true"></div>
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards" aria-description="Press and hold to see the whole board">
           <span class="lb-hold" aria-hidden="true">Hold to see full board</span>
           <span class="lb-title"><span class="lb-ink lb-glow" aria-hidden="true">Leaderboards</span><span class="lb-ink lb-front">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
@@ -2902,6 +2902,31 @@ function titleHtml(cls, animate) {
   if (TN.currentRuler() !== 'queen') return `<h1 class="${cls}" aria-label="King of the Greens">${crowned('K')}ing ${T_OF} ${T_GREENS_LOGO}</h1>`;
   return `<h1 class="${cls} q-title${animate ? ' q-anim' : ''}" aria-label="Queen of the Greens"><span class="q-king">King<svg class="q-strike" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M2 20C24 12 52 25 98 12"/></svg>${T_QUEEN}</span> ${T_OF} ${T_GREENS_LOGO}</h1>`;
 }
+/** Under the logo: the four suits (black spade, ruby heart, Masters-green club, ruby diamond) edged in the logo's gold,
+    with tapered gold lines either side. Transparent, so it reads as part of the logo rather than a picture on top. */
+const SUIT_RULE = (() => {
+  const SUITS = [
+    ['sr-blk', 'M0 -6.2C-2.6 -2.6 -6 -0.6 -6 2.4A2.8 2.8 0 0 0 -1 3.9L-2.3 6.6H2.3L1 3.9A2.8 2.8 0 0 0 6 2.4C6 -0.6 2.6 -2.6 0 -6.2Z'],
+    ['sr-red', 'M0 6.2C-3.9 2.9 -6.4 0.6 -6.4 -2.2A3.3 3.3 0 0 1 0 -3.8A3.3 3.3 0 0 1 6.4 -2.2C6.4 0.6 3.9 2.9 0 6.2Z'],
+    ['sr-grn', 'M-1 2.4A2.9 2.9 0 1 1 -1.5 -1.6A2.9 2.9 0 1 1 1.5 -1.6A2.9 2.9 0 1 1 1 2.4L2.3 6.6H-2.3Z'],
+    ['sr-red', 'M0 -6.6L5 0L0 6.6L-5 0Z'],
+  ];
+  const suits = SUITS.map(([fill, d], i) => `<path d="${d}" transform="translate(${143 + i * 38} 20) scale(2.35)" fill="url(#${fill})"/>`).join('');
+  // Tapered lines: a long middle one and two shorter ones, pointed at both ends, thickest near the suits.
+  const line = (x0, x1, y, h) => `M${x0} ${y}L${x1 - 7} ${y - h}L${x1} ${y}L${x1 - 7} ${y + h}Z`;
+  const side = [line(4, 118, 20, 1.5), line(34, 113, 14, 1.1), line(34, 113, 26, 1.1)].join('');
+  return `<svg class="suit-rule" viewBox="0 0 400 40" aria-hidden="true">
+    <defs>
+      <linearGradient id="sr-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".22" stop-color="#ffe37c"/><stop offset=".5" stop-color="#ecb92f"/><stop offset=".72" stop-color="#a86f0b"/><stop offset=".88" stop-color="#f2cf63"/><stop offset="1" stop-color="#c48c1b"/></linearGradient>
+      <linearGradient id="sr-blk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a5a"/><stop offset=".45" stop-color="#1a1a1a"/><stop offset="1" stop-color="#000"/></linearGradient>
+      <linearGradient id="sr-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b75"/><stop offset=".45" stop-color="#c8102e"/><stop offset="1" stop-color="#5e000e"/></linearGradient>
+      <linearGradient id="sr-grn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9e68"/><stop offset=".45" stop-color="#155c34"/><stop offset="1" stop-color="#062915"/></linearGradient>
+    </defs>
+    <path d="${side}" fill="url(#sr-gold)"/>
+    <path d="${side}" fill="url(#sr-gold)" transform="translate(400 0) scale(-1 1)"/>
+    <g stroke="url(#sr-gold)" stroke-width=".72" stroke-linejoin="round">${suits}</g>
+  </svg>`;
+})();
 /** The whole logo (title, putting green, K.O.G.) in a box of its own: the welcome screen and the Ranked / Casual top bars.
     `label` names the page for screen readers when the logo stands in for its title. */
 function logoHtml(cls, label = '') {
