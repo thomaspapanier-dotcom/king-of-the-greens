@@ -1346,24 +1346,24 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .ch-artnote p { margin: 6px 0; }
 .ch-art.locked .ch-bn, .ch-art.locked .ch-bd { filter: grayscale(1) brightness(0.14) contrast(1.15); }
 
-/* Cards Collected: the poker table (assets/menu/poker-table.webp, 1877x838 as drawn). The four cards sit in the
-   clear felt between the chips, drinks and hands: 31% of the table's height, centered across and 47.8% down.
-   Phones crop a little off both ends of the table (never stretch it) so the cards can be bigger. */
-.tbl-stage { position: relative; margin: 0 0 6px; aspect-ratio: 1877 / 838; border-radius: 14px; overflow: hidden;
-  container-type: size; background: #1a110b; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); }
-@media (max-width: 560px) { .tbl-stage { aspect-ratio: 1.55; margin: -12px -16px 6px; border-radius: 0; } }
-.tbl-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-select: none; user-select: none; }
-.tbl-row { position: absolute; left: 0; right: 0; top: 32.3%; height: 31%; display: flex; justify-content: center; gap: 3.4cqh; pointer-events: none; }
-.tbl-card { position: relative; display: block; flex: none; height: 100%; aspect-ratio: 2 / 3; padding: 0; border: 0; background: none;
-  border-radius: 6%; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
-.tbl-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6% / 4%;
-  box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4); transition: transform 0.14s ease-out, box-shadow 0.14s ease-out; }
-.tbl-card:active img { transform: translateY(-4%) scale(1.04); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* Cards Collected: close up on the poker table's felt (assets/menu/felt.webp, cut from the table picture), the
+   same size as the old banner, with the four cards big across it. */
+.tbl-stage { position: relative; margin: 0 0 6px; padding: 12px 10px; border-radius: 16px; overflow: hidden;
+  background: url("../assets/menu/felt.webp") center / cover no-repeat, #1d4a24;
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(0, 0, 0, 0.45); }
+.tbl-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tbl-card { position: relative; display: block; padding: 0; border: 0; background: none; border-radius: 7px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.tbl-card img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 7px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.4); transition: transform 0.14s ease-out, box-shadow 0.14s ease-out; }
+.tbl-card:active img { transform: translateY(-4%) scale(1.04); box-shadow: 0 8px 14px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.6); }
+/* The old deck, swept away when you switch: laid exactly over the new one. */
+.tbl-old { position: absolute; inset: 12px 10px auto; pointer-events: none; }
 .tbl-hint { margin: 0 0 12px; }
 .cc-page .tbl-hint { margin: 0 0 12px; }
 /* Kept as it was: this later card-glow is the one the browser uses (it also wins over the one by .kog-flash). */
 @keyframes card-glow { 50% { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 16px rgba(245, 215, 110, 0.7); } }
-/* The deal: each card starts near the top middle of the table (where a dealer would be), tilted and a little
+/* The deal: each card slides in from the top middle of the felt (where a dealer would be), tilted and a little
    lifted, then slides to its spot, straightening and settling with its shadow tightening as it touches down. */
 .tbl-stage.dealing .tbl-row:not(.tbl-old) .tbl-card { animation: tbl-deal 350ms cubic-bezier(0.16, 0.72, 0.28, 1) both;
   animation-delay: calc(var(--base) + var(--i) * 180ms + var(--el)); }
@@ -1371,16 +1371,16 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   animation-delay: calc(var(--base) + var(--i) * 180ms + var(--el)); }
 .tbl-old .tbl-card { animation: tbl-sweep 240ms cubic-bezier(0.5, 0, 0.75, 0.4) both; animation-delay: calc(var(--i) * 25ms + var(--el)); }
 @keyframes tbl-deal {
-  from { opacity: 0; transform: translate(calc((1.5 - var(--i)) * (100% + 3.4cqh)), -27cqh) rotate(var(--r)) scale(0.94); }
+  from { opacity: 0; transform: translate(calc((1.5 - var(--i)) * (100% + 6px)), -78%) rotate(var(--r)) scale(0.94); }
   12% { opacity: 1; }
   to { opacity: 1; transform: none; }
 }
 @keyframes tbl-land {
   from { box-shadow: 0 10px 14px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.2); }
-  to { box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.4); }
+  to { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 3px 8px rgba(0, 0, 0, 0.4); }
 }
 @keyframes tbl-sweep {
-  to { opacity: 0; transform: translate(calc((1.5 - var(--i)) * (100% + 3.4cqh)), -27cqh) rotate(var(--r)) scale(0.94); }
+  to { opacity: 0; transform: translate(calc((1.5 - var(--i)) * (100% + 6px)), -78%) rotate(var(--r)) scale(0.94); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tbl-stage.dealing .tbl-card, .tbl-stage.dealing .tbl-card img { animation: none !important; }
@@ -2066,22 +2066,31 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 }
 
 /* Home: Cards Collected, the poker table picture as the whole button (its own shape, never stretched), with the
-   title, count and line centered on the empty felt: 50% across, 47.8% down. Sizes follow the box's width. */
+   title, count and line centered on the empty felt: 50% across, 47.8% down. Sizes follow the box's width.
+   Tapping it: the picture slowly zooms into the felt as the words fade, then the menu opens on that felt. */
 .choice.wide-choice.cards-choice, .home .choice.wide-choice.cards-choice {
   position: relative; display: block; overflow: hidden; padding: 0; min-height: 0; aspect-ratio: 1877 / 838; color: #fff;
-  container-type: inline-size; border: 0; border-radius: 16px;
-  background: radial-gradient(ellipse 30% 24% at 50% 47.8%, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0) 100%),
-    url("../assets/menu/poker-table.webp") center / cover no-repeat, #1a110b;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  container-type: inline-size; border: 0; border-radius: 16px; background: #1a110b; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
 }
+.cards-choice .ccb-art { position: absolute; inset: 0; background: url("../assets/menu/poker-table.webp") center / cover no-repeat;
+  transform-origin: 49.8% 47.3%; transition: transform 0.9s cubic-bezier(0.45, 0, 0.3, 1); will-change: transform; }
+.cards-choice.zooming .ccb-art { transform: scale(3.3); }
 .cards-choice .ccb-text { position: absolute; left: 50%; top: 47.8%; transform: translate(-50%, -50%); width: 62%;
-  display: flex; flex-direction: column; align-items: center; gap: 0.6cqw; text-align: center; pointer-events: none; }
-/* The title: Royal King lettering, metallic dark Masters green rising into gold, a thin gold bevel and a soft shadow. */
+  display: flex; flex-direction: column; align-items: center; gap: 0.6cqw; text-align: center; pointer-events: none;
+  transition: opacity 0.4s ease-out; }
+.cards-choice .ccb-text::before { content: ""; position: absolute; inset: -18% -10%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0)); }
+.cards-choice.zooming .ccb-text { opacity: 0; }
+/* The title in the suits' colors: "Cards" in metallic black, "Collected" in metallic ruby red, both edged with a
+   gold hairline just outside the letters (lighter on top, darker below, like a bevel) and a soft dark shadow, in the Royal King lettering of the other home boxes. */
 .choice.wide-choice.cards-choice .choice-title.ccb-title { margin: 0; font-size: 6.6cqw; font-weight: 400; line-height: 1.05; letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #0c3d22 0%, #1d6a3c 26%, #4f8a3f 44%, #c9a23a 60%, #ffe9a3 78%, #d2a032 100%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.025em #ecc65c; text-shadow: none;
-  filter: drop-shadow(0 0.12cqw 0 #3a2500) drop-shadow(0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.75)); }
+  color: #fff; text-shadow: none;
+  filter: drop-shadow(0.16cqw 0 0 #ecc65c) drop-shadow(-0.16cqw 0 0 #ecc65c) drop-shadow(0 0.16cqw 0 #c9961d) drop-shadow(0 -0.16cqw 0 #fff0b0)
+    drop-shadow(0 0.4cqw 0.7cqw rgba(0, 0, 0, 0.8)); }
+.cards-choice .ccb-black, .cards-choice .ccb-red { -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-fill-color: transparent; }
+.cards-choice .ccb-black { background-image: linear-gradient(180deg, #8a8a8a 0%, #3c3c3c 30%, #0b0b0b 55%, #2e2e2e 78%, #050505 100%); }
+.cards-choice .ccb-red { background-image: linear-gradient(180deg, #ff9aa0 0%, #e3283b 30%, #a00c1d 55%, #e2364a 78%, #6e0410 100%); }
 .choice.wide-choice.cards-choice .ccb-count { font: 700 3.9cqw/1.15 Georgia, "Times New Roman", serif; color: #f3ead2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); }
 .choice.wide-choice.cards-choice .ccb-count b { color: #f5d76e; }
 .choice.wide-choice.cards-choice .ccb-sub { font-size: 2.75cqw; white-space: nowrap; line-height: 1.25; font-weight: 600; color: rgba(255, 248, 225, 0.92); text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8); }

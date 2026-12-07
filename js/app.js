@@ -2835,17 +2835,18 @@ const cardLabel = (id) => {
 /** Home: Cards Collected, the Kings and Queens around the poker table, with the count on the felt. */
 function cardsHomeBox() {
   const have = collected();
-  preloadImgs([TABLE_ART, ...SUIT_ORDER.map((k) => TN.art(`assets/cards/king-${k}.webp`))]); // ready for the deal
-  return `<button class="choice wide-choice cards-choice" data-action="nav" data-view="cards" aria-label="Cards Collected: ${have.size} of ${allCardIds().size} collected">
+  preloadImgs([FELT_ART, ...SUIT_ORDER.map((k) => TN.art(`assets/cards/king-${k}.webp`))]); // ready for the deal
+  return `<button class="choice wide-choice cards-choice" data-action="cards-open" aria-label="Cards Collected: ${have.size} of ${allCardIds().size} collected">
+    <span class="ccb-art" aria-hidden="true"></span>
     <span class="ccb-text">
-      <span class="choice-title ccb-title">Cards Collected</span>
+      <span class="choice-title ccb-title"><span class="ccb-black">Cards</span> <span class="ccb-red">Collected</span></span>
       <span class="ccb-count"><b>${have.size}</b> of ${allCardIds().size} Collected</span>
       <span class="ccb-sub">Play someone new to turn over their card.</span>
     </span>
   </button>`;
 }
 
-const TABLE_ART = 'assets/menu/poker-table.webp';
+const FELT_ART = 'assets/menu/felt.webp'; // the clear middle of the poker table's felt, cut from its picture
 const SUIT_ORDER = ['spades', 'hearts', 'clubs', 'diamonds'];
 const preloaded = new Set();
 function preloadImgs(urls) {
@@ -2857,8 +2858,8 @@ function preloadImgs(urls) {
   });
 }
 
-/* Cards Collected opens on the poker table: the four cards of your deck are dealt onto the felt one at a time,
-   left to right. Timing in ms: a short pause, then a card every 180, each sliding for 350. Switching decks
+/* Cards Collected opens close up on the poker table's felt: the four cards of your deck are dealt onto it one at a
+   time, left to right. Timing in ms: a short pause, then a card every 180, each sliding for 350. Switching decks
    sweeps the old cards back to the dealer first. The deal runs off a start time, so a redraw part way through
    picks up where it was (negative animation delays) instead of starting over. */
 const DEAL = { pause: 150, step: 180, move: 350, sweep: 260 };
@@ -2878,7 +2879,6 @@ function tableStage() {
   const card = (k, i, v) => `<img src="${TN.art(`assets/cards/king-${k}.webp`, v)}" alt="" draggable="false">`;
   const vars = (i) => `--i:${i};--r:${DEAL_TILT[i]}`;
   return `<section class="tbl-stage${dealing ? ' dealing' : ''}" aria-label="The four ${rulerWord()}s on the table" style="--el:${dealing ? -Math.round(el) : 0}ms;--base:${d ? d.base : 0}ms">
-      <img class="tbl-art" src="${TABLE_ART}" alt="" draggable="false">
       ${sweeping ? `<div class="tbl-row tbl-old" aria-hidden="true">${SUIT_ORDER.map((k, i) => `<span class="tbl-card" style="${vars(i)}">${card(k, i, d.sweep)}</span>`).join('')}</div>` : ''}
       <div class="tbl-row">${SUIT_ORDER.map((k, i) => `<button class="tbl-card" style="${vars(i)}" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck">${card(k, i)}</button>`).join('')}</div>
     </section>
@@ -4571,6 +4571,13 @@ const actions = {
     ui.htpMode = d.mode;
     render();
     document.getElementById('htp-pick')?.scrollIntoView({ block: 'start' });
+  },
+  // Home: tapping Cards Collected zooms the table picture into its felt as the words fade, then opens the menu.
+  'cards-open': (d, el) => {
+    const go2 = () => actions.nav({ view: 'cards' });
+    if (!el || el.classList.contains('zooming') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return go2();
+    el.classList.add('zooming');
+    setTimeout(go2, 900);
   },
   'card-open': (d) => {
     ui.cardOpen = d.v;

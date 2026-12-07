@@ -6,7 +6,7 @@ let call = null; // decoded recording
 let loading = null;
 
 const CALL_URL = new URL('../assets/eagle.wav', import.meta.url);
-// One card dealt onto the felt (Cards Collected): made by tools/make_card_deal_sound.py.
+// One card dealt onto the felt (Cards Collected), soft like turning a page: made by tools/make_card_deal_sound.py.
 const DEAL_URL = new URL('../assets/card-deal.wav', import.meta.url);
 let dealBuf = null;
 let dealLoading = null;
@@ -48,7 +48,7 @@ export async function playDeals(delays) {
   if (!buf) return;
   const now = ctx.currentTime;
   const PITCH = [1, 0.95, 1.04, 0.97, 1.02];
-  const LOUD = [0.8, 0.68, 0.84, 0.72, 0.76];
+  const LOUD = [0.62, 0.52, 0.66, 0.55, 0.58];
   delays.forEach((ms, i) => {
     const when = t0 + ms / 1000;
     if (when < now - 0.04) return;
