@@ -102,108 +102,6 @@ async function playClip(kind, rate = 1) {
 /** A card flipping over (or back), a touch higher or lower each time so repeats don't sound identical. */
 export const playFlip = () => playClip('flip', 0.96 + Math.random() * 0.08);
 
-/* Background music: "Tension" by ApalonBeats (Pixabay, free for commercial use), Tommy's pick, looping quietly under
-   everything else. It streams through an <audio> element, routed through the sound system so its volume can be turned
-   down on iPhones too (they ignore an element's own volume). */
-const MUSIC_URL = new URL('../assets/music/tension.mp3', import.meta.url).href;
-// The volume bar (hold the speaker button) runs 0–1; full is a gain of 0.4, and the usual quarter is 0.1.
-const MUSIC_MAX = 0.4;
-let musicLevel = 0.25;
-let music = null; // { el, gain, primed, loud }
-let musicWanted = false; // the opening screen is done
-let musicMuted = false;
-
-function musicVol(v, ramp = 0) {
-  if (!music) return;
-  if (!music.gain) {
-    music.el.volume = v;
-    return;
-  }
-  const g = music.gain.gain;
-  const t = ctx.currentTime;
-  g.cancelScheduledValues(t);
-  g.setValueAtTime(ramp ? g.value : v, t);
-  if (ramp) g.linearRampToValueAtTime(v, t + ramp);
-}
-
-function ensureMusic() {
-  if (music) return music;
-  const el = new Audio();
-  el.preload = 'auto';
-  el.loop = true;
-  music = { el, gain: null, primed: false, loud: false };
-  if (ctx && ctx.createMediaElementSource) {
-    try {
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      ctx.createMediaElementSource(el).connect(gain).connect(ctx.destination);
-      music.gain = gain;
-    } catch {
-      /* plain volume instead */
-    }
-  }
-  if (!music.gain) el.volume = 0;
-  el.src = MUSIC_URL;
-  return music;
-}
-
-function playMusic(fade) {
-  if (!musicWanted || musicMuted || document.hidden) return;
-  ensureMusic();
-  const loud = () => {
-    music.loud = true;
-    musicVol(musicLevel * MUSIC_MAX, fade);
-  };
-  if (!music.el.paused) { // already going (silently, if a tap let it start early): bring it up
-    if (!music.loud) loud();
-    return;
-  }
-  quietMusic();
-  music.el.play().then(() => { if (musicWanted && !musicMuted && !music.loud) loud(); }).catch(() => {});
-}
-
-function quietMusic() {
-  music.loud = false;
-  musicVol(0);
-}
-
-/** The opening screen is done: start the music (where sound isn't allowed yet, it starts at the first tap). */
-export function startMusic(muted, level = musicLevel) {
-  musicMuted = muted;
-  musicLevel = level;
-  if (musicWanted) return;
-  musicWanted = true;
-  unlockAudio(); // starts it, fading in
-}
-
-/** The volume bar: 0–1, heard at once (with a moment's smoothing so a drag doesn't crackle). */
-export function setMusicVolume(level) {
-  musicLevel = Math.min(1, Math.max(0, level));
-  if (music && music.loud) musicVol(musicLevel * MUSIC_MAX, 0.05);
-}
-
-/** The speaker button: off stops the music at once; on brings it back in where it left off. */
-export function setMusicMuted(muted) {
-  musicMuted = muted;
-  if (muted) {
-    if (music) {
-      quietMusic();
-      music.el.pause();
-    }
-    return;
-  }
-  unlockAudio();
-}
-
-// Leaving the app (another app, the lock screen) pauses the music; coming back picks it up again.
-document.addEventListener('visibilitychange', () => {
-  if (!music) return;
-  if (document.hidden) {
-    quietMusic();
-    music.el.pause();
-  } else playMusic(1);
-});
-
 /** Phones only allow sound after a tap, so unlock audio on the first tap anywhere. */
 export function unlockAudio() {
   try {
@@ -220,16 +118,6 @@ export function unlockAudio() {
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
   } catch {
     ctx = null;
-    return;
-  }
-  // The music: start it if it's due, or (a tap before the opening screen ends) let this tap allow it to start later.
-  if (musicWanted) playMusic(2);
-  else if (!musicMuted && navigator.userActivation?.isActive !== false) {
-    const m = ensureMusic();
-    if (!m.primed) {
-      m.primed = true;
-      m.el.play().then(() => { if (!musicWanted || musicMuted) m.el.pause(); }).catch(() => { m.primed = false; });
-    }
   }
 }
 

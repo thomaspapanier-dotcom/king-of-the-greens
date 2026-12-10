@@ -8,7 +8,7 @@ import { load, save, uid } from './store.js';
 import * as S from './sync.js';
 import * as A from './auth.js';
 import { figures, mountIllustrations, nextRoundFigure, tossFigure, tiebreakFigure, compassFigure, dn, parBallExamples } from './illustrations.js';
-import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, setMusicMuted, setMusicVolume, startMusic, unlockAudio } from './sound.js';
+import { DEAL_SNAP_MS, playDeals, playFlip, playHawk, unlockAudio } from './sound.js';
 import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
@@ -39,11 +39,6 @@ function setPref(key, value) {
 // KOG is dark-only: it looks best that way, so there's no light mode or theme setting.
 document.documentElement.dataset.theme = 'dark';
 const soundOn = () => getPref('kog.sound', 'on') === 'on';
-const musicOn = () => getPref('kog.music', 'on') === 'on'; // the background music (the speaker button)
-const musicVolPref = () => { // 0–1, set on the bar you get by holding the speaker button
-  const v = Number(getPref('kog.musicVol', '0.25'));
-  return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.25;
-};
 const dealSoundOn = () => getPref('kog.dealSound', 'on') === 'on';
 
 
@@ -3941,22 +3936,8 @@ function render() {
   if (ui.view === 'rules') mountHowtoPics($app);
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
-  placeMusicButton();
 }
 
-/* The speaker button sits in the top-right corner of every screen. A screen with a top bar: in the bar's right corner,
-   or just under the bar where that corner already has a button of its own. */
-function placeMusicButton() {
-  const bar = $app.querySelector('.topbar');
-  let top = '';
-  if (bar) {
-    const r = bar.getBoundingClientRect();
-    const busy = bar.querySelector('.topbar-right')?.children.length;
-    top = `${Math.round(busy ? r.bottom + 6 : r.bottom - 6 - 42)}px`; // level with the back button (44 px, 6 px from the bottom)
-  }
-  document.documentElement.style.setProperty('--music-top', top);
-}
-window.addEventListener('resize', placeMusicButton);
 
 // Home: the background picture shows bright at the top, then dims to the usual wash as you scroll down
 // (so the menu stays easy to read). Every other screen keeps the usual wash.
@@ -5437,142 +5418,6 @@ document.addEventListener('error', (e) => {
   if (next !== src) img.src = next;
 }, true);
 
-/** A see-through speaker button in the top-right corner of every page: tap to stop the music at once, tap again for it
- *  to come back. Hold it and a volume bar comes up: slide your thumb up or down (without letting go) to turn the
- *  music up or down, or tap or drag on the bar while it's showing. All of it is remembered for next time. */
-function mountMusicButton() {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'music-btn';
-  const speaker = '<path d="M3.5 9.5h3.2L11.5 5.5v13l-4.8-4H3.5z" fill="currentColor" stroke="none"/>';
-  const paint = () => {
-    const on = musicOn();
-    btn.classList.toggle('off', !on);
-    btn.setAttribute('aria-label', on ? 'Mute the music (hold for volume)' : 'Play the music (hold for volume)');
-    btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${speaker}${
-      on ? '<path d="M15 9a4.2 4.2 0 0 1 0 6"/><path d="M17.8 6.3a8 8 0 0 1 0 11.4"/>' : '<path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>'}</svg>`;
-  };
-
-  // The volume bar.
-  const bar = document.createElement('div');
-  bar.className = 'music-bar';
-  bar.setAttribute('role', 'slider');
-  bar.setAttribute('aria-label', 'Music volume');
-  bar.setAttribute('aria-orientation', 'vertical');
-  bar.setAttribute('aria-valuemin', '0');
-  bar.setAttribute('aria-valuemax', '100');
-  bar.innerHTML = '<div class="mb-track"><div class="mb-fill"></div><div class="mb-knob"></div></div>';
-  const track = bar.querySelector('.mb-track');
-  const showLevel = (v) => {
-    bar.style.setProperty('--lv', v);
-    bar.setAttribute('aria-valuenow', String(Math.round(v * 100)));
-  };
-  // Right to the bottom of the bar mutes it; anything above turns it on at that volume.
-  const setLevel = (v) => {
-    v = Math.min(1, Math.max(0, v));
-    if (v < 0.03) {
-      if (musicOn()) {
-        setPref('kog.music', 'off');
-        setMusicMuted(true);
-      }
-      showLevel(0);
-    } else {
-      setPref('kog.musicVol', v.toFixed(2));
-      setMusicVolume(v);
-      if (!musicOn()) {
-        setPref('kog.music', 'on');
-        setMusicMuted(false);
-      }
-      showLevel(v);
-    }
-    paint();
-  };
-  let hideTimer = 0;
-  const openBar = () => {
-    clearTimeout(hideTimer);
-    showLevel(musicOn() ? musicVolPref() : 0);
-    // Above the button, or below it if there's no room.
-    const r = btn.getBoundingClientRect();
-    const h = 176;
-    bar.style.top = `${r.top > h + 16 ? r.top - h - 8 : r.bottom + 8}px`;
-    bar.classList.add('open');
-  };
-  const closeBar = (after = 1800) => {
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => bar.classList.remove('open'), after);
-  };
-
-  // Hold the button: the bar comes up, and sliding the held thumb moves the volume from where it was.
-  let holdTimer = 0;
-  let hold = null; // { y, from } while the bar is being worked from the button
-  let skipClick = false;
-  btn.addEventListener('pointerdown', (e) => {
-    try { btn.setPointerCapture(e.pointerId); } catch { /* fine without */ }
-    clearTimeout(holdTimer);
-    const y = e.clientY;
-    holdTimer = setTimeout(() => {
-      skipClick = true;
-      openBar();
-      hold = { y, from: musicOn() ? musicVolPref() : 0 };
-      navigator.vibrate?.(8);
-    }, 380);
-  });
-  btn.addEventListener('pointermove', (e) => {
-    if (hold) setLevel(hold.from + (hold.y - e.clientY) / track.getBoundingClientRect().height);
-  });
-  const letGo = () => {
-    clearTimeout(holdTimer);
-    if (hold) {
-      hold = null;
-      closeBar();
-    }
-  };
-  btn.addEventListener('pointerup', letGo);
-  btn.addEventListener('pointercancel', letGo);
-  btn.addEventListener('contextmenu', (e) => e.preventDefault());
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation(); // just the music: not a tap on the page under it
-    if (skipClick) { // that was a hold, not a tap
-      skipClick = false;
-      return;
-    }
-    setPref('kog.music', musicOn() ? 'off' : 'on');
-    setMusicMuted(!musicOn());
-    paint();
-    if (bar.classList.contains('open')) showLevel(musicOn() ? musicVolPref() : 0);
-  });
-
-  // While the bar is up, tap or drag on it to set the volume.
-  let dragging = false;
-  const fromBar = (e) => {
-    const r = track.getBoundingClientRect();
-    setLevel((r.bottom - e.clientY) / r.height);
-  };
-  bar.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    try { bar.setPointerCapture(e.pointerId); } catch { /* fine without */ }
-    clearTimeout(hideTimer);
-    dragging = true;
-    fromBar(e);
-  });
-  bar.addEventListener('pointermove', (e) => { if (dragging) fromBar(e); });
-  const barUp = () => {
-    if (!dragging) return;
-    dragging = false;
-    closeBar();
-  };
-  bar.addEventListener('pointerup', barUp);
-  bar.addEventListener('pointercancel', barUp);
-  bar.addEventListener('click', (e) => e.stopPropagation());
-  // A tap anywhere else puts it away.
-  document.addEventListener('pointerdown', (e) => {
-    if (bar.classList.contains('open') && !bar.contains(e.target) && !btn.contains(e.target)) closeBar(0);
-  });
-
-  paint();
-  document.body.append(bar, btn);
-}
-
 // Offline support where the host allows service workers (not inside a claude.ai preview, where even asking throws).
 try {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -5592,15 +5437,10 @@ try {
       // The logo picture, the same as on the home screen.
       splash.querySelector('.splash-title').outerHTML = logoImg('splash-title');
     }
-    // When it's gone, the music starts.
-    const done = () => {
-      splash.remove();
-      startMusic(!musicOn(), musicVolPref());
-    };
+    const done = () => splash.remove();
     splash.addEventListener('click', () => { splash.classList.add('out'); setTimeout(done, 400); }, { once: true });
     setTimeout(done, queen ? 5600 : 4200);
-  } else startMusic(!musicOn(), musicVolPref());
+  }
 } catch {
-  startMusic(!musicOn(), musicVolPref());
+  /* not available here */
 }
-mountMusicButton();
