@@ -609,6 +609,7 @@ function viewModes(kind) {
   const duos = `data-action="new-game" data-mode="coop"${r}`;
   const lock = '';
   const soon = '';
+  const casualFine = ranked ? '' : '<span class="choice-fine">*Casual matches do not affect rank (Elo) or win %</span>';
   return `${topbar(logoHtml('top-logo', ranked ? 'K.O.G. Ranked' : 'K.O.G. Casual'))}
   <main class="page">
     ${ranked ? `<p class="muted small">Ranked preview: until accounts are switched on, a ranked game plays like a casual one and doesn’t change anyone’s rank.</p>` : ''}
@@ -616,14 +617,14 @@ function viewModes(kind) {
       <button class="choice primary art-mode" ${h2h}>${lock}
         ${ranked ? CROWNING_ART : CHILL_H2H_ART}
         <span class="choice-ico">${ICON.person}</span>
-        <span class="choice-title">Head-to-Head / 1v1v1${soon}</span>
-        <span class="choice-sub">${ranked ? 'Dominate the competition in a head-to-head, or put your putting skills to the test in a 1v1v1' : '1–3 players, everyone putts their own balls. Solo practice too.'}</span>
+        <span class="choice-title">${ranked ? 'Head-to-Head / 1v1v1' : 'Solo / Head-to-Head / 1v1v1'}${soon}</span>
+        <span class="choice-sub">${ranked ? 'Dominate the competition in a head-to-head, or put your putting skills to the test in a 1v1v1' : 'Practice your putting solo, play a chill match with an opponent in a H2H, or get the juices flowing in a casual 1v1v1.'}</span>${casualFine}
       </button>
       <button class="choice art-mode" ${duos}>${lock}
         ${ranked ? FACEOFF_ART : CHILL_DUOS_ART}
         <span class="choice-ico">${ICON.people}</span>
         <span class="choice-title">Duos · 2 vs 2${soon}</span>
-        <span class="choice-sub">${ranked ? 'Team up with any rank. Each of you gains or loses ranked Elo independently.' : 'A foursome in two teams. Teammates split the balls, so it runs about twice as fast.'}</span>
+        <span class="choice-sub">${ranked ? 'Team up with any rank. Each of you gains or loses ranked Elo independently.' : 'Team up with a friend or stranger without the risk of losing Elo.'}</span>${casualFine}
       </button>
     </div>
     ${ranked ? `<div class="rk-menu">
@@ -804,7 +805,7 @@ function viewNew() {
       <button class="btn small-btn" data-action="switch-pairs">Switch teammates</button>
     </section>`;
   }
-  return `${topbar(`${d.ranked ? 'Ranked · ' : ''}${coop ? 'Duos · 2 vs 2' : 'Head-to-Head / 1v1v1'}`, d.ranked ? 'ranked-modes' : 'casual-modes')}
+  return `${topbar(`${d.ranked ? 'Ranked · ' : ''}${coop ? 'Duos · 2 vs 2' : d.ranked ? 'Head-to-Head / 1v1v1' : 'Solo / Head-to-Head / 1v1v1'}`, d.ranked ? 'ranked-modes' : 'casual-modes')}
   <main class="page">
     ${d.ranked ? '<p class="irl-note small ranked-note"><b>Ranked preview.</b> Accounts aren’t switched on yet, so this game plays like a casual one and won’t change anyone’s rank.</p>' : ''}
     <label class="field">
