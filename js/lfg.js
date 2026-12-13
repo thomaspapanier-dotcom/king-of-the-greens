@@ -453,15 +453,21 @@ function slidesDuos() {
   ];
 }
 
-export const HOW_COUNT = { '1v1': 6, duos: 6 };
+export const HOW_COUNT = { '1v1': 6, duos: 6, whatif: 1 };
 
 export function howHtml(tab, idx = 0) {
+  const tabs = `<div class="seg-wide how-tabs" role="group" aria-label="Which match">
+    <button class="seg-opt" data-action="how-tab" data-v="1v1" aria-pressed="${tab !== 'duos' && tab !== 'whatif'}">1 v 1 before tee time</button>
+    <button class="seg-opt" data-action="how-tab" data-v="duos" aria-pressed="${tab === 'duos'}">Duos with your foursome</button>
+    <button class="seg-opt" data-action="how-tab" data-v="whatif" aria-pressed="${tab === 'whatif'}">What if…</button></div>`;
+  // "What if…": its contents are still to come (Tommy will say what goes here).
+  if (tab === 'whatif') {
+    return `${tabs}
+    <section class="card hw-whatif"><h3>What if…</h3><p class="muted">Coming soon.</p></section>`;
+  }
   const list = tab === 'duos' ? slidesDuos() : slides1v1();
   const i = Math.max(0, Math.min(idx, list.length - 1));
   const s = list[i];
-  const tabs = `<div class="seg-wide" role="group" aria-label="Which match">
-    <button class="seg-opt" data-action="how-tab" data-v="1v1" aria-pressed="${tab !== 'duos'}">1 v 1 before tee time</button>
-    <button class="seg-opt" data-action="how-tab" data-v="duos" aria-pressed="${tab === 'duos'}">Duos with your foursome</button></div>`;
   const dots = list.map((_, k) => `<button class="hw-dot ${k === i ? 'on' : ''}" data-action="how-slide" data-v="${k}" aria-label="Slide ${k + 1}"></button>`).join('');
   return `${tabs}
     <div class="hw-deck" data-deck="${tab}">

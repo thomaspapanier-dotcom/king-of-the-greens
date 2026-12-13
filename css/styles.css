@@ -562,6 +562,14 @@ input {
 .mode-art.h2h-banner { inset: 0; background: var(--art-ranked-h2h) center 50% / cover no-repeat; opacity: 0.28; }
 .mode-art.casual-h2h { inset: 0; background: var(--art-casual-h2h) center 50% / cover no-repeat; opacity: 0.28; }
 .mode-art.casual-duos { inset: 0; background: var(--art-casual-duos) center 50% / cover no-repeat; opacity: 0.28; }
+/* Zoomed out: the mode boxes take the pictures' own shape (1000 × 417), so the tops aren't cut off. */
+.modes .choice.art-mode { aspect-ratio: 1000 / 417; }
+.modes .mode-art { background-position: center top !important; }
+/* How Ranked Works: three tabs (1 v 1, Duos, What if…) */
+.how-tabs .seg-opt { flex: 1 1 0; min-width: 0; line-height: 1.2; font-size: 13.5px; padding: 4px 6px; }
+.how-tabs .seg-opt:last-child { flex: 0.62 1 0; }
+.hw-whatif { text-align: center; }
+.hw-whatif h3 { margin: 4px 0 6px; }
 
 /* Opening splash: the Kings crest pops up, the title fades in, then it all fades away (~3.8s).
    Pure CSS so it works even before the app's code loads; a tap skips it. */

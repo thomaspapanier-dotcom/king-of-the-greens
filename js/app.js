@@ -603,32 +603,33 @@ const CHILL_DUOS_ART = '<span class="mode-art casual-duos" aria-hidden="true"></
 /** Ranked or Casual → pick Head-to-Head / 1v1v1 or Duos. */
 function viewModes(kind) {
   const ranked = kind === 'ranked';
-  // Ranked matches aren't open yet: the two mode boxes are locked (greyed out, not tappable).
-  const h2h = ranked ? 'disabled aria-disabled="true"' : 'data-action="new-game" data-mode="group"';
-  const duos = ranked ? 'disabled aria-disabled="true"' : 'data-action="new-game" data-mode="coop"';
-  const lock = ranked ? `<span class="mode-lock" aria-hidden="true">${ICON.lock}</span>` : '';
-  const soon = ranked ? ' <span class="mode-soon">(coming soon)</span>' : '';
+  // Ranked is unlocked for a look: the game set-up opens, and plays like casual until accounts are switched on.
+  const r = ranked ? ' data-ranked="1"' : '';
+  const h2h = `data-action="new-game" data-mode="group"${r}`;
+  const duos = `data-action="new-game" data-mode="coop"${r}`;
+  const lock = '';
+  const soon = '';
   return `${topbar(logoHtml('top-logo', ranked ? 'K.O.G. Ranked' : 'K.O.G. Casual'))}
   <main class="page">
-    ${ranked ? `<p class="muted small">Ranked matches open once accounts are switched on. Until then, see how it works below.</p>` : ''}
+    ${ranked ? `<p class="muted small">Ranked preview: until accounts are switched on, a ranked game plays like a casual one and doesn’t change anyone’s rank.</p>` : ''}
     <div class="play-choices modes ${ranked ? 'ranked' : 'casual'}">
-      <button class="choice primary art-mode${ranked ? ' locked' : ''}" ${h2h}>${lock}
+      <button class="choice primary art-mode" ${h2h}>${lock}
         ${ranked ? CROWNING_ART : CHILL_H2H_ART}
         <span class="choice-ico">${ICON.person}</span>
         <span class="choice-title">Head-to-Head / 1v1v1${soon}</span>
-        <span class="choice-sub">${ranked ? '2 or 3 players, everyone for themselves' : '1–3 players, everyone putts their own balls. Solo practice too.'}</span>
+        <span class="choice-sub">${ranked ? 'Dominate the competition in a head-to-head, or put your putting skills to the test in a 1v1v1' : '1–3 players, everyone putts their own balls. Solo practice too.'}</span>
       </button>
-      <button class="choice art-mode${ranked ? ' locked' : ''}" ${duos}>${lock}
+      <button class="choice art-mode" ${duos}>${lock}
         ${ranked ? FACEOFF_ART : CHILL_DUOS_ART}
         <span class="choice-ico">${ICON.people}</span>
         <span class="choice-title">Duos · 2 vs 2${soon}</span>
-        <span class="choice-sub">${ranked ? 'Team up with any rank. Each of you gains or loses your own points.' : 'A foursome in two teams. Teammates split the balls, so it runs about twice as fast.'}</span>
+        <span class="choice-sub">${ranked ? 'Team up with any rank. Each of you gains or loses ranked Elo independently.' : 'A foursome in two teams. Teammates split the balls, so it runs about twice as fast.'}</span>
       </button>
     </div>
     ${ranked ? `<div class="rk-menu">
       <button class="choice wide-choice rk-menu-btn" data-action="nav" data-view="ranked-how" data-back="ranked-modes">
         <span class="choice-ico">${ICON.card}</span>
-        <span class="choice-text"><span class="choice-title">How it works</span><span class="choice-sub">A ranked 1 v 1 and a ranked duos match before your tee time</span></span>
+        <span class="choice-text"><span class="choice-title">How Ranked Works</span><span class="choice-sub">Ranked matches require account verification. This helps preserve the integrity of the game.</span></span>
       </button>
       ${findMatchBtn('ranked-modes')}
     </div>` : ''}
@@ -673,7 +674,7 @@ function viewFaq() {
 
 // ---------- ranked: how it works, find match / post match ----------
 function viewRankedHow() {
-  return `${topbar('How ranked works', ui.params.back || 'ranked-modes')}
+  return `${topbar('How Ranked Works', ui.params.back || 'ranked-modes')}
   <main class="page lf-page">${LF.howHtml(ui.howTab || '1v1', ui.howSlide || 0)}</main>`;
 }
 const lfgState = () => ui.lfg || (ui.lfg = { tab: 'find', show: 'all', miles: 50, near: 0, pick: null, step: 0, outcome: 'show', mine: null, form: LF.newForm() });
@@ -783,12 +784,12 @@ function viewNew() {
     })
     .join('');
   const n = d.selected.length;
-  const ready = coop ? n === R.COOP_PLAYERS : n >= 1;
+  const ready = coop ? n === R.COOP_PLAYERS : n >= (d.ranked ? 2 : 1); // ranked Head-to-Head is 2 or 3 players, no solo
   const live = SYNC && n > 1;
   const startLabel = ui.goingLive ? 'Going live…'
     : coop ? (n < R.COOP_PLAYERS ? `Pick ${R.COOP_PLAYERS - n} more` : live && d.live ? 'Start live Duos game' : 'Start Duos game')
     : n === 0 ? 'Pick who’s playing'
-    : n === 1 ? 'Start solo game'
+    : n === 1 ? (d.ranked ? 'Pick 1 more' : 'Start solo game')
     : live && d.live ? 'Start live game' : 'Start game';
   const name = (id) => esc((db.players.find((x) => x.id === id) || { name: '?' }).name);
   let teams = '';
@@ -803,8 +804,9 @@ function viewNew() {
       <button class="btn small-btn" data-action="switch-pairs">Switch teammates</button>
     </section>`;
   }
-  return `${topbar(coop ? 'Duos · 2 vs 2' : 'Head-to-Head / 1v1v1', 'casual-modes')}
+  return `${topbar(`${d.ranked ? 'Ranked · ' : ''}${coop ? 'Duos · 2 vs 2' : 'Head-to-Head / 1v1v1'}`, d.ranked ? 'ranked-modes' : 'casual-modes')}
   <main class="page">
+    ${d.ranked ? '<p class="irl-note small ranked-note"><b>Ranked preview.</b> Accounts aren’t switched on yet, so this game plays like a casual one and won’t change anyone’s rank.</p>' : ''}
     <label class="field">
       <span>Course <em>(optional)</em></span>
       <input id="course" data-bind="course" value="${esc(d.course)}" placeholder="Where are you playing?" autocomplete="off">
@@ -4077,7 +4079,7 @@ const actions = {
     if (d.confetti === 'kings') kingRain();
   },
   'new-game': (d) => {
-    ui.draft = { course: '', selected: [], live: true, mode: d.mode === 'coop' ? 'coop' : 'group', pair: 0, format: 'onemarker' }; // K.O.G. Remix comes later, under Alternate games
+    ui.draft = { course: '', selected: [], live: true, mode: d.mode === 'coop' ? 'coop' : 'group', pair: 0, format: 'onemarker', ranked: d.ranked === '1' }; // K.O.G. Remix comes later, under Alternate games
     go('new');
   },
   'open-join': () => {
