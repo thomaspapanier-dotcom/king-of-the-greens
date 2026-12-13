@@ -504,7 +504,7 @@ input {
 .hero .suit-rule { display: block; flex: none; width: calc((100% + 16px) * 0.59); height: auto; aspect-ratio: 10 / 1;
   margin: calc((100% + 16px) * -0.03) auto 0;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7)) drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45)); }
-.hero.hero-open .hero-brand .hero-irl { margin-top: 6px; }
+.hero.hero-open .hero-brand .hero-irl { margin-top: 6px; font-size: min(16px, 3.9vw); white-space: nowrap; } /* one line on any phone */
 .choice {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
   min-height: 116px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
@@ -2094,9 +2094,9 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   display: inline-block;
   filter: drop-shadow(0.22cqw 0 0 #fff) drop-shadow(-0.22cqw 0 0 #fff) drop-shadow(0 0.22cqw 0 #fff) drop-shadow(0 -0.22cqw 0 #fff); }
 .cards-choice .ccb-red { background-image: linear-gradient(180deg, #ff9aa0 0%, #e3283b 30%, #a00c1d 55%, #e2364a 78%, #6e0410 100%); }
-.choice.wide-choice.cards-choice .ccb-count { font: 700 3.9cqw/1.15 Georgia, "Times New Roman", serif; color: #f3ead2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); }
+.choice.wide-choice.cards-choice .ccb-count { font: 400 4.2cqw/1.15 "Royal King", Georgia, serif; letter-spacing: 0.02em; color: #f3ead2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95); }
 .choice.wide-choice.cards-choice .ccb-count b { color: #f5d76e; }
-.choice.wide-choice.cards-choice .ccb-sub { font-size: 2.75cqw; white-space: nowrap; line-height: 1.25; font-weight: 600; color: rgba(255, 248, 225, 0.92); text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8); }
+.choice.wide-choice.cards-choice .ccb-sub { font-size: 2.75cqw; text-wrap: balance; line-height: 1.25; font-weight: 600; color: rgba(255, 248, 225, 0.92); text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, 0.8); }
 
 /* Cards Collected page: the neon banner with the four King cards on top, then rows of four, face down until collected */
 .cc-page p { margin: 0 0 4px; }
@@ -2325,8 +2325,13 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   font-size: 11px; line-height: 1.25; font-weight: 600; color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9);
 }
 
-/* Home: K.O.G. Ranked and K.O.G. Casual, just their names at the bottom over the picture. */
-.home .choice.art-choice { justify-content: flex-end; }
+/* Home: K.O.G. Ranked and K.O.G. Casual, just their names at the bottom over the picture. The boxes are square like
+   the pictures, so the whole picture shows (nothing cut off at the top). */
+.home .choice.art-choice { justify-content: flex-end; aspect-ratio: 1 / 1; min-height: 0; }
+.home .art-ranked::before, .home .art-casual::before { background-size: cover; background-position: center top; }
+/* Ranked: the picture in full colour, no green film over it (the gold crown and rim stay). */
+.home .choice.art-ranked { background: #15110a; }
+.home .art-ranked::before { opacity: 1; }
 .home .choice.art-choice .choice-title { margin-top: 0; font-size: 21px; color: #fff; text-shadow: 0 1px 2px #000, 0 0 8px rgba(0, 0, 0, 0.85); }
 
 /* Ranked: a gold crown, and a pearly metallic gold rim with a slow shine running around it. */
@@ -2389,6 +2394,30 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
   color: transparent; background: linear-gradient(180deg, #e0182f 0, #d4142c 0.3em, #121212 0.62em, #121212 100%);
   -webkit-background-clip: text; background-clip: text;
 }
+/* Home: Past games, FAQ and Settings. Solid bars with an icon, the name in Royal King like the menu boxes. */
+.home .btn.home-menu-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px;
+  font: 400 20px/1 "Royal King", Georgia, serif; letter-spacing: 0.03em; color: #ffe08a; border: 2px solid #111;
+  text-shadow: 0 1px 2px #000; box-shadow: inset 0 0 0 1px rgba(245, 215, 110, 0.35), 0 4px 12px rgba(0, 0, 0, 0.4); }
+.home .btn.home-menu-btn .ico { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
+.home .btn.past-btn { background: linear-gradient(180deg, #1f5a3a, #123824); }
+.home .btn.faq-btn { background: linear-gradient(180deg, #5a1f28, #3a1219); }
+.home .btn.settings-btn { background: linear-gradient(180deg, #34363b, #1f2024); color: #f3ead2; }
+/* How to play: a short line under the name */
+.home .choice.sq-choice.rules-choice .choice-sub { margin-top: 3px; }
+/* FAQ page: tap a question to open its answer */
+.faq-page { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--surface); border: 1px solid var(--line, rgba(255, 255, 255, 0.12)); border-radius: 12px; overflow: hidden; }
+.faq-item summary { list-style: none; cursor: pointer; padding: 14px 40px 14px 14px; position: relative; font-weight: 700; line-height: 1.3; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 22px; font-weight: 400; color: #d4af37; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-a { padding: 0 14px 12px; line-height: 1.45; }
+.faq-a p { margin: 0 0 8px; }
+/* The live top 8 over the painted board's eight bars (positions measured on leaderboards-banner.webp, 1200 × 400) */
+.home .lb-choice .lb-title, .home .lb-choice .lb-sub { position: relative; z-index: 1; } /* the words sit over the board */
+.home .lb-choice .lb-mini { position: absolute; z-index: 0; left: 40.25%; width: 15.4%; top: 0; bottom: 0; pointer-events: none; }
+.home .lb-choice .lb-mini > span { position: absolute; left: 0; right: 0; top: calc(20.4% + var(--i) * 8.22%); height: 5.75%; }
+.home .lb-choice .lb-mini .flag-bar { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 1px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6); }
 .home .lb-choice .lb-sub { font-size: 12px; font-weight: 600; color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
 
 /* Conquests: under the four cards, which deck you're using and a nudge to tap a card to switch it */

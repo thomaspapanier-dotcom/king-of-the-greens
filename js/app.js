@@ -15,7 +15,8 @@ import { badgeHtml, bannerClass } from './flair.js';
 import * as CH from './challenges.js';
 import * as TN from './tones.js';
 import './menuart.js';
-import { leaderboardsHtml, lbMapTap, mountLeaderboards } from './leaderboards.js';
+import { leaderboardsHtml, lbMapTap, mountLeaderboards, worldBoards } from './leaderboards.js';
+import { flagBar } from './flags.js';
 import { royalScore, royalTeamTotal } from './royal.js';
 import { swallowClick, closeFullBoard } from './fullboard.js';
 import { qrSvg } from './qr.js';
@@ -90,6 +91,9 @@ const ICON = {
   flagDark: golfFlag({ dark: true }),
   flagPlain: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 3.5l11 3.8L7 11.2z" fill="currentColor"/><ellipse cx="6" cy="21" rx="4" ry="1.2" fill="currentColor" opacity=".5"/></svg>', // the simple line flag (the "In person" box keeps it)
   target: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>',
+  gear: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>',
+  question: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4.2" fill="none" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#1b1b1b"/></svg>',
+  history: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h10V7zm0 4v2h10v-2zm0 4v2h6v-2z"/></svg>',
   chevron: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>',
 };
 
@@ -502,7 +506,7 @@ function viewHome() {
       <div class="hero-brand">
         ${logoImg('hero-logo')}
         ${SUIT_RULE}
-        <p class="hero-irl">A real-life putting game for 1–4 players</p>
+        <p class="hero-irl">The perfect putting game before your tee time</p>
       </div>
     </div>
     ${irlOn() ? `<section class="irl-card" aria-label="How King of the Greens is played">
@@ -533,12 +537,15 @@ function viewHome() {
           <span class="try-pill" aria-hidden="true">▶ Play now · Beta</span>
           <span class="choice-title">K.O.G. Casual</span>
         </button>
+        ${findMatchBtn('home')}
         <button class="choice wide-choice lb-choice" data-action="nav" data-view="leaderboards" aria-description="Press and hold to see the whole board">
           <span class="lb-hold" aria-hidden="true">Hold to see full board</span>
+          ${lbMiniBoard()}
           <span class="lb-title"><span class="lb-ink lb-glow" aria-hidden="true">Leaderboards</span><span class="lb-ink lb-front">Leaderboards</span></span><span class="lb-sub">See how you fare against the competition.</span>
         </button>
         <button class="choice sq-choice rules-choice" data-action="nav" data-view="rules">
           <span class="choice-title">How to play</span>
+          <span class="choice-sub">Learn the game in a few minutes</span>
         </button>
         <button class="choice sq-choice challenges-choice" data-action="nav" data-view="challenges" aria-label="Conquests">
           <span class="sq-label">Conquests</span>
@@ -559,11 +566,18 @@ function viewHome() {
         </button>` : ''}
       </div>
       ${SYNC ? '<button class="btn" data-action="open-join">Join a game</button>' : ''}
-      <button class="btn" data-action="nav" data-view="history">Past games</button>
-      <button class="btn ghost" data-action="nav" data-view="ranked">Ranked · preview</button>
-      <button class="btn ghost" data-action="nav" data-view="settings">Settings</button>
+      <button class="btn home-menu-btn past-btn" data-action="nav" data-view="history">${ICON.history}<span>Past games</span></button>
+      <button class="btn home-menu-btn faq-btn" data-action="nav" data-view="faq">${ICON.question}<span>FAQ</span></button>
+      <button class="btn home-menu-btn settings-btn" data-action="nav" data-view="settings">${ICON.gear}<span>Settings</span></button>
     </div>
   </main>`;
+}
+
+/** The Leaderboards box: the top 8 countries, sharp and live, laid over the board painted in its picture (so it
+ *  always matches the full board you get by holding the box). */
+function lbMiniBoard() {
+  const top = worldBoards().empires.slice(0, 8);
+  return `<span class="lb-mini" aria-hidden="true">${top.map((e, i) => `<span style="--i:${i}">${flagBar(e.code, e.avg)}</span>`).join('')}</span>`;
 }
 
 /** The in-person box on the home screen, until it's hidden. */
@@ -616,12 +630,44 @@ function viewModes(kind) {
         <span class="choice-ico">${ICON.card}</span>
         <span class="choice-text"><span class="choice-title">How it works</span><span class="choice-sub">A ranked 1 v 1 and a ranked duos match before your tee time</span></span>
       </button>
-      <button class="choice wide-choice rk-menu-btn lfg-btn" data-action="nav" data-view="lfg" data-back="ranked-modes">
-        <span class="choice-ico">${ICON.target}</span>
-        <span class="choice-text"><span class="choice-title">Find Match / Post Match</span><span class="choice-sub">Play ranked against golfers near you</span></span>
-      </button>
+      ${findMatchBtn('ranked-modes')}
     </div>` : ''}
     ${ranked ? currentRankPanel() : ''}
+  </main>`;
+}
+
+/** Find Match / Post Match: on the home screen (under Ranked and Casual) and inside the Ranked menu. */
+function findMatchBtn(back) {
+  return `<button class="choice wide-choice rk-menu-btn lfg-btn" data-action="nav" data-view="lfg" data-back="${back}">
+        <span class="choice-ico">${ICON.target}</span>
+        <span class="choice-text"><span class="choice-title">Find Match / Post Match</span><span class="choice-sub">Play ranked against golfers near you</span></span>
+      </button>`;
+}
+
+// ---------- FAQ ----------
+const FAQ = [
+  ['What do I need to play?',
+    '<p>A practice green, your putter, and for each player <b>3 golf balls</b>: 2 that look alike (your birdie balls) and 1 that looks clearly different (your par ball). You also need a <b>tee</b> each to use as a marker, plus one more to flip. In Duos, each team brings 4 balls: 3 birdie balls and 1 par ball.</p><p>One phone keeps score for everyone. Ranked matches need a verified account.</p>'],
+  ['How do I choose which hole to play at?',
+    '<p>Any hole on the practice green works. All the markers for a round go around <b>the same hole</b>. After each round, the leader (lowest total) may move play to a different hole. Tied for the lead? Stay where you are.</p><p>Pick a hole with some open green around it, away from other golfers, so everyone has room to set their markers.</p>'],
+  ['My putt stopped short and it’s in the way of my next putt. What do I do?',
+    '<p>Mark it and lift it. Set a coin or a tee right behind the ball, pick the ball up, and putt your next one. Put it back on the mark afterwards if you still need it there. Do the same if your ball is in someone else’s line: they can always ask you to mark it.</p>'],
+  ['In the Eagle round, someone is using one of the two holes we’d pick from. What now?',
+    '<p>In the Eagle round you choose between the two holes furthest from the tossed ball. If one of them is taken by other golfers, use the <b>next furthest open hole</b> as your second choice. If both are taken, toss the ball again.</p><p>A practice green is shared, so wait a moment or move on politely. Never putt through someone else’s game.</p>'],
+  ['What happens to my rank if my opponent doesn’t show up?',
+    '<p>Nothing happens to yours. If a player hasn’t checked in 15 minutes after the start time, it counts as a <b>no-show</b>: the match is cancelled, you lose no rank, and your post can go straight back up. The player who didn’t show loses rank points. Cancelling inside the last hour costs them the same, so it’s never worth ghosting.</p>'],
+  ['Does a casual game change my rank?',
+    '<p>No. Casual games never touch your rank (Elo) or your win %. Only ranked matches do.</p>'],
+  ['Do we need to measure the distances?',
+    '<p>No. Each round has a closest and a furthest spot a marker can go. Eyeball it and trust your judgment: a putter is about 3 feet long if you want a quick check.</p>'],
+  ['Who keeps score?',
+    '<p>One phone can keep score for the whole group. In ranked play each player scores their own balls and the other side confirms each round on their phone, so every result is agreed by both.</p>'],
+];
+function viewFaq() {
+  return `${topbar('FAQ', 'home')}
+  <main class="page faq-page">
+    ${FAQ.map(([q, a]) => `<details class="faq-item"><summary>${q}</summary><div class="faq-a">${a}</div></details>`).join('')}
+    <button class="btn wide" data-action="nav" data-view="rules">Full rules: How to play</button>
   </main>`;
 }
 
@@ -2841,7 +2887,7 @@ function cardsHomeBox() {
     <span class="ccb-text">
       <span class="choice-title ccb-title"><span class="ccb-black">Cards</span> <span class="ccb-red">Collected</span></span>
       <span class="ccb-count"><b>${have.size}</b> of ${allCardIds().size} Collected</span>
-      <span class="ccb-sub">Play someone new to turn over their card.</span>
+      <span class="ccb-sub">Collect cards from other decks when you play someone new</span>
     </span>
   </button>`;
 }
@@ -3106,9 +3152,8 @@ function houseChip() {
   const h = myHouse();
   const s = sworn();
   const sub = !h ? 'Choose your House'
-    : s.waiting ? `Your days start in ${plural(s.waitLeft, 'day')}`
     : s.sworn ? `Sworn · ${plural(s.days, 'day')}`
-    : `Day ${s.days} · ${Math.min(s.matches, ACTIVE_MATCHES)} of ${ACTIVE_MATCHES} matches to Sworn`;
+    : 'Pending'; // not Sworn yet (the House page has the details)
   return `<button class="house-chip${h ? '' : ' none'}" data-action="nav" data-view="house" aria-label="${h ? `House of ${SUIT_NAME[h]}: ${sub}` : 'Choose your House'}">
     <span class="hc-card">${h ? `<img src="${myCard()}" alt="" draggable="false">` : `<img src="assets/card-back-${TN.currentRuler() === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false">`}${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}</span>
     <span class="hc-text"><b>${h ? `House of ${SUIT_NAME[h]}` : 'House Loyalty'}</b><small>${sub}</small></span>
@@ -3914,7 +3959,7 @@ function render() {
     history: viewHistory, rules: viewRules, join: viewJoin, whoami: viewWhoami, share: viewShare, settings: viewSettings,
     'quick-setup': viewQuickSetup, quick: viewQuick, ranked: viewRanked, account: viewAccount, winballs: viewWinBalls,
     'ranked-modes': () => viewModes('ranked'), 'casual-modes': () => viewModes('casual'),
-    'ranked-how': viewRankedHow, lfg: viewLfg, challenges: viewChallenges, cards: viewCards, house: viewHouse, leaderboards: viewLeaderboards, onboard: viewOnboard,
+    'ranked-how': viewRankedHow, lfg: viewLfg, faq: viewFaq, challenges: viewChallenges, cards: viewCards, house: viewHouse, leaderboards: viewLeaderboards, onboard: viewOnboard,
   };
   // Keep a half-typed code if the screen redraws (e.g. a sync update).
   const codeInput = document.getElementById('join-code');
