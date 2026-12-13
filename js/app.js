@@ -13,6 +13,7 @@ import { kingRain, preloadKings } from './confetti.js';
 import * as LF from './lfg.js';
 import { badgeHtml, bannerClass } from './flair.js';
 import * as CH from './challenges.js';
+import * as CQ from './conquests.js';
 import * as TN from './tones.js';
 import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards, worldBoards } from './leaderboards.js';
@@ -3292,10 +3293,125 @@ function chGroups(view) {
   }).filter((g) => g.list.length);
 }
 
+// ---------- Conquests: progress from your games (js/conquests.js), and the test mode ----------
+const cqTestOn = () => getPref('kog.cqTest', '') === '1';
+const cqAsRanked = () => getPref('kog.cqAsRanked', '') === '1';
+const cqCache = new Map();
+/** Your finished games as match records (from your side). */
+function myMatchRecords() {
+  const who = displayName(myName()).main;
+  const out = [];
+  for (const g of db.games) {
+    if (g.status !== 'done') continue;
+    const key = `${g.id}:${g.stages.length}:${g.winnerId}:${g.puttOff}:${who}`;
+    if (!cqCache.has(key)) {
+      const me = R.people(g).find((p) => isMePerson(g, p));
+      cqCache.set(key, me ? CQ.matchFromGame(g, me.id) : null);
+    }
+    if (cqCache.get(key)) out.push(cqCache.get(key));
+  }
+  return out;
+}
+/** What the conquests need besides games: cards turned up, House Loyalty, Compass Putt tees. */
+function myConquestProfile() {
+  const prof = { cardsUp: collected().size, loyal: loyaltyEarned(), compass: new Set(), compassGood: 0 };
+  for (const q of db.quick) {
+    const me = (q.players || []).find((p) => isMePerson({}, p));
+    if (!me) continue;
+    const c = CQ.compassFrom([q], me.id);
+    c.compass.forEach((t) => prof.compass.add(t));
+    prof.compassGood += c.compassGood;
+  }
+  return prof;
+}
+function cqTestData() {
+  try {
+    const d = JSON.parse(getPref('kog.cqTestData', '{}')) || {};
+    return { matches: Array.isArray(d.matches) ? d.matches : [], profile: d.profile || {} };
+  } catch { return { matches: [], profile: {} }; }
+}
+function saveCqTest(d) {
+  setPref('kog.cqTestData', JSON.stringify({ matches: CQ.pack(d.matches), profile: d.profile }));
+  cqMemo = null;
+}
+const earnedKey = () => (cqTestOn() ? 'kog.earnedTest' : 'kog.earned');
+let cqMemo = null;
+/**
+ * Progress on every conquest, and the ones earned (earned stays earned). Newly earned ones get a toast;
+ * the very first check only records what you already have. In test mode, test records count too.
+ */
+function conquests() {
+  const test = cqTestOn();
+  const t = test ? cqTestData() : null;
+  const sig = [test, test && cqAsRanked(), db.games.filter((g) => g.status === 'done').map((g) => `${g.id}${g.winnerId}${g.stages.length}`).join(), db.quick.length,
+    getPref('kog.cards', ''), loyaltyEarned().size, test ? getPref('kog.cqTestData', '') : '', displayName(myName()).main].join('|');
+  if (cqMemo && cqMemo.sig === sig) return cqMemo;
+  const real = myMatchRecords();
+  const prof = myConquestProfile();
+  const progress = test ? CQ.evaluate([...real, ...CQ.unpack(t.matches)], CQ.mergeProfile(prof, t.profile), { asRanked: cqAsRanked() }) : CQ.evaluate(real, prof);
+  const key = earnedKey();
+  const first = getPref(key, null) === null;
+  let have;
+  try { have = new Set(JSON.parse(getPref(key, '[]'))); } catch { have = new Set(); }
+  const fresh = Object.keys(progress).filter((id) => progress[id].done && !have.has(id));
+  if (fresh.length) {
+    fresh.forEach((id) => have.add(id));
+    setPref(key, JSON.stringify([...have]));
+    if (!first) {
+      const names = fresh.map((id) => CH.CHALLENGES.find((c) => c.id === id)?.name).filter(Boolean);
+      setTimeout(() => toast(`Conquest earned: ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} more` : ''}`));
+    }
+  } else if (first) setPref(key, '[]');
+  cqMemo = { sig, progress, earned: have };
+  return cqMemo;
+}
+const fmtN = (n) => Number(n).toLocaleString('en-US');
+/** Test mode: how far along a conquest is, as a bar. */
+function cqBar(p) {
+  if (!p) return '';
+  const pct = Math.round((Math.min(p.have, p.need) / p.need) * 100);
+  return `<span class="cq-bar${p.done ? ' done' : ''}" aria-label="${fmtN(p.have)} of ${fmtN(p.need)}"><i style="width:${pct}%"></i><b>${p.done ? 'Earned' : `${fmtN(p.have)} / ${fmtN(p.need)}`}</b></span>`;
+}
+function cqTestPanel(cq) {
+  const t = cqTestData();
+  const real = myMatchRecords().length;
+  const n = t.matches.filter((m) => !m.bulk).length;
+  const done = Object.values(cq.progress).filter((p) => p.done).length;
+  return `<section class="card cq-test">
+    <div class="eyebrow">Conquest test mode</div>
+    <p class="small">Test records stay on this phone, apart from your real record. Turn test mode off in Settings.</p>
+    <label class="switch-row compact"><input type="checkbox" data-cq-ranked="1" ${cqAsRanked() ? 'checked' : ''}><span><b>Count my finished games as ranked</b><span class="muted small">So the games you score in the app can earn ranked conquests while you test.</span></span></label>
+    <p class="small cq-test-stats">Your finished games: <b>${real}</b> · Test matches: <b>${n}</b> · Earned: <b>${done}</b> of ${CH.CHALLENGES.length}</p>
+    <div class="cq-test-btns">
+      <button class="btn small-btn" data-action="cq-sim" data-n="1">Simulate a ranked match</button>
+      <button class="btn small-btn" data-action="cq-sim" data-n="10">Simulate 10</button>
+      <button class="btn small-btn" data-action="cq-clear">Clear test data</button>
+    </div>
+    <p class="muted small">Tap any conquest to see its progress and simulate a match that earns it.</p>
+  </section>`;
+}
+function cqTestSheet(ch, cq) {
+  const p = cq.progress[ch.id];
+  const count = CQ.CAREER_COUNTS.has(ch.id);
+  return `<div class="cq-test-sheet">
+    <div class="eyebrow">Test mode</div>
+    ${cqBar(p)}
+    ${CQ.NEEDS_SERVER.has(ch.id) ? '<p class="muted small">Your own games can’t earn this yet: it needs ranked details (opponents’ ratings, Houses or Kingdoms, where you played) that come with accounts. Test matches include them.</p>' : ''}
+    <div class="cq-test-btns">
+      ${p.done ? '' : `<button class="btn small-btn" data-action="cq-earn" data-v="${ch.id}">Simulate what earns this</button>`}
+      ${count && !p.done && p.have < p.need - 1 ? `<button class="btn small-btn" data-action="cq-short" data-v="${ch.id}">Jump to ${fmtN(p.need - 1)}</button>` : ''}
+      ${count && !p.done ? `<button class="btn small-btn" data-action="cq-plus" data-v="${ch.id}">+1</button>` : ''}
+    </div>
+  </div>`;
+}
+
 function viewChallenges() {
   const preview = Boolean(ui.chPreview);
   const loyal = loyaltyEarned();
-  const isDone = (ch) => preview || loyal.has(ch.id); // House Loyalty is real now; the rest arrives with accounts and ranked play
+  const cq = conquests();
+  const test = cqTestOn();
+  // Earned from your games (and, in test mode, test records); House Loyalty from your days in a House.
+  const isDone = (ch) => preview || cq.earned.has(ch.id) || (!test && loyal.has(ch.id));
   const total = CH.CHALLENGES.length;
   const view = getPref('kog.chView', 'type');
   const opened = chOpened();
@@ -3309,7 +3425,7 @@ function viewChallenges() {
       <h2>${title}</h2>
       <span class="ch-head-right"><span class="muted small">${sub}</span><span class="ch-chev" aria-hidden="true">${ICON.chevron}</span></span>
     </button>
-    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}</button>`).join('')}</div>`;
+    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}${test ? cqBar(cq.progress[ch.id]) : ''}</button>`).join('')}</div>`;
   }).join('');
   const open = ui.chOpen ? CH.CHALLENGES.find((x) => x.id === ui.chOpen) : null;
   const sheet = open ? `<div class="ch-pop" data-action="ch-close">
@@ -3318,6 +3434,7 @@ function viewChallenges() {
       ${challengeTile(open, isDone(open), 'big')}
       <div class="ch-title"><h2>${esc(open.name)}</h2>${rarityInk(open.rarity)}</div>
       <div class="ch-mode">${open.mode}${isDone(open) ? ' · <b class="ch-earned">Earned</b>' : ' · Locked'}</div>
+      ${test ? cqTestSheet(open, cq) : ''}
       ${isDone(open) ? versionPicker(open) : ''}
       <p class="ch-how">${esc(open.how)}</p>
       <p class="muted small ch-reward">Earn it and you get both this badge and this banner. Mix and match them with your other badges and banners on your nameplate.</p>
@@ -3336,6 +3453,7 @@ function viewChallenges() {
       <div class="ch-progress"><b>${preview ? total : CH.CHALLENGES.filter(isDone).length}</b> of ${total} unlocked</div>
       <label class="switch-row compact"><input type="checkbox" data-ch-preview="1" ${preview ? 'checked' : ''}><span><b>Preview them unlocked</b><span class="muted small">Light everything up to see the art. Real progress comes with accounts.</span></span></label>
     </section>
+    ${test ? cqTestPanel(cq) : ''}
     <div class="seg-wide ch-views" role="group" aria-label="Show conquests by">${CH_VIEWS.map(([v, label]) => `<button class="seg-opt" data-action="ch-view" data-v="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}</div>
     ${viewNote ? `<p class="muted small ch-view-note">${viewNote}</p>` : ''}
     ${sections}
@@ -3888,6 +4006,12 @@ function viewSettings() {
       <span><b>Card sounds</b><span class="muted small">Each card dealt onto the felt when you open Cards Collected, and the flip when you turn a card over.</span></span>
     </label>
 
+    <div class="section-head"><h2>Testing</h2></div>
+    <label class="switch-row">
+      <input type="checkbox" data-pref="cqTest" ${cqTestOn() ? 'checked' : ''}>
+      <span><b>Conquest test mode</b><span class="muted small">Shows each conquest’s progress and lets you simulate matches to check they unlock. Test records stay apart from your real record.</span></span>
+    </label>
+
     <section class="card soon">
       <div class="eyebrow">Coming next</div>
       <p class="small">Sign in with Google, Apple or your phone number, a profile picture that follows you, and friends from your contacts.</p>
@@ -4047,6 +4171,8 @@ function render() {
   TN.setPicks(artPicks());
   if (!getPref('kog.onboarded', '') && ui.view === 'home') ui.view = 'onboard';
   const freshCards = collectFromFinished();
+  // New conquests (after a game, a card turned up…): a toast the moment one is earned.
+  if (getPref('kog.onboarded', '')) conquests();
   if (freshCards.length) setTimeout(() => toast(`New card${freshCards.length > 1 ? 's' : ''}: ${freshCards.map(cardLabel).join(', ')}`));
   applyBackground();
   const views = {
@@ -4720,6 +4846,51 @@ const actions = {
     render();
   },
   // How to play: show the rules for the game picked, and keep its buttons in view.
+  // Conquest test mode
+  'cq-sim': (d) => {
+    const t = cqTestData();
+    for (let i = 0; i < Number(d.n || 1); i++) t.matches.push(CQ.randomMatch());
+    saveCqTest(t);
+    ui.chIntroDone = true;
+    render();
+  },
+  'cq-earn': (d) => {
+    const t = cqTestData();
+    const ex = CQ.EXAMPLES[d.v]();
+    t.matches.push(...(ex.matches || []));
+    const p = ex.profile || {};
+    t.profile = {
+      ...t.profile, ...p,
+      loyal: [...new Set([...(t.profile.loyal || []), ...(p.loyal || [])])],
+      compass: [...new Set([...(t.profile.compass || []), ...(p.compass || [])])],
+      cardsUp: Math.max(t.profile.cardsUp || 0, p.cardsUp || 0),
+    };
+    saveCqTest(t);
+    ui.chIntroDone = true;
+    render();
+  },
+  'cq-short': (d) => {
+    const extra = CQ.oneShort(d.v, conquests().progress);
+    if (!extra) return;
+    const t = cqTestData();
+    t.matches.push(...extra);
+    saveCqTest(t);
+    ui.chIntroDone = true;
+    render();
+  },
+  'cq-plus': (d) => {
+    const t = cqTestData();
+    t.matches.push(...(CQ.oneMore(d.v) || []));
+    saveCqTest(t);
+    ui.chIntroDone = true;
+    render();
+  },
+  'cq-clear': () => {
+    saveCqTest({ matches: [], profile: {} });
+    setPref('kog.earnedTest', '[]');
+    ui.chIntroDone = true;
+    toast('Test data cleared');
+  },
   'htp-overlay': () => {
     const g = activeGame();
     if (g && !ui.htpMode) ui.htpMode = R.isCoop(g) ? 'duos' : g.players.length > 2 ? '3p' : 'h2h';
@@ -5347,6 +5518,18 @@ document.addEventListener('change', async (e) => {
     if (t.dataset.rk === 'placement') ui.rk.placement = t.checked;
     else ui.rk[t.dataset.rk] = Number(t.value);
     ui.rk.result = null;
+    render();
+    return;
+  }
+  if (t.dataset.pref === 'cqTest') {
+    setPref('kog.cqTest', t.checked ? '1' : '');
+    cqMemo = null;
+    toast(t.checked ? 'Conquest test mode on: open Conquests' : 'Conquest test mode off');
+    return;
+  }
+  if (t.dataset.cqRanked) {
+    setPref('kog.cqAsRanked', t.checked ? '1' : '');
+    ui.chIntroDone = true;
     render();
     return;
   }

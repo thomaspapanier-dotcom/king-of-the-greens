@@ -6,6 +6,8 @@ import * as WR from '../js/winrate.js';
 import * as RY from '../js/royal.js';
 import * as FL from '../js/flags.js';
 import * as KG from '../js/kingdoms.js';
+import * as CQ from '../js/conquests.js';
+import * as CH from '../js/challenges.js';
 
 const results = [];
 function test(name, fn) {
@@ -851,6 +853,95 @@ test('Flag bars: every Empire has one, with its rating and a spoken name', () =>
     if (!FL.flagBarArt(code)) throw new Error(`no flag for ${code}`);
     if (!bar.includes('>1500<') || !bar.includes(`aria-label="${KG.EMPIRES[code].country} flag, rating 1500"`)) throw new Error(code);
   }
+});
+
+// ---------- Conquests (js/conquests.js) ----------
+const CQ_LABEL = (id) => (CH.CHALLENGES.find((c) => c.id === id) || { name: id }).name;
+
+test('Conquests: every one has a rule and an example that earns it', () => {
+  const ids = CH.CHALLENGES.map((c) => c.id);
+  const noRule = ids.filter((id) => !CQ.RULES[id]);
+  const noEx = ids.filter((id) => !CQ.EXAMPLES[id]);
+  const extra = Object.keys(CQ.RULES).filter((id) => !ids.includes(id));
+  if (noRule.length || noEx.length || extra.length) throw new Error(`no rule: ${noRule} · no example: ${noEx} · unknown: ${extra}`);
+});
+
+test('Conquests: a plain loss earns none of them', () => {
+  const got = CQ.evaluate([CQ.testMatch()]);
+  const earned = Object.keys(got).filter((id) => got[id].done);
+  eq(earned, [], 'earned');
+  const duos = CQ.evaluate([CQ.testMatch({ mode: 'duos' }), CQ.testMatch({ mode: '3p' })]);
+  eq(Object.keys(duos).filter((id) => duos[id].done), [], 'earned in duos/3p');
+});
+
+// One check per conquest: its example earns it, starting from a plain loss.
+for (const ch of CH.CHALLENGES) {
+  test(`Conquest earned: ${ch.name} (${ch.id})`, () => {
+    const ex = CQ.EXAMPLES[ch.id]();
+    const got = CQ.evaluate([CQ.testMatch(), ...(ex.matches || [])], ex.profile || {});
+    if (!got[ch.id].done) throw new Error(`not earned: ${got[ch.id].have} of ${got[ch.id].need}`);
+  });
+}
+
+test('Conquests: the 1,000th birdie earns Birdie 1000, not the 999th', () => {
+  const birdies = (n) => ({ ...CQ.testMatch(), bulk: true, balls: Array.from({ length: n }, () => ({ d: 'S', type: 'birdie', putts: 1, mine: true })) });
+  let got = CQ.evaluate([birdies(999)]);
+  eq([got['birdie-1000'].have, got['birdie-1000'].done, got['birdie-500'].done], [999, false, true]);
+  const m = CQ.testMatch();
+  m.balls[0].putts = 1; // one birdie ball in on the first putt
+  got = CQ.evaluate([birdies(999), m]);
+  eq([got['birdie-1000'].have, got['birdie-1000'].done], [1000, true]);
+  // A bulk record never counts as a match on its own
+  eq(got['built-for-this'].done || got['iron-man'].have > 1, false);
+});
+
+test('Conquests: thresholds sit exactly where the descriptions say', () => {
+  const ev = (ms, id) => CQ.evaluate(ms)[id].done;
+  const win = (o) => CQ.testMatch({ won: true, lost: false, opponents: [{ id: 'x', won: false }], ...o });
+  eq([ev([win({ margin: 1 })], 'calculated'), ev([win({ margin: 2 })], 'calculated')], [true, false], 'calculated');
+  eq([ev([win({ margin: 2 })], 'might-be-him'), ev([win({ margin: 1 })], 'might-be-him')], [true, false], 'might be him');
+  eq([ev([win({ mode: 'duos', margin: 3 })], 'himothy'), ev([win({ mode: 'duos', margin: 4 })], 'himothy')], [false, true], 'himothy duos');
+  eq([ev([CQ.testMatch({ score: -1 })], 'under-radar'), ev([CQ.testMatch({ score: -2 })], 'under-radar')], [false, true], 'under the radar');
+  eq([ev([CQ.testMatch({ mode: 'duos', score: -4 })], 'under-radar'), ev([CQ.testMatch({ mode: 'duos', score: -5 })], 'under-radar')], [false, true], 'duos −5');
+  eq(ev([CQ.testMatch({ score: 0, mode: 'duos' })], 'even-steven'), false, 'even steven is solo only');
+  const streak = [win(), win(), CQ.testMatch(), win(), win()];
+  streak.forEach((m, i) => { m.date = i; });
+  eq(ev(streak, 'hat-trick'), false, 'a loss breaks the streak');
+  eq(CQ.evaluate([CQ.testMatch({ ranked: false, won: true, lost: false })])['off-the-record'].done, true, 'casual win');
+  eq(CQ.evaluate([CQ.testMatch({ ranked: false, won: true, lost: false })])['built-for-this'].done, false, 'a casual win isn’t ranked');
+  eq(CQ.evaluate([CQ.testMatch({ ranked: false, won: true, lost: false })], {}, { asRanked: true })['built-for-this'].done, true, 'test mode counts it as ranked');
+});
+
+test('Conquests: a real finished game becomes a match record', () => {
+  const g = R.createGame({ id: 'cq1', players: P(2) });
+  R.applyRoundFlip(g, 'p1');
+  // Every ball in on the first putt for P1; P2 two-putts everything
+  const play = () => {
+    const st = g.stages[R.currentStageIdx(g)];
+    const sets = (pid) => st.entries[pid].map((e) => balls(...e.balls.map(() => (pid === 'p1' ? 1 : 2))));
+    playStage(g, { p1: sets('p1'), p2: sets('p2') });
+  };
+  play();
+  for (let guard = 0; g.status !== 'done' && guard < 10; guard++) {
+    if (g.status === 'summary') R.startNextStage(g);
+    else if (g.status === 'toss') R.applyRoundFlip(g, 'p1');
+    if (g.status === 'playing') play();
+  }
+  eq(g.status, 'done', 'game over');
+  const m = CQ.matchFromGame(g, 'p1');
+  eq([m.mode, m.won, m.lost, m.ballsKnown, m.rounds.length, m.leaders.every((u) => u === 'p1')], ['h2h', true, false, true, 4, true]);
+  const got = CQ.evaluate([m], {}, { asRanked: true });
+  for (const id of ['built-for-this', 'wire-to-wire', 'king-of-skies', 'flawless-shawty', 'clean-sheet', 'sniper', 'iso', 'smooth']) {
+    if (!got[id].done) throw new Error(`${CQ_LABEL(id)} not earned`);
+  }
+  eq(CQ.evaluate([CQ.matchFromGame(g, 'p2')], {}, { asRanked: true })['built-for-this'].done, false, 'the loser');
+  eq(CQ.matchFromGame(g, 'nobody'), null, 'not in the game');
+});
+
+test('Conquests: Compass Putt tees and par-or-better balls', () => {
+  const q = { tees: { me: { L: [[1, 2, 3], [2, 2, 2], [3, 1, 2], [null, null, null]], S: [[1, 1, 1]] } } };
+  const c = CQ.compassFrom([q], 'me');
+  eq([[...c.compass].sort(), c.compassGood], [['north', 'south'], 10]); // 2 + 3 + 2 at Long, 3 at Short
 });
 
 const out = document.getElementById('out');

@@ -2924,3 +2924,18 @@ body.fbd-lock { overflow: hidden; }
 .htp-sheet-bar b { font: 400 20px "Royal King", Georgia, serif; color: #f5d76e; font-synthesis: none; }
 .htp-sheet-x { width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 17px; cursor: pointer; }
 .htp-sheet-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
+
+/* Conquest test mode (Settings → Testing) */
+.cq-test { border-color: #4dabf7; }
+.cq-test .eyebrow, .cq-test-sheet .eyebrow { color: #74c0fc; }
+.cq-test-stats { margin: 8px 0; }
+.cq-test-stats b { color: #f5d76e; }
+.cq-test-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cq-bar { position: relative; display: block; height: 18px; margin-top: 4px; overflow: hidden; border-radius: 9px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(116, 192, 252, 0.6); }
+.cq-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #1c7ed6, #4dabf7); }
+.cq-bar.done { border-color: #f5d76e; }
+.cq-bar.done i { background: linear-gradient(90deg, #b8860b, #f5d76e); }
+.cq-bar b { position: relative; display: block; font-size: 11px; line-height: 16px; text-align: center; color: #fff; text-shadow: 0 1px 2px #000; }
+.cq-test-sheet { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(116, 192, 252, 0.5); border-radius: 12px; background: rgba(28, 126, 214, 0.1); }
+/* The toast shows above sheets and windows (e.g. "Conquest earned" over a conquest's details) */
+.toast { z-index: 130; }
