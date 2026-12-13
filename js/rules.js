@@ -29,8 +29,9 @@ export const FORMATS = {
   // Every round has TWO markers and everyone putts a set at each. Head to Head and Duos: one marker per player
   // or team. Three players: the player furthest behind sets no marker (Round 1: whoever putts first, since nobody
   // trails yet); the other two set one each. (Games saved before that had one marker per player, 3 with three.)
-  // A tee flip before
-  // each of the first three rounds decides who putts first. Play goes marker by marker: the first putter starts
+  // A tee flip starts the game and decides who putts first in Round 1. Rounds 2 and 3: the trailing player
+  // putts first (tied: whoever putts earlier in Round 1, the opening flip's order). (Games saved before that
+  // flipped a tee before each of the first three rounds.) Play goes marker by marker: the first putter starts
   // at an opponent's marker, then everyone putts that marker; the lead passes on at each marker so everyone leads
   // once. (Games saved before that: the first putter finished the whole round first.) The Eagle round: the
   // leader tosses, the trailing player picks the hole and putts first, and the leader putts last.
@@ -546,6 +547,16 @@ export function applyRoundFlip(game, firstId, secondId = null) {
   game.status = 'playing';
 }
 
+/**
+ * Putting order for Rounds 2 and 3 of the main game: highest total (furthest behind) first, the leader last.
+ * Tied: whoever the opening tee flip put earlier in Round 1 goes first.
+ */
+export function trailingFirst(game, idx) {
+  const t = totals(game, idx);
+  const opening = game.stages[0].order;
+  return [...opening].sort((a, b) => t[b] - t[a] || opening.indexOf(a) - opening.indexOf(b));
+}
+
 /** Go back from the flip to the review of the round just played (the main game). */
 export function cancelFlip(game) {
   if (game.status !== 'toss' || !game.stages.length) throw new Error('Nothing to go back to');
@@ -592,7 +603,9 @@ export function startNextStage(game) {
       if (lead.leader) pushEagle(game, idx + 1, lead.leader, lead);
       else game.status = 'toss'; // still tied after countback: flip a tee for the leader
     } else {
-      game.status = 'toss'; // flip a tee for who putts first
+      // Rounds 2 and 3: no flip. The trailing player (or team) putts first, the leader last.
+      pushStage(game, idx + 1, outrightLeader(game, idx), trailingFirst(game, idx));
+      game.status = 'playing';
     }
     return;
   }

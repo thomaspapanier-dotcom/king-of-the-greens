@@ -624,13 +624,13 @@ test('ops: switching to typed-in score keeps the ball-by-ball total', () => {
   eq(g.stages[0].entries.p1[0].score, -1);
 });
 
-// ---- The main game: one marker per player, a tee flip every round ----
+// ---- The main game: one marker per player, a tee flip to start, then the trailing player putts first ----
 /** Play Rounds 1–3 of a main game with these round scores (one typed-in set at each marker carries the round score). */
 function mainRounds(g, rounds, first = null) {
   rounds.forEach((scores, i) => {
     if (i) R.startNextStage(g);
     const ids = g.players.map((p) => p.id);
-    R.applyRoundFlip(g, first || ids[0], ids.length > 2 ? ids[1] : null);
+    if (!i) R.applyRoundFlip(g, first || ids[0], ids.length > 2 ? ids[1] : null);
     fillStage(g, Object.fromEntries(Object.entries(scores).map(([pid, v]) => [pid, [v, ...Array(R.markerCount(g) - 1).fill(0)]])));
     R.finishStage(g);
   });
@@ -665,8 +665,8 @@ test('main game 1v1v1: first flip, then the other two flip for second; 2 markers
 test('main game 1v1v1: whoever trails sets no marker; nobody putts first at their own marker', () => {
   const g = R.createGame({ id: 'g', players: P(3) });
   mainRounds(g, [{ p1: -2, p2: 0, p3: -1 }]); // p2 trails
-  R.startNextStage(g);
-  R.applyRoundFlip(g, 'p3', 'p1'); // order p3, p1, p2
+  R.startNextStage(g); // no flip: trailing first, p2, p3, p1
+  eq(g.stages[1].order, ['p2', 'p3', 'p1']);
   eq(g.stages[1].noMarker, 'p2');
   eq([R.markerOwner(g, 1, 0), R.markerOwner(g, 1, 1)], ['p3', 'p1']);
   eq([R.markerOrder(g, 1, 0), R.markerOrder(g, 1, 1)], [['p2', 'p3', 'p1'], ['p3', 'p1', 'p2']]);
@@ -674,7 +674,6 @@ test('main game 1v1v1: whoever trails sets no marker; nobody putts first at thei
   const h = R.createGame({ id: 'h', players: P(3) });
   mainRounds(h, [{ p1: -1, p2: -3, p3: 1 }, { p1: 1, p2: 0, p3: -1 }]);
   R.startNextStage(h);
-  R.applyRoundFlip(h, 'p2', 'p3');
   eq(h.stages[2].noMarker, 'p1');
   fillStage(h, { p1: [0, 0], p2: [0, 0], p3: [0, 0] });
   R.finishStage(h);
@@ -688,19 +687,25 @@ test('main game: games saved with one marker per player keep 3 markers with thre
   eq([g.stages[0].entries.p2.length, g.stages[0].noMarker], [3, undefined]);
   eq(R.markerOwner(g, 0, 2), 'p3');
 });
-test('main game: a tee flip before Rounds 2 and 3, and Back returns to the review', () => {
+test('main game: no flip before Rounds 2 and 3; the trailing player putts first', () => {
   const g = R.createGame({ id: 'g', players: P(2) });
   mainRounds(g, [{ p1: -2, p2: 0 }]);
   eq(g.stages[0].result.nextKingId, 'p1');
   R.startNextStage(g);
-  eq(g.status, 'toss');
-  eq(g.stages.length, 1);
-  R.cancelFlip(g);
-  eq(g.status, 'summary');
-  R.startNextStage(g);
-  R.applyRoundFlip(g, 'p2');
+  eq(g.status, 'playing');
   eq(g.stages[1].order, ['p2', 'p1']);
   eq(g.stages[1].kingId, 'p1'); // the leader wears the crown
+  eq(g.stages[1].flip, undefined);
+});
+test('main game: tied going into Round 2, whoever the opening flip landed on putts first', () => {
+  const g = R.createGame({ id: 'g', players: P(2) });
+  mainRounds(g, [{ p1: -1, p2: -1 }], 'p2'); // the tee pointed at p2
+  R.startNextStage(g);
+  eq(g.stages[1].order, ['p2', 'p1']);
+  const h = R.createGame({ id: 'h', players: P(3) });
+  mainRounds(h, [{ p1: 0, p2: 0, p3: -1 }]); // opening order p1, p2, p3; p1 and p2 tied for last
+  R.startNextStage(h);
+  eq(h.stages[1].order, ['p1', 'p2', 'p3']);
 });
 test('main game: a tied lead leaves nobody with the crown', () => {
   const g = R.createGame({ id: 'g', players: P(2) });
@@ -772,7 +777,7 @@ test('main game Duos: 2 markers, 4-ball sets (3 birdie + par), teammates back to
   fillStage(g, { team1: [-1, -1], team2: [0, 0] });
   R.finishStage(g);
   R.startNextStage(g);
-  R.applyRoundFlip(g, 'team1');
+  eq(g.stages[1].order, ['team2', 'team1']); // the trailing team putts first
   eq(who(1, 0), ['tommy', 'tommy', 'ryan', 'ryan']); // locked from Round 1
   eq([0, 1, 2, 3].map((j) => R.ballOwner(g, 3, 'team1', 0, j)), ['tommy', 'tommy', 'ryan', 'ryan']); // Eagle round: back to back too
   // A Duos game saved before back to back keeps alternating.
@@ -796,9 +801,8 @@ test('ops: round flip and back sync like any other change', () => {
   fillStage(g, { p1: [0, 0], p2: [-1, 0] });
   applyOp(g, { type: 'finish', stage: 0 });
   applyOp(g, { type: 'next', stage: 0 });
-  eq(g.status, 'toss');
-  eq(applyOp(g, { type: 'unflip', stage: 0 }), true);
-  eq(g.status, 'summary');
+  eq(g.status, 'playing');
+  eq(g.stages[1].order, ['p1', 'p2']); // p1 trails, so p1 putts first
 });
 
 test('main game Duos stats: each teammate gets their own balls, par ball included', () => {

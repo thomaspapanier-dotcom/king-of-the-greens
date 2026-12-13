@@ -651,7 +651,7 @@ const FAQ = [
   ['What do I need to play?',
     '<p>A practice green, your putter, and for each player <b>3 golf balls</b>: 2 that look alike (your birdie balls) and 1 that looks clearly different (your par ball). You also need a <b>tee</b> each to use as a marker, plus one more to flip. In Duos, each team brings 4 balls: 3 birdie balls and 1 par ball.</p><p>One phone keeps score for everyone. Ranked matches need a verified account.</p>'],
   ['How do I choose which hole to play at?',
-    '<p>Any hole on the practice green works. All the markers for a round go around <b>the same hole</b>. After each round, the leader (lowest total) may move play to a different hole. Tied for the lead? Stay where you are.</p><p>Pick a hole with some open green around it, away from other golfers, so everyone has room to set their markers.</p>'],
+    '<p>Any hole on the practice green works. All the markers for a round go around <b>the same hole</b>. In Round 1, whoever the opening tee flip did <b>not</b> point at chooses the hole. After that, the leader (lowest total) may move play to a different hole before the <span class="d-M">Medium</span> and <span class="d-L">Long</span> rounds. Tied for the lead? Stay where you are.</p><p>Pick a hole with some open green around it, away from other golfers, so everyone has room to set their markers.</p>'],
   ['My putt stopped short and it’s in the way of my next putt. What do I do?',
     '<p>Mark it and lift it. Set a coin or a tee right behind the ball, pick the ball up, and putt your next one. Put it back on the mark afterwards if you still need it there. Do the same if your ball is in someone else’s line: they can always ask you to mark it.</p>'],
   ['In the Eagle round, someone is using one of the two holes we’d pick from. What now?',
@@ -1443,6 +1443,16 @@ function leaderboard(g) {
     .join('')}</ol>`;
 }
 
+/** Round review, main game: who putts first next round (furthest behind; tied, the opening flip's order). */
+function firstUpNote(g, idx, id) {
+  const t = R.totals(g, idx);
+  const tied = g.players.filter((p) => p.id !== id && t[p.id] === t[id]);
+  const nm = `<b>${esc(playerName(g, id))}</b>`;
+  const putts = R.isCoop(g) ? 'putt' : 'putts';
+  if (tied.length) return `${nm} and ${tied.map((p) => `<b>${esc(playerName(g, p.id))}</b>`).join(' and ')} are tied, so the opening tee flip decides: ${nm} ${putts} first.`;
+  return `${nm} ${g.players.length > 2 ? 'is in last' : R.isCoop(g) ? 'trail' : 'trails'}, so ${R.isCoop(g) ? 'they putt' : 'putts'} first.`;
+}
+
 function viewSummary(g) {
   const idx = R.currentStageIdx(g);
   const st = g.stages[idx];
@@ -1469,7 +1479,7 @@ function viewSummary(g) {
       else note = `Tied for the lead at <b>${fs(la.total)}</b>, and level in every round. Flip a tee to see who leads.`;
     } else if (lead) {
       const gap = Math.min(...g.players.filter((p) => p.id !== lead).map((p) => t[p.id])) - t[lead];
-      note = `${nm(lead)} ${team ? 'lead' : 'leads'} by ${gap} and ${team ? 'wear' : 'wears'} the crown. Before the flip, ${team ? 'they' : nm(lead)} may move play to a different hole.`;
+      note = `${nm(lead)} ${team ? 'lead' : 'leads'} by ${gap} and ${team ? 'wear' : 'wears'} the crown. Before the next round, ${team ? 'they' : nm(lead)} may move play to a different hole.`;
     } else {
       note = `Tied for the lead at <b>${fs(Math.min(...Object.values(t)))}</b>, so stay at the same hole.`;
     }
@@ -1480,11 +1490,12 @@ function viewSummary(g) {
     else if (res.nextKingId === st.kingId) note = `<b>${nk}</b> had the low ${what} and ${team ? 'stay' : 'stays'} KOG.`;
     else note = `<b>${nk}</b> had the low ${what} and ${team ? 'are' : 'is'} the new KOG.`;
   }
+  const firstUp = main && !solo && next.kind !== 'eagle' ? R.trailingFirst(g, idx)[0] : null;
   const order = main
-    ? (next.kind === 'eagle' ? '' : 'Flip a tee to see who putts first.')
+    ? (firstUp ? firstUpNote(g, idx, firstUp) : '')
     : next.kind === 'eagle' ? 'The leader putts first, so trailing players get to read the green.' : 'The leader (lowest total) putts first.';
   const eagleFlip = main && next.kind === 'eagle' && !solo && !R.leadAfter(g, idx).leader;
-  const startLabel = main && !solo && (next.kind !== 'eagle' || eagleFlip) ? `Flip for ${roundName(next)}` : `Start ${roundName(next)}`;
+  const startLabel = eagleFlip ? `Flip for ${roundName(next)}` : `Start ${roundName(next)}`;
   return `${topbar(def.num ? `Review of Rd ${def.num}` : 'Review of the Eagle round', 'home', gameRight(g))}
   <main class="page">
     ${requestsPanel(g)}
