@@ -7,7 +7,8 @@
 //   the winner), score (my total; Duos: my team's), puttOff (went to sudden death), ballsKnown,
 //   rounds [{ kind: 'special' | 'normal' | 'eagle', d }], balls [{ ri, k, d: 'S'|'M'|'L'|'E', type, putts, mine }]
 //   (my side's balls; in Duos `mine` marks my own), leaders [unit id | null after each round], myUnit,
-//   behind [strokes behind the leader after each round], opponents [{ id, ruler, suit, elo, rankedWins, kingdom,
+//   behind [strokes behind the leader after each round], ahead [strokes ahead of the next best after each round; ≤ 0 when not
+//   leading alone], opponents [{ id, ruler, suit, elo, rankedWins, kingdom,
 //   country, friend, won }], partner { id, ruler, suit, country, friend, firstRanked } (Duos), me { elo, house,
 //   ruler, kingdom, country }, course { id, kingdom, country, miles (from Home Court), home }, hour (0–23).
 //   bulk: true marks a test record that only adds to career counts (it is never "a match" on its own).
@@ -93,7 +94,9 @@ const ALL = 'all';
 const wonWith = (test) => any((m) => m.won && test(m));
 const beatOne = (test) => any((m) => beaten(m).some(test));
 const realmWin = (id) => any((m) => m.won && realmOf(m.course?.kingdom) === id);
-const queenBeaten = (o) => o.ruler === 'queen';
+// Crown vs. crown: a King's conquests are about Queens and a Queen's about Kings (her wording in js/challenges.js).
+const mine = (m) => (m.me && m.me.ruler === 'queen' ? 'queen' : 'king');
+const other = (m) => (mine(m) === 'queen' ? 'king' : 'queen');
 const ruler = (r, suit) => beatOne((o) => o.ruler === r && o.suit === suit);
 const milesWin = (mi) => any((m) => m.won && (m.course?.miles || 0) >= mi);
 const usWins = (m) => (m.won && m.course?.kingdom && STATE_REALM[m.course.kingdom] ? [m.course.kingdom] : []);
@@ -127,7 +130,6 @@ export const RULES = {
   'flawless-shawty': { from: RANKED, of: any((m) => { const b = ballsIn(m, roundOf(m, 'special', 'S')); return b.length >= dn(m, 6, 8) && b.every(made); }) },
   'dead-center': { from: RANKED, of: best((m) => ballsIn(m, roundOf(m, 'special', 'M')).filter(made).length, (m) => dn(m, 5, 6)) },
   'long-live': { from: RANKED, of: best((m) => ballsIn(m, roundOf(m, 'special', 'L')).filter(made).length, (m) => dn(m, 5, 6)) },
-  'royal-flush': { from: RANKED, of: any((m) => m.rounds.some((r, ri) => r.kind === 'normal' && ballsIn(m, ri).length > 0 && ballsIn(m, ri).every(made))) },
   'triple-threat': {
     from: RANKED,
     of: any((m) => {
@@ -149,8 +151,8 @@ export const RULES = {
   immaculate: { from: RANKED, of: any((m) => isDuos(m) && m.ballsKnown && bogeys(teamBalls(m)) === 0) },
   // Beatdowns
   'might-be-him': { from: RANKED, of: marginWin(2, 2) },
-  himothy: { from: RANKED, of: marginWin(3, 4) },
-  him: { from: RANKED, of: marginWin(4, 5) },
+  himothy: { from: RANKED, of: marginWin(6, 7) },
+  him: { from: RANKED, of: marginWin(9, 10) },
   calculated: { from: RANKED, of: any((m) => m.won && m.margin === 1) },
   // Upsets
   underdog: { from: RANKED, of: beatOne((o) => false) }, // replaced below (needs my Elo)
@@ -163,9 +165,9 @@ export const RULES = {
   iso: { from: RANKED, of: any((m) => atDist(mineOf(m), 'L').some((b) => b.type === 'par' && made(b))) },
   // Clutch
   'not-so-fast': { from: RANKED, of: any(tookLeadInEagle) },
-  'wire-to-wire': { from: RANKED, of: any((m) => m.won && m.leaders.length > 0 && m.leaders.every((u) => u === m.myUnit)) },
+  'wire-to-wire': { from: RANKED, of: any((m) => m.won && (m.ahead || []).length > 0 && m.ahead.every((x) => x >= 3)) },
   regicide: { from: RANKED, of: any((m) => m.won && m.leaders.some((u, i) => i >= 2 && u === m.myUnit && m.leaders[i - 1] && m.leaders[i - 1] !== m.myUnit && m.leaders[i - 2] === m.leaders[i - 1])) },
-  comeback: { from: RANKED, of: any((m) => m.won && Math.max(0, ...m.behind) >= 3) },
+  comeback: { from: RANKED, of: any((m) => m.won && Math.max(0, ...m.behind) >= 5) },
   'ice-cold': { from: RANKED, of: any((m) => m.won && m.puttOff) },
   smooth: { from: RANKED, of: any((m) => m.ballsKnown && mineOf(m).length > 0 && mineOf(m).every((b) => b.putts < 3)) },
   'back-from-dead': {
@@ -193,8 +195,8 @@ export const RULES = {
   scavenger: { from: RANKED, of: duoWin((m) => m.ballsKnown && myBallsScore(m) - partnerScore(m) >= 3) },
   'hit-it-end-it': { from: RANKED, of: any((m) => isDuos(m) && tookLeadInEagle(m)) },
   // The climb
-  'fresh-blood': { from: RANKED, of: has((p) => p.placed) },
-  'silver-lining': { from: RANKED, of: has((p) => tierAtLeast(p, 'silver')) },
+  'fresh-blood': { from: RANKED, of: any(() => true) }, // your first ranked match
+  'silver-lining': { from: RANKED, of: has((p) => p.placed) }, // your first rank
   'heart-of-gold': { from: RANKED, of: has((p) => tierAtLeast(p, 'gold')) },
   platinum: { from: RANKED, of: has((p) => tierAtLeast(p, 'platinum')) },
   'diamond-hands': { from: RANKED, of: has((p) => tierAtLeast(p, 'diamond')) },
@@ -261,20 +263,20 @@ export const RULES = {
   greensreader: { from: ALL, of: (ms, p) => ({ have: careerBalls(goodBall, 0)(ms).have + (p.compassGood || 0), need: 1000 }) },
   'master-gardener': { from: ALL, of: (ms, p) => ({ have: careerBalls(goodBall, 0)(ms).have + (p.compassGood || 0), need: 5000 }) },
   // Crown vs. crown
-  'royal-rivalry': { from: RANKED, of: beatOne(queenBeaten) },
-  'court-of-rivals': { from: RANKED, of: distinct((m) => beaten(m).filter(queenBeaten).map((o) => o.id), 10) },
-  usurper: { from: RANKED, of: any((m) => beaten(m).some((o) => queenBeaten(o) && tierOf(o.elo) !== null && tierOf(m.me.elo) !== null && tierOf(o.elo) - tierOf(m.me.elo) >= 2)) },
+  'royal-rivalry': { from: RANKED, of: any((m) => beaten(m).some((o) => o.ruler === other(m))) },
+  'court-of-rivals': { from: RANKED, of: distinct((m) => beaten(m).filter((o) => o.ruler === other(m)).map((o) => o.id), 10) },
+  usurper: { from: RANKED, of: any((m) => beaten(m).some((o) => o.ruler === other(m) && tierOf(o.elo) !== null && tierOf(m.me.elo) !== null && tierOf(o.elo) - tierOf(m.me.elo) >= 2)) },
   'mixed-court': { from: RANKED, of: any((m) => m.mode === '3p' && m.won && m.opponents.some((o) => o.ruler === 'king') && m.opponents.some((o) => o.ruler === 'queen')) },
-  'royal-couple': { from: RANKED, of: duoWin((m) => m.partner?.ruler === 'queen') },
-  'power-couple': { from: RANKED, of: count((m) => isDuos(m) && m.won && m.partner?.ruler === 'queen', 25) },
-  'royal-wedding': { from: RANKED, of: most((m) => m.partner?.id, (m) => isDuos(m) && m.won && m.partner?.ruler === 'queen', 10) },
-  brotherhood: { from: RANKED, of: duoWin((m) => m.me.ruler === 'king' && m.partner?.ruler === 'king') },
-  'battle-of-crowns': { from: RANKED, of: duoWin((m) => m.partner?.ruler === 'queen' && m.opponents.length === 2 && m.opponents.every((o) => o.ruler === 'king')) },
+  'royal-couple': { from: RANKED, of: duoWin((m) => m.partner?.ruler === other(m)) },
+  'power-couple': { from: RANKED, of: count((m) => isDuos(m) && m.won && m.partner?.ruler === other(m), 25) },
+  'royal-wedding': { from: RANKED, of: most((m) => m.partner?.id, (m) => isDuos(m) && m.won && m.partner?.ruler === other(m), 10) },
+  brotherhood: { from: RANKED, of: duoWin((m) => m.partner?.ruler === mine(m)) }, // Sisterhood for a Queen
+  'battle-of-crowns': { from: RANKED, of: duoWin((m) => m.partner?.ruler === other(m) && m.opponents.length === 2 && m.opponents.every((o) => o.ruler === mine(m))) },
   'ruler-of-realm': { from: RANKED, of: has((p) => p.kingMonth) },
   // Royals from afar
-  'royal-visit': { from: RANKED, of: any((m) => m.opponents.some((o) => o.ruler === 'queen' && o.kingdom && o.kingdom !== m.me.kingdom)) },
-  'royal-tour': { from: RANKED, of: any((m) => m.opponents.some((o) => o.ruler === 'queen' && o.kingdom && realmOf(o.kingdom) !== realmOf(m.me.kingdom))) },
-  'foreign-royalty': { from: RANKED, of: any((m) => m.opponents.some((o) => o.ruler === 'queen' && o.country && o.country !== m.me.country)) },
+  'royal-visit': { from: RANKED, of: any((m) => m.opponents.some((o) => o.ruler === other(m) && o.kingdom && o.kingdom !== m.me.kingdom)) },
+  'royal-tour': { from: RANKED, of: any((m) => m.opponents.some((o) => o.ruler === other(m) && o.kingdom && realmOf(o.kingdom) !== realmOf(m.me.kingdom))) },
+  'foreign-royalty': { from: RANKED, of: any((m) => m.opponents.some((o) => o.ruler === other(m) && o.country && o.country !== m.me.country)) },
   'arranged-marriage': { from: RANKED, of: duoWin((m) => m.partner?.country && m.partner.country !== m.me.country) },
   // Cross-suit
   'times-up': { from: RANKED, of: ruler('king', 'spades') },
@@ -287,7 +289,7 @@ export const RULES = {
   'delete-footage': { from: RANKED, of: ruler('queen', 'diamonds') },
   'house-divided': { from: RANKED, of: any((m) => beaten(m).some((o) => o.suit && o.suit === m.me.house)) },
   'suit-wars': { from: RANKED, of: distinct((m) => beaten(m).filter((o) => o.suit && m.me.house && RED.has(o.suit) !== RED.has(m.me.house)).map((o) => o.id), 5) },
-  'matching-suits': { from: RANKED, of: duoWin((m) => m.partner?.ruler === 'queen' && m.partner.suit && m.partner.suit === m.me.house) },
+  'matching-suits': { from: RANKED, of: duoWin((m) => m.partner?.ruler === other(m) && m.partner.suit && m.partner.suit === m.me.house) },
   'royal-sweep': { from: RANKED, of: distinct((m) => beaten(m).filter((o) => o.ruler && o.suit).map((o) => `${o.ruler}-${o.suit}`), 8) },
   // Card collecting
   'starting-hand': { from: ALL, of: fromProfile((p) => p.cardsUp, 4) },
@@ -371,10 +373,12 @@ export function matchFromGame(g, meId, extra = {}) {
   });
   const leaders = [];
   const behind = [];
+  const ahead = [];
   for (let i = 0; i < n; i++) {
     leaders.push(R.outrightLeader(g, i));
     const ti = R.totals(g, i);
     behind.push(ti[myUnit] - Math.min(...Object.values(ti)));
+    ahead.push(Math.min(...Object.entries(ti).filter(([u]) => u !== myUnit).map(([, t]) => t)) - ti[myUnit]);
   }
   const cards = g.cards || {};
   const person = (p) => ({ id: p.id, ruler: cards[p.id]?.ruler || null, suit: cards[p.id]?.suit || null, elo: null, rankedWins: null, kingdom: null, country: null, friend: null });
@@ -399,6 +403,7 @@ export function matchFromGame(g, meId, extra = {}) {
     leaders,
     myUnit,
     behind,
+    ahead,
     opponents,
     partner: mate ? { ...person(mate), firstRanked: null } : null,
     me: { elo: null, house: null, ruler: null, kingdom: null, country: null },
@@ -466,6 +471,7 @@ export function testMatch(o = {}) {
     leaders: ['them', 'them', 'them', 'them'],
     myUnit: 'me',
     behind: [1, 2, 2, 3].map((x) => Math.min(x, 2)),
+    ahead: [-1, -2, -2, -2],
     opponents: mode === 'h2h' ? [opp(1)] : [opp(1), opp(2)],
     partner: duos ? { id: 'mate-1', ruler: 'king', suit: 'hearts', country: 'US', friend: true, firstRanked: false } : null,
     me: { elo: 1450, house: 'hearts', ruler: 'king', kingdom: 'FL', country: 'US' },
@@ -475,7 +481,7 @@ export function testMatch(o = {}) {
   };
 }
 // A plain win: by 2, level after Round 1, leading only after Rounds 3 and 4 (so no crown-taking conquest on its own).
-const win = (o = {}) => testMatch({ won: true, lost: false, margin: 2, score: 1, leaders: [null, 'them', 'me', 'me'], behind: [0, 1, 0, 0], ...o, opponents: (o.opponents || testMatch({ mode: o.mode }).opponents).map((p) => ({ ...p, won: false })) });
+const win = (o = {}) => testMatch({ won: true, lost: false, margin: 2, score: 1, leaders: [null, 'them', 'me', 'me'], behind: [0, 1, 0, 0], ahead: [0, -1, 1, 2], ...o, opponents: (o.opponents || testMatch({ mode: o.mode }).opponents).map((p) => ({ ...p, won: false })) });
 const loss = (o = {}) => testMatch(o);
 const setPutts = (m, test, putts) => { m.balls.forEach((b) => { if (test(b)) b.putts = putts; }); return m; };
 const bulk = (balls) => ({ id: tid('bulk'), date: Date.now() + seq++, ranked: true, bulk: true, mode: 'h2h', balls, rounds: [], leaders: [], behind: [], opponents: [], me: {} });
@@ -501,7 +507,6 @@ export const EXAMPLES = {
   'flawless-shawty': () => ({ matches: [setPutts(loss(), (b) => b.d === 'S', 1)] }),
   'dead-center': () => ({ matches: [setPutts(loss(), (b) => b.d === 'M' && !(b.k === 1 && b.type === 'par'), 1)] }),
   'long-live': () => ({ matches: [setPutts(loss(), (b) => b.d === 'L' && !(b.k === 1 && b.type === 'par'), 1)] }),
-  'royal-flush': () => { const m = loss(); m.rounds[0] = { kind: 'normal', d: null }; setPutts(m, (b) => b.ri === 0, 1); return { matches: [m] }; },
   'triple-threat': () => ({ matches: [setPutts(loss(), (b) => b.d === 'L' && b.k === 0, 1)] }),
   'even-steven': () => ({ matches: [loss({ score: 0 })] }),
   'under-radar': () => ({ matches: [loss({ score: -2 })] }),
@@ -514,8 +519,8 @@ export const EXAMPLES = {
   'clean-sheet': () => ({ matches: [cleanSolo(0)] }),
   immaculate: () => { const m = loss({ mode: 'duos' }); setPutts(m, (b) => b.type !== 'eagle', 1); setPutts(m, (b) => b.type === 'eagle', 3); return { matches: [m] }; },
   'might-be-him': () => ({ matches: [win({ margin: 2 })] }),
-  himothy: () => ({ matches: [win({ margin: 3 })] }),
-  him: () => ({ matches: [win({ margin: 4 })] }),
+  himothy: () => ({ matches: [win({ margin: 6 })] }),
+  him: () => ({ matches: [win({ margin: 9 })] }),
   calculated: () => ({ matches: [win({ margin: 1 })] }),
   underdog: () => ({ matches: [win({ opponents: [oppAt(1, { elo: 1650 })] })] }),
   'giant-slayer': () => ({ matches: [win({ opponents: [oppAt(1, { elo: 1850 })] })] }),
@@ -525,9 +530,9 @@ export const EXAMPLES = {
   sniper: () => ({ matches: [setPutts(loss(), (b) => b.d === 'L' && b.type === 'birdie', 1)] }),
   iso: () => ({ matches: [setPutts(loss(), (b) => b.d === 'L' && b.type === 'par' && b.k === 0, 1)] }),
   'not-so-fast': () => ({ matches: [win({ leaders: ['them', 'them', 'them', 'me'] })] }),
-  'wire-to-wire': () => ({ matches: [win({ leaders: ['me', 'me', 'me', 'me'] })] }),
+  'wire-to-wire': () => ({ matches: [win({ margin: 4, leaders: ['me', 'me', 'me', 'me'], ahead: [3, 4, 3, 4] })] }),
   regicide: () => ({ matches: [win({ leaders: ['them', 'them', 'me', 'me'] })] }),
-  comeback: () => ({ matches: [win({ behind: [3, 1, 0, 0], leaders: ['them', 'them', 'me', 'me'] })] }),
+  comeback: () => ({ matches: [win({ behind: [5, 1, 0, 0], leaders: ['them', 'them', 'me', 'me'] })] }),
   'ice-cold': () => ({ matches: [win({ puttOff: true, margin: 0 })] }),
   smooth: () => ({ matches: [setPutts(loss(), (b) => b.putts >= 3, 2)] }),
   'back-from-dead': () => { const a = loss({ opponents: [{ ...oppAt(7), won: true }] }); const b = win({ opponents: [oppAt(7)] }); b.date = a.date + 1; return { matches: [a, b] }; },
@@ -546,8 +551,8 @@ export const EXAMPLES = {
   'win-forever': () => ({ matches: many(20, () => win({ mode: 'duos' })) }),
   scavenger: () => { const m = win({ mode: 'duos' }); setPutts(m, (b) => !b.mine && b.type === 'birdie' && b.d !== 'E', 1); return { matches: [m] }; },
   'hit-it-end-it': () => ({ matches: [win({ mode: 'duos', leaders: ['them', 'them', 'them', 'me'] })] }),
-  'fresh-blood': () => ({ profile: { placed: true } }),
-  'silver-lining': () => ({ profile: { placed: true, bestTier: 'silver' } }),
+  'fresh-blood': () => ({ matches: [loss()] }),
+  'silver-lining': () => ({ profile: { placed: true } }),
   'heart-of-gold': () => ({ profile: { placed: true, bestTier: 'gold' } }),
   platinum: () => ({ profile: { placed: true, bestTier: 'platinum' } }),
   'diamond-hands': () => ({ profile: { placed: true, bestTier: 'diamond' } }),
@@ -668,6 +673,7 @@ export function randomMatch() {
   if (m.puttOff) m.margin = 0;
   m.leaders = m.rounds.map((_, i) => (i === m.rounds.length - 1 ? (won ? 'me' : 'them') : Math.random() < 0.45 ? 'me' : 'them'));
   m.behind = m.leaders.map((u) => (u === 'me' ? 0 : rnd(4)));
+  m.ahead = m.leaders.map((u, i) => (u === 'me' ? 1 + rnd(4) : -m.behind[i]));
   m.opponents = m.opponents.map(() => ({ id: `rival-${rnd(60)}`, ruler: Math.random() < 0.4 ? 'queen' : 'king', suit: SUITS[rnd(4)], elo: 1150 + rnd(700), rankedWins: rnd(3), kingdom: STATES[rnd(STATES.length)], country: Math.random() < 0.95 ? 'US' : 'GB', friend: Math.random() < 0.5, won: !won }));
   if (m.partner) m.partner = { id: `mate-${rnd(4)}`, ruler: Math.random() < 0.4 ? 'queen' : 'king', suit: SUITS[rnd(4)], country: 'US', friend: Math.random() < 0.7, firstRanked: Math.random() < 0.1 };
   const k = STATES[rnd(STATES.length)];

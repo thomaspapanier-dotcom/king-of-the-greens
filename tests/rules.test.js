@@ -868,10 +868,10 @@ test('Conquests: every one has a rule and an example that earns it', () => {
 
 test('Conquests: a plain loss earns none of them', () => {
   const got = CQ.evaluate([CQ.testMatch()]);
-  const earned = Object.keys(got).filter((id) => got[id].done);
+  const earned = Object.keys(got).filter((id) => got[id].done && id !== 'fresh-blood'); // any ranked match earns Fresh Blood
   eq(earned, [], 'earned');
   const duos = CQ.evaluate([CQ.testMatch({ mode: 'duos' }), CQ.testMatch({ mode: '3p' })]);
-  eq(Object.keys(duos).filter((id) => duos[id].done), [], 'earned in duos/3p');
+  eq(Object.keys(duos).filter((id) => duos[id].done && id !== 'fresh-blood'), [], 'earned in duos/3p');
 });
 
 // One check per conquest: its example earns it, starting from a plain loss.
@@ -900,7 +900,10 @@ test('Conquests: thresholds sit exactly where the descriptions say', () => {
   const win = (o) => CQ.testMatch({ won: true, lost: false, opponents: [{ id: 'x', won: false }], ...o });
   eq([ev([win({ margin: 1 })], 'calculated'), ev([win({ margin: 2 })], 'calculated')], [true, false], 'calculated');
   eq([ev([win({ margin: 2 })], 'might-be-him'), ev([win({ margin: 1 })], 'might-be-him')], [true, false], 'might be him');
-  eq([ev([win({ mode: 'duos', margin: 3 })], 'himothy'), ev([win({ mode: 'duos', margin: 4 })], 'himothy')], [false, true], 'himothy duos');
+  eq([ev([win({ mode: 'duos', margin: 6 })], 'himothy'), ev([win({ mode: 'duos', margin: 7 })], 'himothy')], [false, true], 'himothy duos');
+  eq([ev([win({ margin: 8 })], 'him'), ev([win({ margin: 9 })], 'him')], [false, true], 'him');
+  eq([ev([win({ behind: [4, 0, 0, 0] })], 'comeback'), ev([win({ behind: [5, 0, 0, 0] })], 'comeback')], [false, true], 'comeback king');
+  eq([ev([win({ ahead: [3, 3, 2, 3] })], 'wire-to-wire'), ev([win({ ahead: [3, 3, 3, 3] })], 'wire-to-wire')], [false, true], 'wire to wire');
   eq([ev([CQ.testMatch({ score: -1 })], 'under-radar'), ev([CQ.testMatch({ score: -2 })], 'under-radar')], [false, true], 'under the radar');
   eq([ev([CQ.testMatch({ mode: 'duos', score: -4 })], 'under-radar'), ev([CQ.testMatch({ mode: 'duos', score: -5 })], 'under-radar')], [false, true], 'duos −5');
   eq(ev([CQ.testMatch({ score: 0, mode: 'duos' })], 'even-steven'), false, 'even steven is solo only');
@@ -910,6 +913,15 @@ test('Conquests: thresholds sit exactly where the descriptions say', () => {
   eq(CQ.evaluate([CQ.testMatch({ ranked: false, won: true, lost: false })])['off-the-record'].done, true, 'casual win');
   eq(CQ.evaluate([CQ.testMatch({ ranked: false, won: true, lost: false })])['built-for-this'].done, false, 'a casual win isn’t ranked');
   eq(CQ.evaluate([CQ.testMatch({ ranked: false, won: true, lost: false })], {}, { asRanked: true })['built-for-this'].done, true, 'test mode counts it as ranked');
+});
+
+test('Conquests: Crown vs. crown flips for a Queen (beat a King; Sisterhood)', () => {
+  const asQueen = { elo: 1450, house: 'hearts', ruler: 'queen', kingdom: 'FL', country: 'US' };
+  const beat = (ruler) => CQ.testMatch({ won: true, lost: false, me: asQueen, opponents: [{ id: 'x', ruler, suit: 'clubs', won: false }] });
+  eq([CQ.evaluate([beat('king')])['royal-rivalry'].done, CQ.evaluate([beat('queen')])['royal-rivalry'].done], [true, false], 'royal rivalry');
+  const duo = (partnerRuler) => CQ.testMatch({ mode: 'duos', won: true, lost: false, me: asQueen, partner: { id: 'p', ruler: partnerRuler } });
+  eq([CQ.evaluate([duo('queen')]).brotherhood.done, CQ.evaluate([duo('king')]).brotherhood.done], [true, false], 'sisterhood');
+  eq(CQ.evaluate([duo('king')])['royal-couple'].done, true, 'royal couple with a King');
 });
 
 test('Conquests: a real finished game becomes a match record', () => {

@@ -50,7 +50,7 @@ const ELSEWHERE = [
   X('Wei Zhang', '', 'Diamond IV', 62, 'calculated', 'CN-SH'),
   X('Li Na', '', 'Platinum III', 60, 'dead-center', 'CN-GD'),
   X('Hugo Martin', '', 'Gold I', 57, 'smooth', 'FR-IDF'),
-  X('Camille R.', '', 'Platinum V', 59, 'royal-flush', 'FR-PAC'),
+  X('Camille R.', '', 'Platinum V', 59, 'long-live', 'FR-PAC'),
   X('Daan de Vries', '', 'Gold III', 55, 'two-better', 'NL-NH'),
   X('Sanne B.', '', 'Silver II', 52, 'fresh-blood', 'NL-NB'),
   X('Kiwi', 'Tama', 'Platinum II', 60, 'king-of-skies', 'NZ-AUK'),

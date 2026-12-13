@@ -5,7 +5,7 @@ Almost all of them come from **ranked**, where both players confirm the score. O
 
 Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Mythic** (red).
 
-**124 of 163 challenges have their art.** 39 still need a badge and banner.
+**123 of 162 challenges have their art.** 39 still need a badge and banner. (Royal Flush is set aside with its art; see the end.)
 
 ---
 
@@ -36,7 +36,6 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Flawless Shawty** · Very Rare: One-putt every ball in the Short round (Round 1) of a ranked match: all 6 in a 1 v 1 or 1v1v1, all 8 of your team’s in duos.
 - **Dead Center** · Very Rare: Sink almost every ball on the first putt in the Medium round (Round 2) of a ranked match: 5 of 6 in a 1 v 1 or 1v1v1, 6 of your team’s 8 in duos.
 - **Long Live the King** · Mythic: Sink most of the balls on the first putt in the Long round (Round 3) of a ranked match: 5 of 6 in a 1 v 1 or 1v1v1, 6 of your team’s 8 in duos.
-- **Royal Flush** · Mythic: One-putt every ball in a K.O.G. Remix round of a ranked match: all three sets, Short, Medium and Long.
 - **Triple Threat** · Very Rare: One-putt every ball of a Long set (10–15 ft): both birdie balls and the par ball (duos: all 4 of your team’s).
 
 ### Scoring
@@ -53,8 +52,8 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 ### Beatdowns
 
 - **“I Might Be Him”** · Common: Win a ranked match by 2 or more strokes.
-- **Himothy** · Rare: Win a ranked match by 3 or more strokes (duos: 4 or more).
-- **Him.** · Very Rare: Win a ranked match by 4 or more strokes (duos: 5 or more).
+- **Himothy** · Rare: Win a ranked match by 6 or more strokes (duos: 7 or more).
+- **Him.** · Very Rare: Win a ranked match by 9 or more strokes (duos: 10 or more).
 - **Calculated.** · Common: Win a ranked match by exactly 1 stroke.
 
 ### Upsets
@@ -73,9 +72,9 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 ### Clutch
 
 - **Not So Fast** · Rare: Win a ranked match by taking the lead in the Eagle round (the last round).
-- **Wire to Wire** · Rare: Be the KOG (the leader) after every round of a ranked match, and win.
+- **Wire to Wire** · Rare: Lead a ranked match by 3 or more strokes after every round, and win.
 - **Regicide** · Rare: Win a ranked match after taking the crown from a KOG who had held it for 2 or more rounds in a row.
-- **Comeback King** · Very Rare: Win a ranked match after being 3 or more strokes behind at the end of any round.
+- **Comeback King** · Very Rare: Win a ranked match after being 5 or more strokes behind at the end of any round.
 - **Ice Cold** · Rare: Win a ranked match in a sudden-death putt-off.
 - **Smooth Operator** · Very Rare: Finish a ranked match without a single 3-putt.
 - **Back from the Dead** · Rare: Lose a ranked match, then beat the same opponent in your very next match.
@@ -98,8 +97,8 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 
 ### The Climb
 
-- **Fresh Blood** · Common: Finish your 10 placement matches and get your first rank.
-- **Silver Lining** · Common: Reach Silver.
+- **Fresh Blood** · Common: Play your first ranked match.
+- **Silver Lining** · Common: Finish your 10 placement matches and earn your first rank. Welcome to ranked.
 - **Heart of Gold** · Rare: Reach Gold.
 - **Platinum Plated** · Very Rare: Reach Platinum.
 - **Diamond Hands** · Very Rare: Reach Diamond.
@@ -453,3 +452,8 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Banner:** An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
 - **Files:** `badge-house-of-cards.png`, `banner-house-of-cards.png`
 
+## Set aside (not in play)
+
+Kept with the name, badge and banner art to reuse or rename later.
+
+- **Royal Flush** · Mythic: was "One-putt every ball in a K.O.G. Remix round of a ranked match". The main game has no Remix round, so it couldn't be earned. Art: assets/challenges/badge-royal-flush.webp and banner-royal-flush.webp.

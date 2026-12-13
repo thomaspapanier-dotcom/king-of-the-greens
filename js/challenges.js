@@ -22,7 +22,7 @@ const c = (id, section, mode, rarity, suit, name, how, badge, banner, queen) => 
   return Object.defineProperties(ch, { name: pick('name', name), how: pick('how', how) });
 };
 
-export const CHALLENGES = [
+const ALL = [
   // ---------- Compass Putt (one of the few outside ranked) ----------
   c('north', 'Compass Putt', 'Compass Putt', 'common', 'spades', 'The North Remembers',
     'Make a Long putt (in on the first putt) from the North tee in Compass Putt.',
@@ -139,11 +139,11 @@ export const CHALLENGES = [
     'A hand mirror reflecting a crown.',
     'The King of Diamonds checking himself out in a locker-room mirror, crown tilted just right.'),
   c('himothy', 'Beatdowns', 'Ranked', 'rare', 'diamonds', 'Himothy',
-    'Win a ranked match by 3 or more strokes (duos: 4 or more).',
+    'Win a ranked match by 6 or more strokes (duos: 7 or more).',
     'A crown with "HIM" engraved on the band.',
     'A red carpet leading to the green, camera flashes everywhere, the King strutting.'),
   c('him', 'Beatdowns', 'Ranked', 'very-rare', 'diamonds', 'Him.',
-    'Win a ranked match by 4 or more strokes (duos: 5 or more).',
+    'Win a ranked match by 9 or more strokes (duos: 10 or more).',
     'A single bold gold period under a crown. Him.',
     'All black except a gold spotlight on the King alone, crowd silhouettes bowing.'),
 
@@ -189,7 +189,7 @@ export const CHALLENGES = [
     'A hand snatching a crown before it lands on someone else’s head.',
     'A photo finish on the green: one King lunging past the others at the line.'),
   c('wire-to-wire', 'Clutch', 'Ranked', 'rare', 'spades', 'Wire to Wire',
-    'Be the KOG (the leader) after every round of a ranked match, and win.',
+    'Lead a ranked match by 3 or more strokes after every round, and win.',
     'A crown balanced on a tightrope wire.',
     'A finish ribbon stretched across the green, the King breaking the tape.'),
   c('regicide', 'Clutch', 'Ranked', 'rare', 'hearts', 'Regicide',
@@ -197,7 +197,7 @@ export const CHALLENGES = [
     'A toppled crown with a putter laid across it.',
     'A throne room with an empty throne and the old crown on the floor as the new King walks in.'),
   c('comeback', 'Clutch', 'Ranked', 'very-rare', 'hearts', 'Comeback King',
-    'Win a ranked match after being 3 or more strokes behind at the end of any round.',
+    'Win a ranked match after being 5 or more strokes behind at the end of any round.',
     'A phoenix rising with a crown on its head.',
     'Storm clouds breaking into sunlight over the green as the King rises from the bunker.'),
   c('ice-cold', 'Clutch', 'Ranked', 'rare', 'clubs', 'Ice Cold',
@@ -281,11 +281,11 @@ export const CHALLENGES = [
 
   // ---------- The climb ----------
   c('fresh-blood', 'The Climb', 'Ranked', 'common', 'spades', 'Fresh Blood',
-    'Finish your 10 placement matches and get your first rank.',
+    'Play your first ranked match.',
     'A blank shield getting its very first rank stamp.',
     'A rookie locker with the King’s first jersey hanging in it.'),
   c('silver-lining', 'The Climb', 'Ranked', 'common', 'clubs', 'Silver Lining',
-    'Reach Silver.',
+    'Finish your 10 placement matches and earn your first rank. Welcome to ranked.',
     'The Silver rank crest with a cloud wrapped around it.',
     'Storm clouds with a bright silver edge over the green.'),
   c('heart-of-gold', 'The Climb', 'Ranked', 'rare', 'hearts', 'Heart of Gold',
@@ -720,6 +720,11 @@ export const CHALLENGES = [
 // Challenges whose badge and banner art is in assets/challenges (badge-<id>.webp, banner-<id>.webp).
 export const ART = new Set(['north', 'west', 'east', 'south', 'compass-rose', 'built-for-this', 'off-the-record', 'big-wings', 'birds-of-prey', 'king-of-skies', 'flawless-shawty', 'dead-center', 'long-live', 'royal-flush', 'triple-threat', 'even-steven', 'under-radar', 'seeing-red', 'lights-out', 'untouchable', 'damage-control', 'spotless', 'clean-sheet', 'might-be-him', 'himothy', 'him', 'calculated', 'underdog', 'giant-slayer', 'faking', 'downtown', 'sharpshooter', 'sniper', 'iso', 'not-so-fast', 'wire-to-wire', 'regicide', 'comeback', 'ice-cold', 'smooth', 'back-from-dead', 'sudden-death', 'king-clutch', 'two-better', 'dynamic-duo', 'full-house', 'pickup-game', 'shoulder-burden', 'lead-the-way', 'follow-me', 'goose-maverick', 'win-forever', 'scavenger', 'hit-it-end-it', 'fresh-blood', 'silver-lining', 'heart-of-gold', 'platinum', 'diamond-hands', 'putt-master', 'hat-trick', 'heater', 'dynasty', 'four-of-a-kind', 'stranger-danger', 'new-faces', 'social-butterfly', 'royal-court', 'triple-digits', 'iron-man', 'dawn-patrol', 'crown-jewel', 'worthy-opponent', 'run-the-gauntlet', 'throne-breaker', 'away-game', 'fellow-traveler', 'long-way-home', 'foreign-soil', 'northeast', 'southeast', 'midwest', 'southwest', 'mountain-west', 'west-coast-region', 'coast-to-coast', 'defend-throne', 'kingdom-hopper', 'realm-raider', 'conqueror', 'high-king', 'fifty-crowns', 'field-trip', 'birdie-100', 'birdie-500', 'birdie-1000', 'par-100', 'par-500', 'short-250', 'medium-250', 'long-100', 'eagle-10', 'greensreader', 'master-gardener', 'dress-code', 'inner-circle', 'old-money', 'founders-portrait', 'legacy', 'heartbeat', 'bleed-red', 'heartbreaker', 'heart-of-house', 'lionheart', 'island-time', 'golden-hour', 'four-leaf', 'endless-summer', 'paradise-found', 'rough-cut', 'iced-out', 'under-pressure', 'brilliant-cut', 'priceless']);
 
+// Set aside, not in play: kept with their name, badge and banner art to reuse later (Royal Flush needed a
+// K.O.G. Remix round, which the main game no longer has).
+const SPARE = new Set(['royal-flush']);
+export const CHALLENGES = ALL.filter((x) => !SPARE.has(x.id));
+export const SET_ASIDE = ALL.filter((x) => SPARE.has(x.id));
 export const SECTIONS = [...new Set(CHALLENGES.map((x) => x.section))];
 /** Banners with no King or Queen in them: they look the same in every version. */
 export const NO_ROYALS = new Set(['triple-threat', 'downtown', 'silver-lining', 'heart-of-gold', 'crown-jewel']);
