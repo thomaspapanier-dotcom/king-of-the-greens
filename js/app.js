@@ -1704,7 +1704,7 @@ function scPlayerCard(g, person) {
   const c = plateFor(g, person);
   const rank = RK.RANKS.find((r) => r.name === c.rank);
   return `<div class="sc-card${c.me ? ' me' : ''}">
-    <img class="sc-card-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
+    ${bnFill(plateArt(c, 'banner'), 'sc')}<img class="sc-card-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
     <span class="sc-card-plate"><img class="sc-card-badge" src="${plateArt(c, 'badge')}" alt="" draggable="false">${rankBadge(rank, 30)}<span class="sc-card-name">${esc(person.name)}${c.me ? ' <em class="you">you</em>' : ''}</span>${WR.winBall(WR.levelFor(c.pct, 100), 24, '', plateSuit(c))}</span>
   </div>`;
 }
@@ -1814,7 +1814,7 @@ function pcCard(g, person, unit, up) {
   const sheetId = `gp-${g.id}-${person.id}`;
   LF.addPlayers([{ id: sheetId, tag: nick, sub: real, rank: rank || RK.RANKS[0], pct: c.pct, art: c.art, kingdom: '', me: c.me, suit: plateSuit(c), look: c.shared ? c.look || c.tone || 'white' : '', ruler: c.shared ? c.ruler : '' }]);
   return `<article class="pc rim-${rarity}${c.me ? ' me' : ''}${isUp ? ' up' : ''}" style="--rim:${CH.RARITY[rarity].color}">
-    <img class="pc-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
+    ${bnFill(plateArt(c, 'banner'), 'pc')}<img class="pc-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
     <div class="pc-top" data-action="player-open" data-v="${esc(sheetId)}" role="button" tabindex="0" aria-label="Open ${esc(nick)}’s player card">
       <img class="pc-badge" src="${plateArt(c, 'badge')}" alt="" draggable="false">
       ${rankBadge(rank, 34)}
@@ -2181,7 +2181,7 @@ function viewMe() {
   return `${topbar('My profile')}
   <main class="page">
     <section class="me-hero">
-      <img class="me-banner" src="${banner}" alt="" draggable="false">
+      ${bnFill(banner, 'me')}<img class="me-banner" src="${banner}" alt="" draggable="false">
       <div class="me-plate">
         <img class="me-badge" src="${TN.art('assets/challenges/badge-west.webp')}" alt="" draggable="false">
         ${rankBadge(gold2, 46)}
@@ -3387,7 +3387,7 @@ function profileBox() {
     const gold2 = RK.RANKS.find((r) => r.name === 'Gold II');
     const dn = displayName(myName());
     return `<div class="profile-box pb-example tappable" role="button" tabindex="0" data-action="nav" data-view="me" aria-label="Your player card: ${esc(dn.main)}, Gold II, 59% wins. Tap for your profile and stats." data-peek="${TN.art('assets/challenges/banner-west.webp')}">
-      <img class="pb-bn" src="${TN.art('assets/challenges/banner-west.webp')}" alt="" draggable="false">
+      ${bnFill(TN.art('assets/challenges/banner-west.webp'), 'pb')}<img class="pb-bn" src="${TN.art('assets/challenges/banner-west.webp')}" alt="" draggable="false">
       <span class="pb-plate">
         <img class="pb-badge" src="${TN.art('assets/challenges/badge-west.webp')}" alt="" draggable="false">
         ${rankBadge(gold2, 40)}
@@ -3528,6 +3528,10 @@ function viewHistory() {
     ${quick.length ? `<div class="section-head"><h2>Compass Putt</h2></div><div class="list">${qrows}</div>` : ''}
   </main>`;
 }
+
+/** Behind a player banner: a soft blurred copy of it, showing only in the thin edges left when the banner is
+ *  zoomed out a little (so less of the picture is cut off). */
+const bnFill = (src, kind) => `<img class="bn-fill bn-fill-${kind}" src="${src}" alt="" aria-hidden="true" draggable="false">`;
 
 /** A How to play picture (assets/howto). The words are part of the picture, so it shows full width. */
 function htpPic(name, alt, w, h) {
@@ -4698,7 +4702,26 @@ const actions = {
     const go2 = () => actions.nav({ view: 'cards' });
     if (!el || el.classList.contains('zooming') || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return go2();
     el.classList.add('zooming');
-    setTimeout(go2, 900);
+    // The table picture lifts out of its box and grows to fill the whole screen while it zooms into the felt;
+    // the menu then opens underneath and the picture fades into it.
+    const r = el.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const zoom = document.createElement('div');
+    zoom.className = 'felt-zoom';
+    const img = document.createElement('div');
+    img.className = 'felt-zoom-img';
+    Object.assign(img.style, { width: `${r.width}px`, height: `${r.height}px` });
+    zoom.append(img);
+    Object.assign(zoom.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    document.body.append(zoom);
+    zoom.getBoundingClientRect(); // start from the box
+    Object.assign(zoom.style, { left: '0px', top: '0px', width: `${vw}px`, height: `${vh}px`, borderRadius: '0px' });
+    img.style.transform = `translate(-50%, -50%) scale(${(Math.max(vw / r.width, vh / r.height) * 2.4).toFixed(2)})`;
+    setTimeout(() => {
+      go2();
+      zoom.classList.add('out');
+      setTimeout(() => zoom.remove(), 450);
+    }, 1000);
   },
   'card-open': (d) => {
     ui.cardOpen = d.v;
@@ -5008,13 +5031,13 @@ document.addEventListener('click', (e) => {
   if (!fn) return;
   // A menu box with a picture: the picture grows and brightens and its words turn to dust for 2.5 s, then the menu opens.
   if (el.matches('.art-choice, .choice.art-mode, .lb-choice, .home .challenges-choice, .home .rules-choice') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // Conquests: a longer, grander opening, 3.5 s (see .art-pop.epic).
+    // Conquests: a longer, grander opening, 2.7 s (see .art-pop.epic).
     // K.O.G. Ranked: its words hold on the picture 0.3 s longer before they blow away, and the opening runs 0.3 s
     // longer too (2.8 s).
     const epic = el.matches('.home .challenges-choice');
     const ranked = el.matches('.home .art-ranked');
     const dustAt = ranked ? performance.now() + DUST_WAIT + 300 : null;
-    reveal = { el, epic, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 3500 : ranked ? 2800 : 2500), pop: popArt(el, dustAt) };
+    reveal = { el, epic, go: () => fn(el.dataset, el), timer: setTimeout(finishReveal, epic ? 2700 : ranked ? 2800 : 2500), pop: popArt(el, dustAt) };
     if (epic) reveal.pop.forEach((n) => n.classList.contains('art-pop') && n.classList.add('epic'));
     return;
   }
