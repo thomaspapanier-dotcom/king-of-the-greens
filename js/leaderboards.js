@@ -91,6 +91,12 @@ const PLAYERS = [...new Set([ME, ...Object.values(PEOPLE), ...ELSEWHERE])]; // P
 // Countries without an Empire yet.
 const OPEN_NOTE = `<div class="lb-opencard"><b>🌍 Kings and Queens without Banners</b><p>Play from anywhere. In a country without its own League yet (${Object.values(KG.OPEN_LANDS).slice(0, 4).join(', ')} and the rest of the world), you play in the <b>Open Lands League</b> and rank on the World board. Once enough players join from a country, it gets a League of its own, with Realms, Kingdoms and a flag on the globe.</p></div>`;
 const OPEN_NAME = 'Kings and Queens without Banners';
+// U.S. state flags (from Wikimedia Commons) packed into one picture, 10 across and 5 down, in the order of KG.STATES.
+const STATE_IDX = Object.fromEntries(Object.keys(KG.STATES).map((c, i) => [c, i]));
+const stateFlag = (code) => {
+  const i = STATE_IDX[code];
+  return i == null ? '' : `<span class="lb-kbg" style="background-position:${((i % 10) / 9 * 100).toFixed(3)}% ${(Math.floor(i / 10) / 4 * 100).toFixed(3)}%" aria-hidden="true"></span>`;
+};
 const OPEN_LEAGUE = 'Open Lands League';
 const plainCountry = (c) => c.replace(/\s*\(.*\)$/, '');
 const FRIENDS = new Set(['sam', 'jimm', 'mike', 'moose', 'mac', 'fupa', 'alva'].map((k) => PEOPLE[k]).filter(Boolean));
@@ -500,8 +506,8 @@ export function leaderboardsHtml(st) {
       : `<p class="muted lb-empty">No ${st.friends ? 'friends' : 'example players'} in ${esc(where)} yet.</p>`;
   } else if (tab === 'kingdoms') {
     const list = KINGDOMS.filter((k) => (realm ? k.realm.id === realm.id : world || KG.empireOf(k.code) === st.empire)).sort((a, b) => b.avg - a.avg).slice(0, world ? 50 : 99);
-    body = `${world ? '<p class="muted small lb-note">The top 50 Kingdoms in the world.</p>' : ''}<ol class="lb-table">${list.map((k, i) => `<li class="${k.code === (kingdom || HOME) ? 'me' : ''}" data-action="lb-map" data-v="${k.code}">
-        <span class="lb-pos">${i + 1}</span>
+    body = `${world ? '<p class="muted small lb-note">The top 50 Kingdoms in the world.</p>' : ''}<ol class="lb-table">${list.map((k, i) => `<li class="${k.code === (kingdom || HOME) ? 'me' : ''}${STATE_IDX[k.code] != null ? ' lb-kflag' : ''}" data-action="lb-map" data-v="${k.code}">
+        ${stateFlag(k.code)}<span class="lb-pos">${i + 1}</span>
         <span class="lb-name"><b>${esc(k.name)}</b><small>${esc(k.realm.name)}${world ? ` · ${flagImg(k.realm.empire, 9)} ${esc(plainCountry(KG.EMPIRES[k.realm.empire].country))}` : ''}</small></span>
         <span class="lb-num"><b>${k.avg}</b><small>avg Elo</small></span>
         <span class="lb-num"><b>${k.players}</b><small>players</small></span>

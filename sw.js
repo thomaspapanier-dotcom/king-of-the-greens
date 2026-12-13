@@ -1,6 +1,6 @@
 // Offline support: cache the app shell so KOG works on the course with no signal.
 // Bump VERSION whenever app files change so phones pick up the update.
-const VERSION = 'kog-v274';
+const VERSION = 'kog-v275';
 const SHELL = [
   './',
   './index.html',
@@ -370,6 +370,7 @@ const SHELL = [
   './js/vendor/d3-geo.min.js',
   './assets/world-110m.json',
   './assets/realm-map.webp',
+  './assets/state-flags.webp',
   './js/sync.js',
   './js/auth.js',
   './js/config.js',
