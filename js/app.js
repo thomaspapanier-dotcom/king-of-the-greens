@@ -1527,7 +1527,7 @@ function viewSummary(g) {
       ${next.kind === 'eagle' ? '' : `<p class="muted small">${main ? 'All around the same hole.' : 'Around any hole the KOG picks.'}</p>`}
       ${solo || !order ? '' : `<p class="muted small">${order}</p>`}
     </section>
-    ${nextRoundFigure(next)}
+    ${nextRoundFigure(next, R.isCoop(g) ? 'duos' : g.players.length > 2 ? '3p' : 'h2h')}
   </main>
   <footer class="dock row">
     <button class="btn" data-action="open-round" data-game="${g.id}" data-i="${idx}">Request a score change</button>

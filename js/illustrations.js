@@ -232,11 +232,14 @@ const CASTS = {
   },
 };
 
+/** Duos: a rounded pad and name behind each team's two players. */
+const teamPads = (cast) => (cast.teams || []).map((t) => `<rect x="${t.x1}" y="253" width="${t.x2 - t.x1}" height="45" rx="12" fill="${t.fill}" stroke="${t.stroke}" stroke-width="1.5"/>
+     <text x="${(t.x1 + t.x2) / 2}" y="246" text-anchor="middle" class="av-name" style="fill:${t.label};font-weight:800">${t.name}</text>`).join('');
+
 function tossSvg(prefix = 'toss', cast = TOSS_CAST) {
   const lines = HOLES.map((h) => `<line class="aim ${h.k === 'h1' ? 'far' : ''}" x1="${T[0]}" y1="${T[1]}" x2="${h.x}" y2="${h.y}"/>`).join('');
   const balls = cast.balls.map((b) => `<g class="mv roll hidden" data-k="ball-${b.k}" style="${tr(...T)}">${ball(b.color)}</g>`).join('');
-  const teams = (cast.teams || []).map((t) => `<rect x="${t.x1}" y="253" width="${t.x2 - t.x1}" height="45" rx="12" fill="${t.fill}" stroke="${t.stroke}" stroke-width="1.5"/>
-     <text x="${(t.x1 + t.x2) / 2}" y="246" text-anchor="middle" class="av-name" style="fill:${t.label};font-weight:800">${t.name}</text>`).join('');
+  const teams = teamPads(cast);
   return practiceGreen(
     prefix,
     `<g class="fade" data-k="lines">${lines}</g>
@@ -389,88 +392,145 @@ const E = [165, 135];
 const H3 = [295, 165];
 const SHORT_OF_H3 = [278, 168];
 
-function eagleSvg() {
+// Who is in each mode's Eagle round: the leader tosses, the trailing player (or team) picks and putts first.
+const EAGLE_CASTS = {
+  '3p': {
+    cast: TOSS_CAST, leader: 'ava', color: PLAYERS[1].color, order: { ava: '3', ben: '1', cole: '2' }, crownTo: 180,
+    steps: [
+      'In the last round, the leader (Ava) tosses a ball onto the green.',
+      'The two holes furthest from it are the choices.',
+      'Ben, furthest behind, picks one of them.',
+      'Ben putts first, then Cole, and Ava putts last. Everyone putts 3 balls from that spot: −2 for each one that drops, −1 if the next putt drops.',
+    ],
+  },
+  h2h: {
+    cast: CASTS.h2h, leader: 'ava', color: PLAYERS[1].color, order: { ava: '2', ben: '1' }, crownTo: 220,
+    steps: [
+      'In the last round, the leader (Ava) tosses a ball onto the green.',
+      'The two holes furthest from it are the choices.',
+      'Ben, trailing, picks one of them.',
+      'Ben putts first and Ava putts last. Each of you putts 3 balls from that spot: −2 for each one that drops, −1 if the next putt drops.',
+    ],
+  },
+  duos: {
+    cast: CASTS.duos, leader: 'ava', color: '#e03131', order: { ava: '2', ben: '2', cole: '1', amanda: '1' }, crownTo: 273, balls: 4,
+    steps: [
+      'In the last round, a player on the leading team (Black Team) tosses a ball onto the green.',
+      'The two holes furthest from it are the choices.',
+      'A player on the Red Team, trailing, picks one of them.',
+      'The Red Team putts first and the Black Team putts last. Each team putts 4 balls from that spot, two per teammate: −2 for each one that drops, −1 if the next putt drops.',
+    ],
+  },
+};
+// The trailing side's eagle putts: where each ball stops, and what it scores.
+const EAGLE_PUTTS = [
+  { to: H3, pop: ['−2', 262, 140, 'gold'] },
+  { to: SHORT_OF_H3, pop: ['−1 next putt', 250, 192], miss: true },
+  { to: H3, pop: ['−2', 326, 140, 'gold'] },
+  { to: H3, pop: ['−2', 334, 192, 'gold'] },
+];
+const eagleId = (mode) => (mode === '3p' ? 'eagle' : `eagle-${mode}`);
+
+function eagleSvg(mode = '3p') {
+  const ec = EAGLE_CASTS[mode];
+  const { cast } = ec;
+  const id = eagleId(mode);
+  const from = cast.players.find((p) => p.k === ec.leader);
   const lines = ['h2', 'h3'].map((k) => {
     const h = HOLES.find((x) => x.k === k);
     return `<line class="aim far" data-k="line-${k}" x1="${E[0]}" y1="${E[1]}" x2="${h.x}" y2="${h.y}"/>`;
   }).join('');
-  const balls = [0, 1, 2].map((n) => `<g class="mv roll hidden" data-k="eb-${n}" style="${tr(...E)}">${ball(PLAYERS[1].color)}</g>`).join('');
+  const putts = EAGLE_PUTTS.slice(0, ec.balls || 3);
+  const balls = putts.map((_, n) => `<g class="mv roll hidden" data-k="eb-${n}" style="${tr(...E)}">${ball(ec.color)}</g>`).join('');
+  const pops = putts.map((pt, n) => pill(pt.pop[0], pt.pop[1], pt.pop[2], `pop-${n}`, pt.pop[3])).join('');
   return practiceGreen(
-    'eagle',
+    id,
     `<g class="fade" data-k="lines">${lines}</g>
      ${HOLES.map((h) => hole(h.x, h.y, h.k, h.dark)).join('')}
      ${pill('A', 240, 52, 'opt-a')}
      ${pill('B', 318, 186, 'opt-b')}
      <circle class="land" data-k="land" cx="${E[0]}" cy="${E[1]}" r="6"/>
      <ellipse class="toss-shadow" data-k="toss-shadow" rx="4" ry="2" fill="#000" opacity="0" style="${tr(...E)}"/>
-     <g class="mv" data-k="tossball" style="${tr(...E)}">${ball('#ffffff', 3.8)}</g>
+     <g class="mv" data-k="tossball" data-from="${from.x}" style="${tr(...E)}">${ball('#ffffff', 3.8)}</g>
      ${balls}
-     ${pill('−2', 262, 140, 'pop-0', 'gold')}
-     ${pill('−1 next putt', 262, 188, 'pop-1')}
-     ${pill('−2', 326, 140, 'pop-2', 'gold')}
-     ${avatars()}
-     ${crown(110, 248, 'crown')}`,
+     ${pops}
+     ${teamPads(cast)}
+     ${avatars(cast.players)}
+     ${crown(cast.crownX, cast.crownY || 248, 'crown')}`,
   );
 }
 
-const EAGLE = {
-  steps: [
-    { text: 'In the last round, the leader (Ava) tosses a ball onto the green.', ms: 4400 },
-    { text: 'The two holes furthest from it are the choices.', ms: 4400 },
-    { text: 'Ben, furthest behind, picks one of them.', ms: 4200 },
-    { text: 'Ben putts first, then Cole, and Ava putts last. Everyone putts 3 balls from that spot: −2 for each one that drops, −1 if the next putt drops.', ms: 6600 },
-    { text: 'Eagle scores count toward the total, so the lead can change right at the end.', ms: 4600 },
-  ],
-  apply(i, ctx) {
-    const { el } = ctx;
-    const tb = el('tossball');
-    show(tb, i >= 0);
-    el('land').classList.remove('ping');
-    if (i === 0 && ctx.anim) arc(ctx, tb, [110, 262], E, 1100, 80);
-    else {
-      place(tb, ...(i >= 0 ? E : [110, 262]));
-      el('toss-shadow').style.opacity = '0';
-    }
-    tb.classList.toggle('dim', i >= 3);
-    // choices
-    show(el('lines'), i >= 1 && i <= 3);
-    show(el('opt-a'), i === 1 || i === 2);
-    show(el('opt-b'), i === 1 || i === 2);
-    el('line-h2').classList.toggle('dropped', i >= 2);
-    el('opt-a').classList.toggle('dropped', i >= 2);
-    el('h2').classList.toggle('glow', i === 1);
-    el('h3').classList.toggle('glow', i >= 1);
-    // putts
-    PLAYERS.forEach((p, n) => {
-      const badge = el(`ord-${p.k}`);
-      badge.querySelector('text').textContent = String(['3', '1', '2'][n]); // Ben (furthest behind) first, Cole second, Ava (the leader) last
-      show(badge, i >= 3);
-    });
-    const targets = [H3, SHORT_OF_H3, H3];
-    [0, 1, 2].forEach((n) => {
-      const b = el(`eb-${n}`);
-      const pop = el(`pop-${n}`);
-      b.classList.remove('sunk');
-      show(b, i >= 3);
-      show(pop, i >= 3);
-      if (i === 3 && ctx.anim) {
-        placeNow(b, ...E);
-        show(pop, false);
-        const start = 150 + n * 1000;
-        ctx.later(() => place(b, ...targets[n]), start);
-        ctx.later(() => {
-          if (n !== 1) b.classList.add('sunk');
-          show(pop, true);
-        }, start + 1050);
-      } else {
-        place(b, ...(i >= 3 ? targets[n] : E));
-        if (i >= 3 && n !== 1) b.classList.add('sunk');
+const eagleDef = (mode) => {
+  const ec = EAGLE_CASTS[mode];
+  const { cast } = ec;
+  const putts = EAGLE_PUTTS.slice(0, ec.balls || 3);
+  const from = [cast.players.find((p) => p.k === ec.leader).x, 262];
+  const crownY = cast.crownY || 248;
+  return {
+    steps: [
+      { text: ec.steps[0], ms: 4400 },
+      { text: ec.steps[1], ms: 4400 },
+      { text: ec.steps[2], ms: 4200 },
+      { text: ec.steps[3], ms: 6600 + (putts.length - 3) * 1000 },
+      { text: 'Eagle scores count toward the total, so the lead can change right at the end.', ms: 4600 },
+    ],
+    apply(i, ctx) {
+      const { el } = ctx;
+      const tb = el('tossball');
+      show(tb, i >= 0);
+      el('land').classList.remove('ping');
+      if (i === 0 && ctx.anim) arc(ctx, tb, from, E, 1100, 80);
+      else {
+        place(tb, ...(i >= 0 ? E : from));
+        el('toss-shadow').style.opacity = '0';
       }
-    });
-    // Ben's eagles take the lead and the crown
-    place(el('crown'), i >= 4 ? 180 : 110, 248);
-  },
+      tb.classList.toggle('dim', i >= 3);
+      // choices
+      show(el('lines'), i >= 1 && i <= 3);
+      show(el('opt-a'), i === 1 || i === 2);
+      show(el('opt-b'), i === 1 || i === 2);
+      el('line-h2').classList.toggle('dropped', i >= 2);
+      el('opt-a').classList.toggle('dropped', i >= 2);
+      el('h2').classList.toggle('glow', i === 1);
+      el('h3').classList.toggle('glow', i >= 1);
+      // putting order
+      cast.players.forEach((p) => {
+        const badge = el(`ord-${p.k}`);
+        badge.querySelector('text').textContent = ec.order[p.k];
+        show(badge, i >= 3);
+      });
+      putts.forEach((pt, n) => {
+        const b = el(`eb-${n}`);
+        const pop = el(`pop-${n}`);
+        b.classList.remove('sunk');
+        show(b, i >= 3);
+        show(pop, i >= 3);
+        if (i === 3 && ctx.anim) {
+          placeNow(b, ...E);
+          show(pop, false);
+          const start = 150 + n * 1000;
+          ctx.later(() => place(b, ...pt.to), start);
+          ctx.later(() => {
+            if (!pt.miss) b.classList.add('sunk');
+            show(pop, true);
+          }, start + 1050);
+        } else {
+          place(b, ...(i >= 3 ? pt.to : E));
+          if (i >= 3 && !pt.miss) b.classList.add('sunk');
+        }
+      });
+      // The trailing side's eagles take the lead and the crown
+      place(el('crown'), i >= 4 ? ec.crownTo : cast.crownX, crownY);
+    },
+  };
 };
+const EAGLE = eagleDef('3p');
+const EAGLES = { 'eagle-h2h': eagleDef('h2h'), 'eagle-duos': eagleDef('duos') };
+/** The Eagle round animation, for How to play and the Eagle round's "Up next". mode: h2h, 3p or duos. */
+export function eagleFigure(mode = '3p') {
+  const def = mode === '3p' ? EAGLE : EAGLES[eagleId(mode)];
+  return sequenceFigure(eagleId(mode), 'Eagle round, step by step', eagleSvg(mode), def.steps);
+}
 
 function sequenceFigure(id, title, svg, steps) {
   const dots = steps.map(() => '<span class="fig-dot"></span>').join('');
@@ -833,8 +893,8 @@ export function tossFigure() {
 }
 
 /** The picture for the round coming up, shown under "Up next". */
-export function nextRoundFigure(def) {
-  if (def.kind === 'eagle') return sequenceFigure('eagle', 'Eagle round, step by step', eagleSvg(), EAGLE.steps);
+export function nextRoundFigure(def, mode = '3p') {
+  if (def.kind === 'eagle') return eagleFigure(mode);
   const key = def.kind === 'special' ? `x${def.sets[0]}` : 'round';
   return ringsFigure('next-round', 'Where the markers go this round', [key], { tabs: false });
 }
@@ -846,11 +906,11 @@ export function figures({ teams = false, mode = teams ? 'duos' : '3p' } = {}) {
     set: setFigure(),
     special: ringsFigure('special', 'The first three rounds', ['xS', 'xM', 'xL']),
     tiebreak: tiebreakFigure(mode),
-    eagle: sequenceFigure('eagle', 'Eagle round, step by step', eagleSvg(), EAGLE.steps),
+    eagle: eagleFigure(mode),
   };
 }
 
-const SEQ_DEFS = { tee: TEE, toss: TOSS, eagle: EAGLE, tiebreak: TIEBREAK, ...TIEBREAKS };
+const SEQ_DEFS = { tee: TEE, toss: TOSS, eagle: EAGLE, ...EAGLES, tiebreak: TIEBREAK, ...TIEBREAKS };
 const autoplayed = new Set();
 let listening = false;
 
