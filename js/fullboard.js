@@ -6,7 +6,7 @@ import { worldBoards } from './leaderboards.js';
 import { flagBar, flagImg } from './flags.js';
 
 const HOLD_MS = 450;
-const TABS = [['empires', 'Empires'], ['realms', 'Realms'], ['kingdoms', 'Kingdoms']];
+const TABS = [['empires', 'Countries'], ['realms', 'Realms'], ['kingdoms', 'Kingdoms']];
 const SUIT = { spades: ['♠', 'blk'], hearts: ['♥', 'red'], diamonds: ['♦', 'red'], clubs: ['♣', 'blk'] };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const CROWN = '<svg viewBox="80 5 50 38" aria-hidden="true"><path d="M88 34L82 12L96 22L105 7L114 22L128 12L122 34Z"/><rect x="88" y="37" width="34" height="4" rx="1"/></svg>';
@@ -18,7 +18,7 @@ function rowsHtml(kind, rows, home) {
   const me = (x) => (kind === 'empires' ? x.code === home.empire : kind === 'realms' ? x.id === home.realm : x.code === home.kingdom);
   const li = (x, i, inner) => `<li class="fbd-row${me(x) ? ' me' : ''}"${me(x) ? ' aria-current="true"' : ''}><span class="fbd-pos">${i + 1}</span>${inner}</li>`;
   if (kind === 'empires') {
-    return rows.map((e, i) => li(e, i, `<span class="fbd-flagcell">${flagBar(e.code, e.avg, e.country)}<small>${esc(e.country)}${me(e) ? ' · <em>Your Empire</em>' : ''}</small></span>`)).join('');
+    return rows.map((e, i) => li(e, i, `<span class="fbd-flagcell">${flagBar(e.code, e.avg, e.country)}<small>${esc(e.country)}${me(e) ? ' · <em>Your Country</em>' : ''}</small></span>`)).join('');
   }
   if (kind === 'realms') {
     return rows.map((r, i) => {
@@ -46,7 +46,7 @@ function openBoard(box) {
   el.className = 'fbd';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', 'Leaderboard: Empires, Realms and Kingdoms');
+  el.setAttribute('aria-label', 'Leaderboard: Countries, Realms and Kingdoms');
   el.innerHTML = `<div class="fbd-shade" data-fbd-close></div>
     <div class="fbd-board">
       <div class="fbd-crowns" aria-hidden="true"><i>${CROWN}</i><i class="big">${CROWN}</i><i>${CROWN}</i></div>
@@ -54,7 +54,7 @@ function openBoard(box) {
       <div class="fbd-tabs" role="tablist">${TABS.map(([k, n], i) => `<button role="tab" data-fbd-tab="${i}" aria-selected="${i === 0}">${n}</button>`).join('')}</div>
       <div class="fbd-filter"><div class="fbd-chips" role="group" aria-label="Show"></div><p class="fbd-where" data-fbd-me></p></div>
       <div class="fbd-view"><div class="fbd-track">${TABS.map(([k, n]) => `<ol class="fbd-panel" data-kind="${k}" aria-label="${n}, best average Elo first"></ol>`).join('')}</div></div>
-      <div class="fbd-foot"><span class="fbd-hint">‹ Swipe for Empires, Realms, Kingdoms ›</span>
+      <div class="fbd-foot"><span class="fbd-hint">‹ Swipe for Countries, Realms, Kingdoms ›</span>
         <button class="fbd-go" data-action="nav" data-view="leaderboards">Players &amp; full Leaderboards</button></div>
     </div>`;
   document.body.append(el);
@@ -100,7 +100,7 @@ function openBoard(box) {
     const mine = kind === 'empires' ? homeEmpire : kind === 'realms' ? homeRealm : homeKingdom;
     const at = list.findIndex((x) => x === mine);
     const name = kind === 'empires' ? plainCountry(homeEmpire.country) : kind === 'realms' ? `The ${shortRealm(homeRealm.name)} Realm` : homeKingdom.name;
-    const noun = kind === 'empires' ? 'Empires' : kind === 'realms' ? 'Realms' : 'Kingdoms';
+    const noun = kind === 'empires' ? 'Countries' : kind === 'realms' ? 'Realms' : 'Kingdoms';
     el.querySelector('.fbd-where').innerHTML = at < 0 ? ''
       : `<b>${esc(name)}</b> is <b>${ordinal(at + 1)}</b> of ${list.length} ${noun} ${where(kind)} <span aria-hidden="true">· show ›</span>`;
   };

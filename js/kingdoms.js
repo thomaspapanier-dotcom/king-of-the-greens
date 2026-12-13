@@ -175,9 +175,9 @@ const ks = (empire, s) => s.split(' ').map((k) => `${empire}-${k}`);
 
 // The Empires (countries) and their Realms.
 export const EMPIRES = {
-  US: { code: 'US', name: 'Stars & Stripes Empire', country: 'United States', realms: REALMS },
+  US: { code: 'US', name: 'Stars & Stripes League', country: 'United States', realms: REALMS },
   GB: {
-    code: 'GB', name: 'Empire of the Isles', country: 'Great Britain', realms: [
+    code: 'GB', name: 'League of the Isles', country: 'Great Britain', realms: [
       R('gb-thistle', 'Realm of the Thistle', 'Scotland', 'spades', gb('highland moray aberdeenshire angus perthshire fife stirlingshire east-lothian lothians clyde ayrshire dumfries borders argyll isles')),
       R('gb-dragon', 'Realm of the Red Dragon', 'Wales', 'hearts', gb('gwynedd clwyd powys dyfed glamorgan gwent')),
       R('gb-roses', 'Realm of the Roses', 'Northern England', 'clubs', gb('northumberland tyne-wear durham north-yorkshire east-yorkshire south-yorkshire west-yorkshire cumbria lancashire merseyside manchester cheshire')),
@@ -187,7 +187,7 @@ export const EMPIRES = {
     ],
   },
   IE: {
-    code: 'IE', name: 'Shamrock Empire', country: 'Ireland (the whole island)', realms: [
+    code: 'IE', name: 'Shamrock League', country: 'Ireland (the whole island)', realms: [
       R('ie-leinster', 'Realm of the Emerald Throne', 'Leinster', 'spades', ie('dublin wicklow wexford kilkenny carlow kildare meath louth westmeath longford offaly laois')),
       R('ie-munster', 'Realm of the Wild Atlantic', 'Munster', 'hearts', ie('cork kerry limerick clare tipperary waterford')),
       R('ie-connacht', 'Realm of the Stone Walls', 'Connacht', 'clubs', ie('galway mayo sligo leitrim roscommon')),
@@ -195,7 +195,7 @@ export const EMPIRES = {
     ],
   },
   CA: {
-    code: 'CA', name: 'Maple Leaf Empire', country: 'Canada', realms: [
+    code: 'CA', name: 'Maple Leaf League', country: 'Canada', realms: [
       R('ca-atlantic', 'Realm of the Lighthouse Coast', 'Atlantic Canada', 'spades', ['CA-NL', 'CA-NS', 'CA-NB', 'CA-PE']),
       R('ca-maple', 'Realm of the Maple Throne', 'Quebec and Ontario', 'hearts', ['CA-QC', 'CA-ON']),
       R('ca-prairie', 'Realm of the Golden Prairie', 'The Prairies', 'clubs', ['CA-MB', 'CA-SK', 'CA-AB']),
@@ -203,14 +203,14 @@ export const EMPIRES = {
     ],
   },
   AU: {
-    code: 'AU', name: 'Golden Wattle Empire', country: 'Australia', realms: [
+    code: 'AU', name: 'Golden Wattle League', country: 'Australia', realms: [
       R('au-coral', 'Realm of the Coral Coast', 'Queensland, New South Wales and the ACT', 'spades', ['AU-QLD', 'AU-NSW', 'AU-ACT']),
       R('au-southern', 'Realm of the Southern Cross', 'Victoria, South Australia and Tasmania', 'hearts', ['AU-VIC', 'AU-SA', 'AU-TAS']),
       R('au-outback', 'Realm of the Red Centre', 'Western Australia and the Northern Territory', 'diamonds', ['AU-WA', 'AU-NT']),
     ],
   },
   JP: {
-    code: 'JP', name: 'Cherry Blossom Empire', country: 'Japan', realms: [
+    code: 'JP', name: 'Cherry Blossom League', country: 'Japan', realms: [
       R('jp-snow', 'Realm of the Northern Snow', 'Hokkaido and Tohoku', 'spades', jp(1, 7)),
       R('jp-capital', 'Realm of the Eastern Capital', 'Kanto', 'hearts', jp(8, 14)),
       R('jp-fuji', 'Realm of the Sacred Mountain', 'Chubu', 'clubs', jp(15, 23)),
@@ -220,7 +220,7 @@ export const EMPIRES = {
     ],
   },
   DE: {
-    code: 'DE', name: 'Black Eagle Empire', country: 'Germany', realms: [
+    code: 'DE', name: 'Black Eagle League', country: 'Germany', realms: [
       R('de-north', 'Realm of the Northern Seas', 'Northern Germany', 'spades', ks('DE', 'SH HH HB NI MV')),
       R('de-rhine', 'Realm of the Rhine', 'Western Germany', 'hearts', ks('DE', 'NW HE RP SL')),
       R('de-linden', 'Realm of the Linden Crown', 'Eastern Germany', 'clubs', ks('DE', 'BE BB SN ST TH')),
@@ -228,14 +228,14 @@ export const EMPIRES = {
     ],
   },
   SE: {
-    code: 'SE', name: 'Three Crowns Empire', country: 'Sweden', realms: [
+    code: 'SE', name: 'Three Crowns League', country: 'Sweden', realms: [
       R('se-norrland', 'Realm of the Midnight Sun', 'Norrland', 'spades', ks('SE', 'BD AC Y Z X')),
       R('se-svealand', 'Realm of the Royal Lakes', 'Svealand', 'hearts', ks('SE', 'AB C D U T S W')),
       R('se-gotaland', 'Realm of the Rune Stones', 'Götaland', 'clubs', ks('SE', 'O N E F G H I K M')),
     ],
   },
   CN: {
-    code: 'CN', name: 'Jade Dragon Empire', country: 'China', realms: [
+    code: 'CN', name: 'Jade Dragon League', country: 'China', realms: [
       R('cn-wall', 'Realm of the Great Wall', 'North China', 'spades', ks('CN', 'BJ TJ HE SX NM')),
       R('cn-ice', 'Realm of the Ice Lanterns', 'Northeast China', 'hearts', ks('CN', 'LN JL HL')),
       R('cn-east', 'Realm of the Eastern Pearl', 'East China', 'clubs', ks('CN', 'SH JS ZJ AH FJ JX SD')),
@@ -245,7 +245,7 @@ export const EMPIRES = {
     ],
   },
   FR: {
-    code: 'FR', name: 'Fleur-de-Lis Empire', country: 'France', realms: [
+    code: 'FR', name: 'Fleur-de-Lis League', country: 'France', realms: [
       R('fr-seine', 'Realm of the Seine', 'Paris and the North', 'spades', ks('FR', 'IDF HDF NOR')),
       R('fr-champagne', 'Realm of Champagne', 'The East', 'hearts', ks('FR', 'GES BFC')),
       R('fr-loire', 'Realm of the Loire Castles', 'The West', 'clubs', ks('FR', 'BRE PDL CVL')),
@@ -254,7 +254,7 @@ export const EMPIRES = {
     ],
   },
   NL: {
-    code: 'NL', name: 'Tulip Empire', country: 'Netherlands', realms: [
+    code: 'NL', name: 'Tulip League', country: 'Netherlands', realms: [
       R('nl-wadden', 'Realm of the Wadden', 'The North', 'spades', ks('NL', 'GR FR DR')),
       R('nl-canals', 'Realm of the Canals', 'Holland and Utrecht', 'hearts', ks('NL', 'NH ZH UT')),
       R('nl-veluwe', 'Realm of the Veluwe', 'The East', 'clubs', ks('NL', 'OV GE FL')),
@@ -262,14 +262,14 @@ export const EMPIRES = {
     ],
   },
   NZ: {
-    code: 'NZ', name: 'Silver Fern Empire', country: 'New Zealand', realms: [
+    code: 'NZ', name: 'Silver Fern League', country: 'New Zealand', realms: [
       R('nz-kauri', 'Realm of the Kauri Coast', 'Upper North Island', 'spades', ks('NZ', 'NTL AUK WKO BOP GIS')),
       R('nz-fire', 'Realm of the Fire Mountains', 'Lower North Island', 'hearts', ks('NZ', 'HKB TKI MWT WGN')),
       R('nz-alps', 'Realm of the Southern Alps', 'South Island', 'clubs', ks('NZ', 'TAS NSN MBH WTC CAN OTA STL')),
     ],
   },
   ES: {
-    code: 'ES', name: 'Golden Sun Empire', country: 'Spain', realms: [
+    code: 'ES', name: 'Golden Sun League', country: 'Spain', realms: [
       R('es-green', 'Realm of the Green Coast', 'The North', 'spades', ks('ES', 'GA AS CB PV NA LO')),
       R('es-castles', 'Realm of the Castles', 'The Centre', 'hearts', ks('ES', 'MD CL CM EX')),
       R('es-med', 'Realm of the Mediterranean', 'The East and the Balearics', 'clubs', ks('ES', 'CT AR VC PM MU')),
@@ -277,7 +277,7 @@ export const EMPIRES = {
     ],
   },
   KR: {
-    code: 'KR', name: 'Morning Calm Empire', country: 'South Korea', realms: [
+    code: 'KR', name: 'Morning Calm League', country: 'South Korea', realms: [
       R('kr-han', 'Realm of the Han River', 'Seoul and the capital area', 'spades', ks('KR', '11 28 41')),
       R('kr-diamond', 'Realm of the Diamond Mountains', 'Gangwon and Chungcheong', 'hearts', ks('KR', '42 43 44 30 50')),
       R('kr-silla', 'Realm of the Silla Crown', 'Gyeongsang', 'clubs', ks('KR', '26 27 31 47 48')),
@@ -286,14 +286,14 @@ export const EMPIRES = {
   },
   // ---- the second wave ----
   ZA: {
-    code: 'ZA', name: 'Protea Empire', country: 'South Africa', realms: [
+    code: 'ZA', name: 'Protea League', country: 'South Africa', realms: [
       R('za-cape', 'Realm of the Two Oceans', 'The Cape', 'spades', ks('ZA', 'WC EC NC')),
       R('za-reef', 'Realm of the Gold Reef', 'The Highveld', 'hearts', ks('ZA', 'GT NW FS')),
       R('za-bush', 'Realm of the Big Five', 'The Bushveld and KwaZulu-Natal', 'clubs', ks('ZA', 'LP MP NL')),
     ],
   },
   MX: {
-    code: 'MX', name: 'Jaguar Empire', country: 'Mexico', realms: [
+    code: 'MX', name: 'Jaguar League', country: 'Mexico', realms: [
       R('mx-canyon', 'Realm of the Copper Canyon', 'The North', 'spades', ks('MX', 'BCN BCS SON CHH COA NLE TAM SIN DUR')),
       R('mx-agave', 'Realm of the Agave', 'The West and the Bajío', 'hearts', ks('MX', 'JAL NAY COL MIC GUA AGU ZAC QUE SLP')),
       R('mx-pyramids', 'Realm of the Pyramids', 'The Centre', 'clubs', ks('MX', 'CMX MEX HID MOR PUE TLA')),
@@ -302,7 +302,7 @@ export const EMPIRES = {
     ],
   },
   AR: {
-    code: 'AR', name: 'Gaucho Empire', country: 'Argentina', realms: [
+    code: 'AR', name: 'Gaucho League', country: 'Argentina', realms: [
       R('ar-pampas', 'Realm of the Pampas', 'Buenos Aires and the Pampas', 'spades', ks('AR', 'B C S E L X')),
       R('ar-hills', 'Realm of the Painted Hills', 'The Northwest', 'hearts', ks('AR', 'A Y T K G F')),
       R('ar-falls', 'Realm of the Falls', 'The Northeast', 'clubs', ks('AR', 'N W H P')),
@@ -311,7 +311,7 @@ export const EMPIRES = {
     ],
   },
   IN: {
-    code: 'IN', name: 'Lotus Empire', country: 'India', realms: [
+    code: 'IN', name: 'Lotus League', country: 'India', realms: [
       R('in-himalaya', 'Realm of the Himalayas', 'North India', 'spades', ks('IN', 'JK LA HP PB CH HR DL UT')),
       R('in-forts', 'Realm of the Desert Forts', 'West India', 'hearts', ks('IN', 'RJ GJ MH GA DH')),
       R('in-ganges', 'Realm of the Ganges', 'Central India', 'clubs', ks('IN', 'UP MP CT')),
@@ -321,7 +321,7 @@ export const EMPIRES = {
     ],
   },
   TH: {
-    code: 'TH', name: 'White Elephant Empire', country: 'Thailand', realms: [
+    code: 'TH', name: 'White Elephant League', country: 'Thailand', realms: [
       R('th-teak', 'Realm of the Teak Forests', 'The North', 'spades', ks('TH', '50 51 52 53 54 55 56 57 58')),
       R('th-mekong', 'Realm of the Mekong', 'The Northeast (Isan)', 'hearts', ks('TH', '30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49')),
       R('th-kings', 'Realm of the River of Kings', 'Bangkok and the Centre', 'clubs', ks('TH', '10 11 12 13 14 15 16 17 18 19 60 61 62 64 65 66 67 72 73 74 75')),
@@ -331,14 +331,14 @@ export const EMPIRES = {
     ],
   },
   AE: {
-    code: 'AE', name: 'Falcon Empire', country: 'United Arab Emirates', realms: [
+    code: 'AE', name: 'Falcon League', country: 'United Arab Emirates', realms: [
       R('ae-pearl', 'Realm of the Desert Pearl', 'Abu Dhabi', 'spades', ks('AE', 'AZ')),
       R('ae-towers', 'Realm of the Sky Towers', 'Dubai', 'hearts', ks('AE', 'DU')),
       R('ae-mountain', 'Realm of the Mountain Coast', 'The Northern Emirates', 'clubs', ks('AE', 'SH AJ UQ RK FU')),
     ],
   },
   IT: {
-    code: 'IT', name: 'Laurel Empire', country: 'Italy', realms: [
+    code: 'IT', name: 'Laurel League', country: 'Italy', realms: [
       R('it-lakes', 'Realm of the Alpine Lakes', 'The North West', 'spades', ks('IT', '21 23 25 42')),
       R('it-lagoon', 'Realm of the Lagoon', 'The North East', 'hearts', ks('IT', '32 34 36 45')),
       R('it-hills', 'Realm of the Seven Hills', 'The Centre', 'clubs', ks('IT', '52 55 57 62')),
@@ -347,13 +347,13 @@ export const EMPIRES = {
     ],
   },
   DK: {
-    code: 'DK', name: 'Viking Empire', country: 'Denmark', realms: [
+    code: 'DK', name: 'Viking League', country: 'Denmark', realms: [
       R('dk-longships', 'Realm of the Longships', 'Jutland and Funen', 'spades', ks('DK', '81 82 83')),
       R('dk-spires', 'Realm of the Copper Spires', 'Zealand and Copenhagen', 'hearts', ks('DK', '84 85')),
     ],
   },
   NO: {
-    code: 'NO', name: 'Fjord Empire', country: 'Norway', realms: [
+    code: 'NO', name: 'Fjord League', country: 'Norway', realms: [
       R('no-capital', 'Realm of the Ski Jumps', 'Eastern Norway', 'spades', ks('NO', '03 31 32 33 34 39 40')),
       R('no-pulpit', 'Realm of the Pulpit Rock', 'Southern and Western Norway', 'hearts', ks('NO', '42 11 46 15')),
       R('no-aurora', 'Realm of the Aurora', 'Central and Northern Norway', 'clubs', ks('NO', '50 18 55 56')),

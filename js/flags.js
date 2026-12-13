@@ -125,6 +125,11 @@ const BAR = {
   IN: { em: [{ box: [12, 6.9, 18, 13.1], fill: '#fff', at: 0.5, pad: 0 }] },
   AE: { fly: 7.5 },
 };
+// Kings and Queens without Banners (the Open Lands League): no flag, just green land under a blue sky with a
+// small white globe at the hoist.
+const OPEN_ART = '<rect width="168" height="10" fill="#2f6f9e"/><rect y="10" width="168" height="10" fill="#2f7a4a"/>'
+  + '<g fill="none" stroke="#fff" stroke-width=".9" opacity=".9"><circle cx="15" cy="10" r="6.2"/><ellipse cx="15" cy="10" rx="2.6" ry="6.2"/>'
+  + '<path d="M8.8 10h12.4M9.8 6.8h10.4M9.8 13.2h10.4"/></g>';
 // Bars are drawn 20 tall and BAR_W long; the CSS keeps the same shape (aspect-ratio) on every screen.
 export const BAR_W = 168;
 const sub = (x, y, w, h, vb, draw, keep = true) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}"`
@@ -132,6 +137,7 @@ const sub = (x, y, w, h, vb, draw, keep = true) => `<svg x="${x}" y="${y}" width
 
 /** Just the flag, filling a BAR_W × 20 bar (no frame, no number). */
 export function flagBarArt(code) {
+  if (code === 'OL') return OPEN_ART;
   const draw = DRAW[code];
   if (!draw) return '';
   const W = BAR_W;

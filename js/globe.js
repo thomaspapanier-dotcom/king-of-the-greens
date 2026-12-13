@@ -8,30 +8,30 @@ import { flagImage } from './flags.js';
 // `tag` nudges the name tag (in pixels) so neighbours like Great Britain and Ireland don't overlap.
 // The globe's outlines put Northern Ireland with the United Kingdom, so tapping it opens Great Britain's map.
 export const LIVE = {
-  'United States of America': { code: 'US', name: 'Stars & Stripes Empire', center: [-98, 39] },
-  'United Kingdom': { code: 'GB', name: 'Empire of the Isles', center: [-2.5, 54.5], tag: [46, -16] },
-  Ireland: { code: 'IE', name: 'Shamrock Empire', center: [-8, 53.3], tag: [-54, 20] },
-  Canada: { code: 'CA', name: 'Maple Leaf Empire', center: [-100, 58] },
-  Australia: { code: 'AU', name: 'Golden Wattle Empire', center: [134, -25] },
-  Japan: { code: 'JP', name: 'Cherry Blossom Empire', center: [138, 37] },
-  Germany: { code: 'DE', name: 'Black Eagle Empire', center: [10.4, 51.2] },
-  Sweden: { code: 'SE', name: 'Three Crowns Empire', center: [15.5, 62] },
-  China: { code: 'CN', name: 'Jade Dragon Empire', center: [104, 35] },
-  France: { code: 'FR', name: 'Fleur-de-Lis Empire', center: [2.4, 46.6] },
-  Netherlands: { code: 'NL', name: 'Tulip Empire', center: [5.5, 52.2] },
-  'New Zealand': { code: 'NZ', name: 'Silver Fern Empire', center: [172.5, -41.5] },
-  Spain: { code: 'ES', name: 'Golden Sun Empire', center: [-3.7, 40.2] },
-  'South Korea': { code: 'KR', name: 'Morning Calm Empire', center: [127.8, 36.4] },
+  'United States of America': { code: 'US', name: 'Stars & Stripes League', center: [-98, 39] },
+  'United Kingdom': { code: 'GB', name: 'League of the Isles', center: [-2.5, 54.5], tag: [46, -16] },
+  Ireland: { code: 'IE', name: 'Shamrock League', center: [-8, 53.3], tag: [-54, 20] },
+  Canada: { code: 'CA', name: 'Maple Leaf League', center: [-100, 58] },
+  Australia: { code: 'AU', name: 'Golden Wattle League', center: [134, -25] },
+  Japan: { code: 'JP', name: 'Cherry Blossom League', center: [138, 37] },
+  Germany: { code: 'DE', name: 'Black Eagle League', center: [10.4, 51.2] },
+  Sweden: { code: 'SE', name: 'Three Crowns League', center: [15.5, 62] },
+  China: { code: 'CN', name: 'Jade Dragon League', center: [104, 35] },
+  France: { code: 'FR', name: 'Fleur-de-Lis League', center: [2.4, 46.6] },
+  Netherlands: { code: 'NL', name: 'Tulip League', center: [5.5, 52.2] },
+  'New Zealand': { code: 'NZ', name: 'Silver Fern League', center: [172.5, -41.5] },
+  Spain: { code: 'ES', name: 'Golden Sun League', center: [-3.7, 40.2] },
+  'South Korea': { code: 'KR', name: 'Morning Calm League', center: [127.8, 36.4] },
   // the second wave
-  'South Africa': { code: 'ZA', name: 'Protea Empire', center: [24.5, -29] },
-  Mexico: { code: 'MX', name: 'Jaguar Empire', center: [-102.5, 23.6] },
-  Argentina: { code: 'AR', name: 'Gaucho Empire', center: [-64.5, -35] },
-  India: { code: 'IN', name: 'Lotus Empire', center: [79, 22] },
-  Thailand: { code: 'TH', name: 'White Elephant Empire', center: [101, 15.5] },
-  'United Arab Emirates': { code: 'AE', name: 'Falcon Empire', center: [54.3, 23.9] },
-  Italy: { code: 'IT', name: 'Laurel Empire', center: [12.6, 42.6] },
-  Denmark: { code: 'DK', name: 'Viking Empire', center: [9.8, 56] },
-  Norway: { code: 'NO', name: 'Fjord Empire', center: [9.5, 61.5] },
+  'South Africa': { code: 'ZA', name: 'Protea League', center: [24.5, -29] },
+  Mexico: { code: 'MX', name: 'Jaguar League', center: [-102.5, 23.6] },
+  Argentina: { code: 'AR', name: 'Gaucho League', center: [-64.5, -35] },
+  India: { code: 'IN', name: 'Lotus League', center: [79, 22] },
+  Thailand: { code: 'TH', name: 'White Elephant League', center: [101, 15.5] },
+  'United Arab Emirates': { code: 'AE', name: 'Falcon League', center: [54.3, 23.9] },
+  Italy: { code: 'IT', name: 'Laurel League', center: [12.6, 42.6] },
+  Denmark: { code: 'DK', name: 'Viking League', center: [9.8, 56] },
+  Norway: { code: 'NO', name: 'Fjord League', center: [9.5, 61.5] },
 };
 // Next up (shown a little brighter, "coming soon").
 const SOON = new Set([]);
@@ -368,15 +368,15 @@ export async function mountGlobe(canvas, st, { onEmpire, onInfo, zoomOut }) {
     const ll = proj.invert([px, py]);
     if (!tag && (!ll || d3.geoDistance(ll, [-rot[0], -rot[1]]) > Math.PI / 2)) return;
     const f = tag ? null : world.features.find((x) => d3.geoContains(x, ll));
-    if (!tag && !f) return onInfo('Spin the globe and tap an Empire.');
+    if (!tag && !f) return onInfo('Spin the globe and tap a country.');
     const live = tag ? tag.e : LIVE[f.properties.name];
     if (live) {
       onInfo(`Entering the ${live.name}…`);
       fly([-live.center[0], -live.center[1], 0], Math.max(scale, R * 3.2), 850, () => { st.zoom = 1; onEmpire(live.code); });
     } else {
       onInfo(SOON.has(f.properties.name)
-        ? `${f.properties.name}: Empire coming soon. Tap a gold Empire.`
-        : `${f.properties.name} is in the Open Lands: players there rank on the World board until enough join to make it an Empire.`);
+        ? `${f.properties.name}: League coming soon. Tap a gold country.`
+        : `${f.properties.name} is in the Open Lands League: players there rank on the World board until enough join to give it a League of its own.`);
     }
   };
   canvas.addEventListener('pointerup', end);

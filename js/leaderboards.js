@@ -89,7 +89,10 @@ addPlayers(ELSEWHERE);
 const PLAYERS = [...new Set([ME, ...Object.values(PEOPLE), ...ELSEWHERE])]; // PEOPLE includes you as .me
 // Your friends (example: the people you play with most), for "Filter by: Friends".
 // Countries without an Empire yet.
-const OPEN_NOTE = `<div class="lb-opencard"><b>🌍 The Open Lands</b><p>Play from anywhere. In a country without an Empire yet (${Object.values(KG.OPEN_LANDS).slice(0, 4).join(', ')} and the rest of the world), you play in the Open Lands and rank on the World board. Once enough players join from a country, it becomes an Empire of its own, with Realms, Kingdoms and a flag on the globe.</p></div>`;
+const OPEN_NOTE = `<div class="lb-opencard"><b>🌍 Kings and Queens without Banners</b><p>Play from anywhere. In a country without its own League yet (${Object.values(KG.OPEN_LANDS).slice(0, 4).join(', ')} and the rest of the world), you play in the <b>Open Lands League</b> and rank on the World board. Once enough players join from a country, it gets a League of its own, with Realms, Kingdoms and a flag on the globe.</p></div>`;
+const OPEN_NAME = 'Kings and Queens without Banners';
+const OPEN_LEAGUE = 'Open Lands League';
+const plainCountry = (c) => c.replace(/\s*\(.*\)$/, '');
 const FRIENDS = new Set(['sam', 'jimm', 'mike', 'moose', 'mac', 'fupa', 'alva'].map((k) => PEOPLE[k]).filter(Boolean));
 
 // Steady made-up numbers per Kingdom, so the example board doesn't reshuffle on every visit.
@@ -127,11 +130,14 @@ const EMPIRE_ROWS = Object.values(KG.EMPIRES).map((e) => {
   return { ...e, players, avg: Math.round(rs.reduce((n, r) => n + r.avg * r.players, 0) / players), kingdoms: rs.reduce((n, r) => n + r.states.length, 0) };
 });
 
+// The rest of the world, as one row on the Countries board: everyone in a country without its own League yet.
+const OPEN_ROW = { code: 'OL', name: OPEN_LEAGUE, country: OPEN_NAME, players: 1240, avg: 1574 - (GOLF_ORDER.length + 1) * 6, open: true };
+
 /** The world boards, best average Elo first, and where you are, for the menu's full board (no players there). */
 export function worldBoards() {
   const byAvg = (a, b) => b.avg - a.avg;
   return {
-    empires: [...EMPIRE_ROWS].sort(byAvg).map((e) => ({ code: e.code, name: e.name, country: e.country, avg: e.avg })),
+    empires: [...EMPIRE_ROWS, OPEN_ROW].sort(byAvg).map((e) => ({ code: e.code, name: e.name, country: e.country, avg: e.avg })),
     realms: [...REALM_ROWS].sort(byAvg).map((r) => ({ id: r.id, name: r.name, suit: r.suit, empire: r.empire, avg: r.avg })),
     kingdoms: [...KINGDOMS].sort(byAvg).map((k) => ({ code: k.code, name: KG.kingdomPlain(k.code), empire: k.realm.empire, realm: k.realm.id, avg: k.avg })),
     home: { kingdom: HOME, realm: KG.realmOf(HOME).id, empire: KG.empireOf(HOME) },
@@ -151,6 +157,10 @@ export function lbMapTap(st, v) {
     st.realm = null;
     st.kingdom = null;
     st.zoomOut = !wasWorld && st.empire === 'US'; // pull back out from the Stars & Stripes Empire to the globe
+  } else if (v === 'empire:OL') { // the Open Lands League has no map of its own: the World board
+    st.world = true;
+    st.realm = null;
+    st.kingdom = null;
   } else if (v && v.startsWith('empire:')) {
     st.empire = v.slice(7);
     st.realm = null;
@@ -441,35 +451,35 @@ export function leaderboardsHtml(st) {
 
   // What's picked on the map
   const head = world
-    ? `<b>The World</b><span>${Object.keys(KG.EMPIRES).length} Empires · spin the globe and tap one to zoom in</span>`
+    ? `<b>The World</b><span>${Object.keys(KG.EMPIRES).length} countries with a League, and the ${OPEN_LEAGUE} · spin the globe and tap one</span>`
     : kingdom
     ? `<b>${esc(KG.kingdomName(kingdom))}</b><span>${esc(realm.name)}${kingdom === HOME ? ' · <em>Your Kingdom</em>' : ''}</span>`
     : realm
       ? `<b style="color:${COLOR[realm.id]}">${esc(realm.name)}</b><span>${realm.region} · ${realm.states.length} Kingdoms${realm.id === homeRealm.id ? ' · <em>Your Realm</em>' : ''} · tap a Kingdom</span>`
-      : `<b>${flagImg(empire.code, 15)} ${empire.name}</b><span>${empire.country} · ${empire.realms.length} Realms, ${empire.realms.reduce((n, r) => n + r.states.length, 0)} Kingdoms${isHomeEmpire ? ' · <em>Your Empire</em>' : ''} · tap a Realm</span>`;
+      : `<b>${flagImg(empire.code, 15)} ${esc(plainCountry(empire.country))}</b><span>${esc(empire.name)} – ${empire.realms.length} Realms, ${empire.realms.reduce((n, r) => n + r.states.length, 0)} Kingdoms${isHomeEmpire ? ' · <em>Your Country</em>' : ''} · tap a Realm</span>`;
   const quick = (v, label, on) => `<button class="chip ${on ? 'on' : ''}" data-action="lb-map" data-v="${v}">${label}</button>`;
   // Tapping beside a Kingdom or Realm also goes back a level; this button says so out loud.
   const back = world ? ''
     : kingdom ? ['realm:' + realm.id, 'Back to Realm']
-    : realm ? ['empire', 'Back to Empire']
+    : realm ? ['empire', `Back to ${plainCountry(empire.country)}`]
     : ['world', 'Back to globe'];
   const backBtn = back ? `<button class="lb-back" data-action="lb-map" data-v="${back[0]}">‹ ${back[1]}</button>` : '';
   const mapCard = `<section class="card lb-mapcard">
       <div class="lb-headrow"><div class="lb-maphead">${head}</div>${backBtn}</div>
       ${world
-    ? `${(st.zPrev = null) || ''}<div class="lb-map lb-globe-wrap"><canvas class="lb-globe" aria-label="Globe of the world. Drag to spin it, pinch or use the buttons to zoom, tap an Empire to open it."></canvas><div class="globe-zoom"><button type="button" data-globe-zoom="in" aria-label="Zoom in">+</button><button type="button" data-globe-zoom="out" aria-label="Zoom out">−</button></div><p class="lb-globe-tip">Drag to spin, pinch to zoom. Tap an Empire.</p></div>`
+    ? `${(st.zPrev = null) || ''}<div class="lb-map lb-globe-wrap"><canvas class="lb-globe" aria-label="Globe of the world. Drag to spin it, pinch or use the buttons to zoom, tap a country to open it."></canvas><div class="globe-zoom"><button type="button" data-globe-zoom="in" aria-label="Zoom in">+</button><button type="button" data-globe-zoom="out" aria-label="Zoom out">−</button></div><p class="lb-globe-tip">Drag to spin, pinch to zoom. Tap a country.</p></div>`
     : !painted
       ? (EMPIRE_PAINT[st.empire]
         ? `<div class="lb-map lb-pmap lb-emap${enter ? ' enter' : ''}">${emapHtml(st)}</div>`
         : `<div class="lb-map lb-vmap${enter ? ' enter' : ''}">${vmapHtml(st)}</div>`)
     : !realm
-      ? `${(st.zPrev = null) || ''}<div class="lb-map lb-paint${enter ? ' enter' : ''}" role="img" aria-label="Painted map of the six Realms of the Stars & Stripes Empire. Tap a Realm to open it.">
+      ? `${(st.zPrev = null) || ''}<div class="lb-map lb-paint${enter ? ' enter' : ''}" role="img" aria-label="Painted map of the six Realms of the United States. Tap a Realm to open it.">
           <img src="assets/realm-map.webp" alt="" draggable="false">
           <span class="lb-paint-home" style="left:${HOME_PCT[0].toFixed(1)}%;top:${HOME_PCT[1].toFixed(1)}%" title="Your Kingdom: Florida"><i>★</i><b>Your Kingdom</b></span>
         </div>`
       : `<div class="lb-map lb-pmap${enter ? ' enter' : ''}">${mapHtml(st)}</div>`}
       <div class="lb-filter"><span class="lb-filter-label">Filter by</span>
-        <div class="chips lb-chips"><button class="chip ${st.friends ? 'on' : ''}" data-action="lb-friends" aria-pressed="${Boolean(st.friends)}">Friends</button>${quick('my-kingdom', 'Kingdom', !world && kingdom === HOME)}${quick('my-realm', 'Realm', !world && realm?.id === homeRealm.id && !kingdom)}${quick('my-empire', 'Empire', !world && !realm && isHomeEmpire)}${quick('world', 'World', world)}</div>
+        <div class="chips lb-chips"><button class="chip ${st.friends ? 'on' : ''}" data-action="lb-friends" aria-pressed="${Boolean(st.friends)}">Friends Only</button>${quick('my-kingdom', 'Kingdom', !world && kingdom === HOME)}${quick('my-realm', 'Realm', !world && realm?.id === homeRealm.id && !kingdom)}${quick('my-empire', 'Country', !world && !realm && isHomeEmpire)}${quick('world', 'World', world)}</div>
       </div>
     </section>`;
 
@@ -492,23 +502,23 @@ export function leaderboardsHtml(st) {
     const list = KINGDOMS.filter((k) => (realm ? k.realm.id === realm.id : world || KG.empireOf(k.code) === st.empire)).sort((a, b) => b.avg - a.avg).slice(0, world ? 50 : 99);
     body = `${world ? '<p class="muted small lb-note">The top 50 Kingdoms in the world.</p>' : ''}<ol class="lb-table">${list.map((k, i) => `<li class="${k.code === (kingdom || HOME) ? 'me' : ''}" data-action="lb-map" data-v="${k.code}">
         <span class="lb-pos">${i + 1}</span>
-        <span class="lb-name"><b>${esc(k.name)}</b><small>${esc(k.realm.name)}${world ? ` · ${flagImg(k.realm.empire, 9)} ${esc(KG.EMPIRES[k.realm.empire].name)}` : ''}</small></span>
+        <span class="lb-name"><b>${esc(k.name)}</b><small>${esc(k.realm.name)}${world ? ` · ${flagImg(k.realm.empire, 9)} ${esc(plainCountry(KG.EMPIRES[k.realm.empire].country))}` : ''}</small></span>
         <span class="lb-num"><b>${k.avg}</b><small>avg Elo</small></span>
         <span class="lb-num"><b>${k.players}</b><small>players</small></span>
       </li>`).join('')}</ol>`;
   } else if (tab === 'empires') {
-    const list = [...EMPIRE_ROWS].sort((a, b) => b.avg - a.avg);
-    // Each Empire is its flag as a painted nameplate with the average Elo on it; the name and counts sit under it.
-    body = `<ol class="lb-table lb-empires">${list.map((e, i) => `<li class="lb-empire${!world && e.code === st.empire ? ' me' : ''}" data-action="lb-map" data-v="empire:${e.code}">
+    const list = [...EMPIRE_ROWS, OPEN_ROW].sort((a, b) => b.avg - a.avg);
+    // Each country is its flag as a painted nameplate with the average Elo on it; the name, League and counts sit under it.
+    body = `<ol class="lb-table lb-empires">${list.map((e, i) => `<li class="lb-empire${(e.open ? world : !world && e.code === st.empire) ? ' me' : ''}" data-action="lb-map" data-v="empire:${e.code}">
         <span class="lb-pos">${i + 1}</span>
         <span class="lb-ebar">${flagBar(e.code, e.avg, e.country)}
-          <small><b>${esc(e.name)}</b> · ${esc(e.country)} · ${e.players.toLocaleString()} players · ${e.realms.length} Realms · ${e.kingdoms} Kingdoms${e.code === KG.empireOf(HOME) ? ' · <em>Your Empire</em>' : ''}</small></span>
+          <small><b>${esc(plainCountry(e.country))}</b> · ${esc(e.name)} · ${e.players.toLocaleString()} players${e.open ? ' · every country without its own League yet' : ` · ${e.realms.length} Realms · ${e.kingdoms} Kingdoms`}${e.code === KG.empireOf(HOME) ? ' · <em>Your Country</em>' : ''}</small></span>
       </li>`).join('')}</ol>${OPEN_NOTE}`;
   } else {
     const list = REALM_ROWS.filter((r) => world || r.empire === st.empire).sort((a, b) => b.avg - a.avg);
     body = `<ol class="lb-table realms">${list.map((r, i) => `<li class="${r.id === (realm || homeRealm).id ? 'me' : ''}" data-action="lb-map" data-v="realm:${r.id}" style="--c:${COLOR[r.id]}">
         <span class="lb-pos">${i + 1}</span>
-        <span class="lb-name"><b><i class="lb-dot"></i>${esc(r.name)}</b><small>${world ? `${flagImg(r.empire, 9)} ${esc(KG.EMPIRES[r.empire].name)} · ` : ''}${r.region} · ${r.states.length} Kingdoms · top: ${esc(r.top.name)}</small></span>
+        <span class="lb-name"><b><i class="lb-dot"></i>${esc(r.name)}</b><small>${world ? `${flagImg(r.empire, 9)} ${esc(plainCountry(KG.EMPIRES[r.empire].country))} · ` : ''}${r.region} · ${r.states.length} Kingdoms · top: ${esc(r.top.name)}</small></span>
         <span class="lb-num"><b>${r.avg}</b><small>avg Elo</small></span>
         <span class="lb-num"><b>${r.players.toLocaleString()}</b><small>players</small></span>
       </li>`).join('')}</ol>`;
@@ -516,11 +526,11 @@ export function leaderboardsHtml(st) {
   const friendsNote = st.friends
     ? (tab === 'players'
       ? `<p class="muted small lb-note">Showing you and your friends${world ? '' : ` in ${esc(where)}`}.</p>`
-      : '<p class="muted small lb-note">The Friends filter applies to the Players board.</p>')
+      : '<p class="muted small lb-note">The Friends Only filter applies to the Players board.</p>')
     : '';
   return `${mapCard}
-    <div class="seg-wide lb-tabs" role="group" aria-label="Leaderboard">${seg('players', 'Players')}${seg('kingdoms', 'Kingdoms')}${seg('realms', 'Realms')}${seg('empires', 'Empires')}</div>
+    <div class="seg-wide lb-tabs" role="group" aria-label="Leaderboard">${seg('players', 'Players')}${seg('kingdoms', 'Kingdoms')}${seg('realms', 'Realms')}${seg('empires', 'Countries')}</div>
     ${friendsNote}
     ${body}
-    <p class="muted small lf-example">Your Kingdom is the state you sign up in. Kingdoms band together into Realms, and the Realms of a country make up its Empire. In a country without an Empire yet? You play in the Open Lands. Example players and numbers until ranked play goes live.</p>`;
+    <p class="muted small lf-example">Your Kingdom is the state you sign up in. Kingdoms band together into Realms, and the Realms of a country make up its League. In a country without its own League yet? You play in the Open Lands League as one of the Kings and Queens without Banners. Example players and numbers until ranked play goes live.</p>`;
 }

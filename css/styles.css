@@ -1637,6 +1637,8 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 @keyframes lb-enter { from { opacity: 0; transform: scale(0.55); } }
 .lb-chips { flex-wrap: nowrap; gap: 6px; }
 .lb-chips .chip { flex: 1; justify-content: center; min-width: 0; padding: 6px 4px; font-size: 13px; white-space: nowrap; }
+.lb-chips .chip:first-child { flex: 1.45; } /* "Friends Only" needs a little more room */
+.lb-chips .chip { font-size: 12.5px; padding: 6px 3px; }
 .lb-tabs .seg-opt { font-size: 14px; }
 .lb-table li.soon { grid-template-columns: 26px 1fr; opacity: 0.6; }
 
