@@ -2895,3 +2895,32 @@ body.fbd-lock { overflow: hidden; }
 /* The conquest details already show the whole picture */
 .ch-art.big:not(.ph) .ch-bn { left: 0; width: 100%; -webkit-mask-image: none; mask-image: none; }
 .ch-art.big:not(.ph) .ch-bg { display: none; }
+
+/* Scorecard: Medium in the same yellow as "Medium" everywhere else (not the gold of Enter score and Total),
+   with a thin dark edge instead of the white glow so it reads on the light tint */
+.pc-sc th.pc-m, .pc-sc th.pc-m .pc-rd { color: #ffd43b; }
+.pc-sc th.pc-m .pc-rd { text-shadow: -0.6px -0.6px 0 #3b2a00, 0.6px -0.6px 0 #3b2a00, -0.6px 0.6px 0 #3b2a00, 0.6px 0.6px 0 #3b2a00, 0 1px 2px rgba(0, 0, 0, 0.55); }
+
+/* Tee flip: the question in Royal King like the app's headings; each choice is that player's card (a team: both cards) */
+.prompt.tee-q { font-family: "Royal King", Georgia, "Times New Roman", serif; font-synthesis: none; font-weight: 400; font-size: 21px; color: #f5d76e; letter-spacing: 0.02em; text-shadow: 0 1px 3px #000; }
+.prompt.tee-q b { font-weight: 400; color: #fff; }
+.pick-list { display: grid; gap: 10px; margin: 8px 0; }
+.pick-card { position: relative; display: grid; gap: 6px; width: 100%; padding: 4px; border: 2px solid transparent; border-radius: 18px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.15s; }
+.pick-card:active:not(:disabled) { transform: scale(0.98); }
+.pick-card.team { padding: 6px; border-color: rgba(245, 215, 110, 0.25); background: rgba(10, 20, 14, 0.55); }
+.pick-card.on { border-color: #f5d76e; box-shadow: 0 0 0 1px #f5d76e, 0 0 16px rgba(245, 215, 110, 0.45); }
+.pick-card:disabled { cursor: default; }
+.pick-card:disabled:not(.on) { opacity: 0.4; }
+.pick-team { font-family: "Royal King", Georgia, serif; font-size: 16px; color: #f5d76e; padding: 2px 6px 0; }
+.pick-tag { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); z-index: 2; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+.pick-card.team .pick-tag { top: 14px; transform: none; }
+
+/* Start of a game: How to play opens over the screen */
+.htp-open-btn { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px auto 4px; padding: 10px 20px; border: 1.5px solid #f5d76e; border-radius: 999px; background: rgba(10, 20, 14, 0.75); color: #f5d76e; font: 400 17px "Royal King", Georgia, serif; font-synthesis: none; letter-spacing: 0.02em; cursor: pointer; }
+.htp-open-btn .ico { width: 18px; height: 18px; }
+.htp-sheet { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; background: #0b1610; animation: htp-sheet-in 0.28s ease-out; }
+@keyframes htp-sheet-in { from { transform: translateY(24px); opacity: 0; } }
+.htp-sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px; border-bottom: 1px solid rgba(245, 215, 110, 0.35); background: #07100b; }
+.htp-sheet-bar b { font: 400 20px "Royal King", Georgia, serif; color: #f5d76e; font-synthesis: none; }
+.htp-sheet-x { width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #fff; font-size: 17px; cursor: pointer; }
+.htp-sheet-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }

@@ -946,7 +946,7 @@ function viewToss(g) {
       </ol>
       ${g.sync ? '<p class="muted small">Only one phone needs to do this.</p>' : ''}
     </section>
-    ${tossFigure()}
+    ${htpOpenBtn()}
     ${next}
     <div class="rank-list">${list}</div>
     <p class="muted small center">Pointing between two? Flip it again.</p>
@@ -1090,6 +1090,25 @@ function twoMarkerPlan(g, idx, order, who) {
   return `${who(none)} sets no marker. ${lines.join(' ')}`;
 }
 
+/** Tee flip: a player (or team) to tap, shown as their player card (a team: both teammates' cards). */
+function pickCard(g, id, { on = false, disabled = false, tag = '', gold = true } = {}) {
+  const coop = R.isCoop(g);
+  const members = coop ? g.teams[id] || [] : [g.players.find((p) => p.id === id)];
+  return `<button class="pick-card${on ? ' on' : ''}${coop ? ' team' : ''}" data-action="toss-pick" data-pid="${id}" ${disabled ? 'disabled' : ''} aria-pressed="${on}" aria-label="${esc(playerName(g, id))}">
+    ${coop ? `<span class="pick-team">${esc(playerName(g, id))}</span>` : ''}
+    ${members.map((m) => scPlayerCard(g, m)).join('')}
+    ${tag ? `<span class="tag${gold ? ' gold' : ''} pick-tag">${tag}</span>` : ''}
+  </button>`;
+}
+/** Start of a game: How to play opens on top of this screen (closing it comes straight back here). */
+const htpOpenBtn = () => `<button class="htp-open-btn" data-action="htp-overlay">${ICON.question || ''}<span>How to play</span></button>`;
+function htpOverlayHtml() {
+  return `<div class="htp-sheet" role="dialog" aria-modal="true" aria-label="How to play">
+    <div class="htp-sheet-bar"><b>How to play</b><button class="htp-sheet-x" data-action="htp-overlay-close" aria-label="Close How to play">✕</button></div>
+    <div class="htp-sheet-body page prose">${rulesContent()}</div>
+  </div>`;
+}
+
 /** The main game: flip a tee before Rounds 1–3 (who putts first), or for the lead when countback can't settle it. */
 function viewRoundFlip(g) {
   const idx = g.stages.length; // the round about to start
@@ -1101,8 +1120,7 @@ function viewRoundFlip(g) {
     const lead = R.leadAfter(g, idx - 1);
     const pick = ui.toss[0];
     const list = lead.flip
-      .map((id) => `<button class="rank-btn ${pick === id ? 'on' : ''}" data-action="toss-pick" data-pid="${id}" ${pick && pick !== id ? 'disabled' : ''}>
-        <span class="rank-name">${esc(playerName(g, id))}</span>${pick === id ? `<span class="tag gold">${ICON.crown} Leader</span>` : ''}</button>`)
+      .map((id) => pickCard(g, id, { on: pick === id, disabled: pick && pick !== id, tag: pick === id ? `${ICON.crown} Leader` : '' }))
       .join('');
     const names = lead.flip.map(who).join(lead.flip.length > 2 ? ', ' : ' and ');
     return `${topbar('Flip for the lead', 'home', gameRight(g))}
@@ -1115,8 +1133,8 @@ function viewRoundFlip(g) {
         </ol>
         <button class="link" data-action="countback-open">What’s countback?</button>
       </section>
-      <p class="prompt">Who is the tee pointing at?</p>
-      <div class="rank-list">${list}</div>
+      <p class="prompt tee-q">Who is the tee pointing at?</p>
+      <div class="pick-list">${list}</div>
     </main>
     <footer class="dock row">
       ${back}
@@ -1134,19 +1152,17 @@ function viewRoundFlip(g) {
     .map((p) => {
       const n = place(p.id);
       const pickable = !first || (three && !second && p.id !== first);
-      return `<button class="rank-btn ${n ? 'on' : ''}" data-action="toss-pick" data-pid="${p.id}" ${pickable ? '' : 'disabled'}>
-        <span class="rank-name">${esc(p.name)}</span>${n ? `<span class="tag${n === 1 ? ' gold' : ''}">Putts ${ordinal(n)}</span>` : ''}
-      </button>`;
+      return pickCard(g, p.id, { on: Boolean(n), disabled: !pickable, tag: n ? `Putts ${ordinal(n)}` : '', gold: n === 1 });
     })
     .join('');
   const prompt = !first
-    ? `<p class="prompt">Who is the tee pointing at?</p>`
+    ? `<p class="prompt tee-q">Who is the tee pointing at?</p>`
     : three && !second
-      ? `<p class="prompt">${who(first)} steps away. The other two flip again: who is it pointing at now?</p>`
+      ? `<p class="prompt tee-q">${who(first)} steps away. The other two flip again: who is it pointing at now?</p>`
       : '';
   const leader = idx > 0 ? R.outrightLeader(g, idx - 1) : null;
   const hole = idx === 0
-    ? 'Pick any hole on the practice green to start.'
+    ? (three ? 'Whoever the tee never points at chooses the hole: any hole on the practice green.' : `${coop ? 'The team the tee isn’t pointing at' : 'Whoever the tee isn’t pointing at'} chooses the hole: any hole on the practice green.`)
     : leader
       ? `${who(leader)} ${coop ? 'lead' : 'leads'}, so ${coop ? 'they' : who(leader)} may move play to a different hole first. Otherwise, stay at the same hole.`
       : 'The lead is tied, so stay at the same hole.';
@@ -1156,16 +1172,16 @@ function viewRoundFlip(g) {
   <main class="page">
     <section class="card">
       <ol class="steps">
-        <li>${hole}</li>
         <li>Someone flips a tee onto the green. ${coop ? 'The team it points at' : 'Whoever it points at'} putts first.</li>
         ${three ? '<li>That player steps away, and the other two flip again for who putts second.</li>' : ''}
+        <li>${hole}</li>
         <li>${three && R.markerCount(g) < 3 ? `${noMarkerLine(g, idx, who)} The other two each place one marker` : coop ? 'Each team places one marker' : 'Everyone places one marker'}, ${dn(d)} ${R.DISTANCES[d].range} from the hole.</li>
       </ol>
       ${g.sync ? '<p class="muted small">Only one phone needs to do this.</p>' : ''}
     </section>
-    ${idx === 0 ? tossFigure() : ''}
+    ${htpOpenBtn()}
     ${prompt}
-    <div class="rank-list">${list}</div>
+    <div class="pick-list">${list}</div>
     <p class="muted small center">Pointing between two? Flip it again.</p>
     ${done ? `<section class="card callout">${ICON.flag}<div>${g.checks
       ? (three && R.markerCount(g) < 3
@@ -3793,10 +3809,14 @@ function rulesFor(m) {
 }
 
 function viewRules() {
+  return `${topbar('How to play')}
+  <main class="page prose">${rulesContent()}</main>`;
+}
+/** How to play's page, also shown on top of the start of a game. */
+function rulesContent() {
   const m = ui.htpMode;
   const modes = HTP_MODES.map(([k, name, sub]) => `<button class="htp-mode" data-action="htp-mode" data-mode="${k}" aria-pressed="${m === k}"><b>${name}</b><small>${sub}</small></button>`).join('');
-  return `${topbar('How to play')}
-  <main class="page prose">
+  return `
     <section class="ip-hero" aria-labelledby="ip-title">
       ${IP_ART}
       <h2 class="ip-title" id="ip-title">Played in person</h2>
@@ -3818,8 +3838,7 @@ function viewRules() {
 
     <h2 id="htp-pick">2 · Pick your game</h2>
     <div class="htp-modes" role="group" aria-label="Pick your game">${modes}</div>
-    ${m ? rulesFor(m) : '<p class="muted small htp-pick-hint">Tap one to see how it’s played.</p>'}
-  </main>`;
+    ${m ? rulesFor(m) : '<p class="muted small htp-pick-hint">Tap one to see how it’s played.</p>'}`;
 }
 
 function nameSettings() {
@@ -4040,6 +4059,8 @@ function render() {
   // Keep a half-typed code if the screen redraws (e.g. a sync update).
   const codeInput = document.getElementById('join-code');
   if (codeInput) ui.join.code = codeInput.value;
+  const sheet = document.querySelector('.htp-sheet-body');
+  const sheetState = sheet ? { mode: ui.htpMode, top: sheet.scrollTop, open: [...sheet.querySelectorAll('details')].map((d) => d.open) } : null;
   $app.innerHTML =
     (views[ui.view] || viewHome)() +
     (ui.toast ? `<div class="toast" role="status">${esc(ui.toast)}</div>` : '') +
@@ -4052,9 +4073,16 @@ function render() {
     (ui.playerOpen ? LF.playerSheetHtml(ui.playerOpen) : '') +
     // Lists opened from a player card sit on top of it.
     (ui.playerOpen && ui.ranksChart ? ranksChartHtml() : '') +
-    (ui.winBalls ? winBallsHtml() : '');
-  if (ui.view === 'rules' || ui.view === 'game') mountIllustrations($app);
-  if (ui.view === 'rules') mountHowtoPics($app);
+    (ui.winBalls ? winBallsHtml() : '') +
+    (ui.htpOverlay ? htpOverlayHtml() : '');
+  if (ui.view === 'rules' || ui.view === 'game' || ui.htpOverlay) mountIllustrations($app);
+  if (ui.view === 'rules' || ui.htpOverlay) mountHowtoPics($app);
+  const sheet2 = document.querySelector('.htp-sheet-body');
+  if (sheet2 && sheetState && sheetState.mode === ui.htpMode) {
+    const ds = sheet2.querySelectorAll('details');
+    if (ds.length === sheetState.open.length) ds.forEach((d, i) => { d.open = sheetState.open[i]; });
+    sheet2.scrollTop = sheetState.top;
+  }
   if (ui.view === 'leaderboards' && ui.lb) mountLeaderboards($app, ui.lb, render);
   homeWash();
 }
@@ -4692,6 +4720,16 @@ const actions = {
     render();
   },
   // How to play: show the rules for the game picked, and keep its buttons in view.
+  'htp-overlay': () => {
+    const g = activeGame();
+    if (g && !ui.htpMode) ui.htpMode = R.isCoop(g) ? 'duos' : g.players.length > 2 ? '3p' : 'h2h';
+    ui.htpOverlay = true;
+    render();
+  },
+  'htp-overlay-close': () => {
+    ui.htpOverlay = false;
+    render();
+  },
   'htp-mode': (d) => {
     ui.htpMode = d.mode;
     render();
