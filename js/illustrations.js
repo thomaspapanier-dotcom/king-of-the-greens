@@ -70,11 +70,11 @@ function crown(x, y, key) {
   </g>`;
 }
 
-function avatars() {
-  return PLAYERS.map(
+function avatars(players = PLAYERS) {
+  return players.map(
     (p) => `<g class="avatar" data-k="av-${p.k}" style="${tr(p.x, 270)}">
       <circle r="13" fill="${p.color}" stroke="#fff" stroke-width="2"/>
-      <text y="4.5" text-anchor="middle" class="av-initial">${p.name[0]}</text>
+      <text y="4.5" text-anchor="middle" class="av-initial"${p.light ? ' style="fill:#fff"' : ''}>${p.name[0]}</text>
       <text y="25" text-anchor="middle" class="av-name">${p.name}</text>
       <g class="order-badge fade hidden" data-k="ord-${p.k}" style="${tr(-12, -11)}"><circle r="7" fill="#15211a" stroke="#fff" stroke-width="1.2"/><text y="3.4" text-anchor="middle"></text></g>
     </g>`,
@@ -208,10 +208,35 @@ function arc(ctx, el, from, to, ms, height = 90) {
 const T = [245, 145];
 const TOSS_FROM = [180, 300];
 const STOPS = { ava: [97, 92.5], ben: [60, 94.5], cole: [128, 103] };
+// Who is in the picture, whose balls roll (the first ball finishes closest) and where the crown lands.
+const TOSS_CAST = { players: PLAYERS, balls: PLAYERS.map((p) => ({ k: p.k, color: p.color, stop: STOPS[p.k] })), crownX: 110 };
+const H2H_PLAYERS = [{ ...PLAYERS[0], x: 140 }, { ...PLAYERS[1], x: 220 }];
+const CASTS = {
+  h2h: { players: H2H_PLAYERS, balls: H2H_PLAYERS.map((p) => ({ k: p.k, color: p.color, stop: STOPS[p.k] })), crownX: 140 },
+  '3p': TOSS_CAST,
+  // Duos: Ava and Ben (Black Team) on the left, Cole and Amanda (Red Team) on the right; one ball per team.
+  duos: {
+    players: [
+      { k: 'ava', name: 'Ava', color: '#1b1b1b', x: 62, light: true },
+      { k: 'ben', name: 'Ben', color: '#1b1b1b', x: 112, light: true },
+      { k: 'cole', name: 'Cole', color: '#d6262f', x: 248, light: true },
+      { k: 'amanda', name: 'Amanda', color: '#d6262f', x: 298, light: true },
+    ],
+    teams: [
+      { name: 'Black Team', x1: 36, x2: 138, fill: 'rgba(0,0,0,.35)', stroke: '#111', label: '#f1f1f1' },
+      { name: 'Red Team', x1: 222, x2: 324, fill: 'rgba(214,38,47,.22)', stroke: '#d6262f', label: '#ffb3b3' },
+    ],
+    balls: [{ k: 'black', color: '#1b1b1b', stop: STOPS.ava }, { k: 'red', color: '#e03131', stop: STOPS.ben }],
+    crownX: 87,
+    crownY: 225, // above the team's name
+  },
+};
 
-function tossSvg(prefix = 'toss') {
+function tossSvg(prefix = 'toss', cast = TOSS_CAST) {
   const lines = HOLES.map((h) => `<line class="aim ${h.k === 'h1' ? 'far' : ''}" x1="${T[0]}" y1="${T[1]}" x2="${h.x}" y2="${h.y}"/>`).join('');
-  const balls = PLAYERS.map((p) => `<g class="mv roll hidden" data-k="ball-${p.k}" style="${tr(...T)}">${ball(p.color)}</g>`).join('');
+  const balls = cast.balls.map((b) => `<g class="mv roll hidden" data-k="ball-${b.k}" style="${tr(...T)}">${ball(b.color)}</g>`).join('');
+  const teams = (cast.teams || []).map((t) => `<rect x="${t.x1}" y="253" width="${t.x2 - t.x1}" height="45" rx="12" fill="${t.fill}" stroke="${t.stroke}" stroke-width="1.5"/>
+     <text x="${(t.x1 + t.x2) / 2}" y="246" text-anchor="middle" class="av-name" style="fill:${t.label};font-weight:800">${t.name}</text>`).join('');
   return practiceGreen(
     prefix,
     `<g class="fade" data-k="lines">${lines}</g>
@@ -221,9 +246,10 @@ function tossSvg(prefix = 'toss') {
      <ellipse class="toss-shadow" data-k="toss-shadow" rx="4" ry="2" fill="#000" opacity="0" style="${tr(...T)}"/>
      <g class="mv" data-k="tossball" style="${tr(...T)}">${ball('#ffffff', 3.8)}</g>
      ${balls}
-     <circle class="king-ring fade" data-k="king-ring" cx="${STOPS.ava[0]}" cy="${STOPS.ava[1]}" r="9.5"/>
-     ${avatars()}
-     ${crown(110, 248, 'crown')}
+     <circle class="king-ring fade" data-k="king-ring" cx="${cast.balls[0].stop[0]}" cy="${cast.balls[0].stop[1]}" r="9.5"/>
+     ${teams}
+     ${avatars(cast.players)}
+     ${crown(cast.crownX, cast.crownY || 248, 'crown')}
      ${pill('Putts first', 250, 242, 'first-label')}`,
   );
 }
@@ -252,21 +278,23 @@ const TOSS = {
     show(el('far-label'), i === 1);
     el('h1').classList.toggle('glow', i >= 1);
     // 3. everyone putts
-    PLAYERS.forEach((p, n) => {
+    const cast = ctx.cast || TOSS_CAST;
+    cast.balls.forEach((p, n) => {
       const b = el(`ball-${p.k}`);
       show(b, i >= 2);
       if (i === 2 && ctx.anim) {
         placeNow(b, ...T);
-        ctx.later(() => place(b, ...STOPS[p.k]), 120 + n * 420);
-      } else place(b, ...(i >= 2 ? STOPS[p.k] : T));
+        ctx.later(() => place(b, ...p.stop), 120 + n * 420);
+      } else place(b, ...(i >= 2 ? p.stop : T));
     });
     // 4. KOG crowned
     const c = el('crown');
     show(c, i >= 3);
+    const cy = cast.crownY || 248;
     if (i === 3 && ctx.anim) {
-      placeNow(c, 110, 205);
-      ctx.later(() => place(c, 110, 248), 60);
-    } else place(c, 110, 248);
+      placeNow(c, cast.crownX, cy - 43);
+      ctx.later(() => place(c, cast.crownX, cy), 60);
+    } else place(c, cast.crownX, cy);
     show(el('king-ring'), i >= 3);
     show(el('first-label'), i >= 3);
   },
@@ -548,9 +576,10 @@ const RING_PRESETS = {
     text: `A Remix round (coming soon): one marker in each ring. Everyone putts ${dn('S')}, then ${dn('M')}, then ${dn('L')}.`,
   },
   // Standard's rounds: two markers, all at one distance.
-  xS: { label: `${dn('S')} round`, show: ['S'], markers: [{ d: 'S', a: 130 }, { d: 'S', a: 310 }], text: `${dn('S')} round: 2 markers, 3–5 ft. Round 1.`, short: `2 markers, ${dn('S')}, 3–5 ft from the hole.` },
-  xM: { label: `${dn('M')} round`, show: ['M'], markers: [{ d: 'M', a: 40 }, { d: 'M', a: 205 }], text: `${dn('M')} round: 2 markers, 6–9 ft. Round 2.`, short: `2 markers, ${dn('M')}, 6–9 ft from the hole.` },
-  xL: { label: `${dn('L')} round`, show: ['L'], markers: [{ d: 'L', a: 155 }, { d: 'L', a: 320 }], text: `${dn('L')} round: 2 markers, 10–15 ft. Round 3.`, short: `2 markers, ${dn('L')}, 10–15 ft from the hole.` },
+  // Clock spots: Short about 7:00 and 1:00, Medium 10:00 and 3:00, Long 9:00 and 5:00 (0° is 3:00, 90° is 6:00).
+  xS: { label: `${dn('S')}<span class="tab-round">Round</span>`, show: ['S'], markers: [{ d: 'S', a: 130 }, { d: 'S', a: 310 }], text: `${dn('S')} round: 2 markers, 3–5 ft. Round 1.`, short: `2 markers, ${dn('S')}, 3–5 ft from the hole.` },
+  xM: { label: `${dn('M')}<span class="tab-round">Round</span>`, show: ['M'], markers: [{ d: 'M', a: 210 }, { d: 'M', a: 0 }], text: `${dn('M')} round: 2 markers, 6–9 ft. Round 2.`, short: `2 markers, ${dn('M')}, 6–9 ft from the hole.` },
+  xL: { label: `${dn('L')}<span class="tab-round">Round</span>`, show: ['L'], markers: [{ d: 'L', a: 180 }, { d: 'L', a: 60 }], text: `${dn('L')} round: 2 markers, 10–15 ft. Round 3.`, short: `2 markers, ${dn('L')}, 10–15 ft from the hole.` },
 };
 
 function ringsSvg(p) {
@@ -776,22 +805,26 @@ export function parBallExamples(birdies = 2) {
 
 /** The opening-toss animation, also shown on the toss screen of a new game. */
 // ----- Tie-breaker: the same toss, settling a tie for the lead -----
-const TIEBREAK = {
+const tiebreakDef = (mode) => ({
   steps: [
     { text: 'Tied after the Eagle round? Sudden death, from the Eagle spot.' },
     { text: 'Same hole as the Eagle round.' },
-    { text: 'Each tied player putts one ball, in the Eagle round order.' },
+    { text: mode === 'duos' ? 'Each tied team putts one ball, in the Eagle round order.' : 'Each tied player putts one ball, in the Eagle round order.' },
     { text: 'A make beats a miss; otherwise closest to the hole wins. Still tied? Go again.' },
   ],
   apply(i, ctx) {
-    TOSS.apply(i, ctx);
+    TOSS.apply(i, { ...ctx, cast: CASTS[mode] });
     show(ctx.el('first-label'), false); // no "putts first" in a tie-breaker
   },
-};
+});
+const TIEBREAK = tiebreakDef('3p');
+const TIEBREAKS = { 'tiebreak-h2h': tiebreakDef('h2h'), 'tiebreak-duos': tiebreakDef('duos') };
 
-/** The tie-breaker animation, for How to play and the tie-breaker screen. */
-export function tiebreakFigure() {
-  return sequenceFigure('tiebreak', 'Sudden death, step by step', tossSvg('tiebreak'), TIEBREAK.steps);
+/** The tie-breaker animation, for How to play and the tie-breaker screen. mode: h2h, 3p or duos (who is in it). */
+export function tiebreakFigure(mode = '3p') {
+  const id = mode === '3p' ? 'tiebreak' : `tiebreak-${mode}`;
+  const def = mode === '3p' ? TIEBREAK : TIEBREAKS[id];
+  return sequenceFigure(id, 'Sudden death, step by step', tossSvg(id, CASTS[mode]), def.steps);
 }
 
 /** The opening tee flip, for How to play and the start of a new game. */
@@ -807,16 +840,17 @@ export function nextRoundFigure(def) {
 }
 
 /** The How to play figures. teams: the Duos page, where the labels say Black Team and Red Team. */
-export function figures({ teams = false } = {}) {
+export function figures({ teams = false, mode = teams ? 'duos' : '3p' } = {}) {
   return {
     markers: ringsFigure('markers', 'Where the markers can go', ['S', 'M', 'L'], { names: teams ? ['Black Team', 'Red Team'] : null }),
     set: setFigure(),
     special: ringsFigure('special', 'The first three rounds', ['xS', 'xM', 'xL']),
-    tiebreak: tiebreakFigure(),
+    tiebreak: tiebreakFigure(mode),
+    eagle: sequenceFigure('eagle', 'Eagle round, step by step', eagleSvg(), EAGLE.steps),
   };
 }
 
-const SEQ_DEFS = { tee: TEE, toss: TOSS, eagle: EAGLE, tiebreak: TIEBREAK };
+const SEQ_DEFS = { tee: TEE, toss: TOSS, eagle: EAGLE, tiebreak: TIEBREAK, ...TIEBREAKS };
 const autoplayed = new Set();
 let listening = false;
 

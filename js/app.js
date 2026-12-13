@@ -3574,34 +3574,111 @@ const HTP_MODES = [
   ['duos', 'Duos', '2 v 2'],
 ];
 
-/** The rules for one game, so each page only shows what's true for it. m: h2h, 3p or duos. */
+/** Ball names in their ink: birdie ball white with a thin gold edge, par ball red, eagle ball purple. */
+const INK = {
+  birdie: (t = 'birdie ball') => `<span class="ink-birdie">${t}</span>`,
+  par: (t = 'par ball') => `<span class="ink-par">${t}</span>`,
+  eagle: (t = 'eagle ball') => `<span class="ink-eagle">${t}</span>`,
+};
+/** A How to play section that opens and closes. */
+const htpSec = (title, body, cls = '') => `<details class="htp-sec ${cls}"><summary><h2>${title}</h2></summary><div class="htp-sec-body">${body}</div></details>`;
+/** A tap-to-open line inside a section: bold and underlined. */
+const htpLink = (label, body, cls = '') => `<details class="htp-link ${cls}"><summary>${label}</summary><div class="htp-link-body">${body}</div></details>`;
+
+/** A finished scorecard for How a winner is crowned: lowest total wins. m: h2h, 3p or duos. */
+function exampleCard(m) {
+  const rows = {
+    h2h: [['Ava', -2, -1, 0, -3], ['Ben', -1, 0, -1, -2]],
+    '3p': [['Ava', -1, -2, -1, -3], ['Ben', -2, 0, -1, -2], ['Cole', -1, -1, 1, -1]],
+    duos: [['Black Team <small>Ava &amp; Ben</small>', -3, -2, -1, -4], ['Red Team <small>Cole &amp; Amanda</small>', -2, -3, 0, -3]],
+  }[m];
+  const f = (v) => (v === 0 ? 'E' : v < 0 ? `−${-v}` : `+${v}`);
+  const withTotals = rows.map(([n, ...r]) => [n, r, r.reduce((x, y) => x + y, 0)]);
+  const best = Math.min(...withTotals.map((r) => r[2]));
+  const body = withTotals
+    .map(([n, r, t]) => `<tr class="${t === best ? 'ex-win' : ''}${m === 'duos' ? (n.startsWith('Red') ? ' ex-red' : ' ex-black') : ''}"><th>${t === best ? `<span class="ex-crown">${ICON.crown}</span>` : ''}${n}</th>${r.map((v) => `<td>${f(v)}</td>`).join('')}<td class="ex-total">${f(t)}</td></tr>`)
+    .join('');
+  const winner = withTotals.find((r) => r[2] === best)[0].replace(/ <small>.*<\/small>/, '');
+  return `<div class="ex-card">
+    <table class="stats rules-table ex-table">
+      <thead><tr><th></th><th>${dn('S')}</th><th>${dn('M')}</th><th>${dn('L')}</th><th>🦅 Eagle</th><th>Total</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    <p class="muted small">${winner} finished with the lowest total, ${f(best)}, so ${winner} ${m === 'duos' ? 'are' : 'is'} crowned K.O.G.</p>
+  </div>`;
+}
+
+/** The rules for one game, so each page only shows what’s true for it. m: h2h, 3p or duos. */
 function rulesFor(m) {
   const duos = m === 'duos';
   const three = m === '3p';
-  const fig = figures({ teams: duos });
+  const fig = figures({ teams: duos, mode: m });
   const them = duos ? 'the other team' : three ? 'your opponents' : 'your opponent';
   const flip = {
-    h2h: `<p>Before each of the first three rounds, stand across from each other and one of you flips a tee into the air. It doesn’t matter who flips it.</p>
+    h2h: `<p>To start the game, stand across from each other and one of you flips a tee into the air. It doesn’t matter who flips it.</p>
       ${htpPic('face-off', 'The King of Spades, Player 1, and the Queen of Diamonds, Player 2, stand about 3 feet apart. The King holds a blue tee, ready to toss it.', ...HTP_WIDE)}
       ${htpPic('tee-flip', 'The King flicks the blue tee up and it spins in the air between them.', ...HTP_WIDE)}
       <p>Picture a line straight down the middle between you. Whoever the tee’s <b>pointed tip</b> lands facing <b>putts first</b>. Lands right on the line? Flip it again.</p>
       ${htpPic('tee-points', 'Seen from above: the tee pointing to Player 1’s side means Player 1 putts first, pointing to Player 2’s side means Player 2 putts first, and lying right on the line means re-flip.', ...HTP_TALL)}`,
-    '3p': `<p>Before each of the first three rounds, stand in a triangle and one of you flips a tee into the air. It doesn’t matter who flips it.</p>
+    '3p': `<p>To start the game, stand in a triangle and one of you flips a tee into the air. It doesn’t matter who flips it.</p>
       <p>Picture three lines splitting the green into three slices, one in front of each player. Whoever’s slice the tee’s <b>pointed tip</b> points into <b>putts first</b> and steps away, and the other two flip again for who putts second. On a line? Flip it again.</p>
       ${htpPic('tee-points-3p', 'Three players in a triangle with three dashed lines between them. The tee points into Player 3’s slice, so Player 3 putts first. A tee lying on a line is re-flipped.', ...HTP_TALL)}`,
-    duos: `<p>Before each of the first three rounds, the two teams stand across from each other and someone flips a tee into the air. It doesn’t matter who flips it.</p>
+    duos: `<p>To start the game, the two teams stand across from each other and someone flips a tee into the air. It doesn’t matter who flips it.</p>
       ${htpPic('face-off-duos', 'Duos: the Black Team, the King and Queen of Spades, faces the Red Team, the Queen and King of Diamonds. The King of Spades holds the blue tee, ready to toss it.', ...HTP_WIDE)}
       ${htpPic('tee-flip-duos', 'The King of Spades flicks the tee up and all four players watch it spin.', ...HTP_WIDE)}
       <p>Picture a line straight down the middle between the teams. Whichever team the tee’s <b>pointed tip</b> lands facing <b>putts first</b>. Lands right on the line? Flip it again.</p>
       ${htpPic('tee-points', 'Seen from above: the tee pointing to one side means that side putts first, and lying right on the line means re-flip.', ...HTP_TALL)}`,
+  }[m];
+  const chooseHole = {
+    h2h: `<p>After the tee flip, the tee points at who putts first. Whoever the tee is <b>not</b> pointing at <b>chooses the hole</b>. It can be any hole on the practice green.</p>
+      <p>After that, for the ${dn('M')} and ${dn('L')} rounds, the <b>leader</b> has the option to choose which hole to play. If there’s a tie, the hole being played stays the same.</p>`,
+    '3p': `<p>After the tee flips, the tee has pointed at who putts first and who putts second. Whoever the tee <b>never</b> pointed at <b>chooses the hole</b>. It can be any hole on the practice green.</p>
+      <p>After that, for the ${dn('M')} and ${dn('L')} rounds, the <b>leader</b> has the option to choose which hole to play. If there’s a tie for the lead, the hole being played stays the same.</p>`,
+    duos: `<p>After the tee flip, the tee points at the team that putts first. The team the tee is <b>not</b> pointing at <b>chooses the hole</b>. It can be any hole on the practice green.</p>
+      <p>After that, for the ${dn('M')} and ${dn('L')} rounds, <b>the leading team</b> has the option to choose which hole to play. If there’s a tie, the hole being played stays the same.</p>`,
   }[m];
   const whoSets = {
     h2h: 'You each set one: Player 1 has Marker 1 and Player 2 has Marker 2.',
     '3p': 'Two of you set one each. Whoever is <b>furthest behind</b> doesn’t set a marker, but everyone still putts at both. In Round 1 nobody is behind yet, so the tee flips settle it: the 2nd and 3rd putters set the markers. Tied for last? Countback decides (the worse last round is further behind), and if it’s still level, whichever of them putts first.',
     duos: 'Each team sets one: the <b>Black Team</b> has Marker 1 and the <b>Red Team</b> has Marker 2.',
   }[m];
-  const set = duos
-    ? `<p>At each marker your team putts <b>4 balls</b>: 3 birdie balls and the par ball, two per teammate, back to back. Then each of you holes out your own misses, closest first.</p>
+  const markers = `<p>Every round has <b>2 markers</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. ${whoSets}</p>
+    <p class="marker-note"><span class="marker-tees" aria-hidden="true">${MARKER_TEE('#f4c430', '#6b4e00')}${MARKER_TEE('#3d8bfd', '#0a2a5e')}</span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures and the diagrams, Marker 1 is a yellow tee and Marker 2 a blue tee.</span></p>
+    ${htpPic(duos ? 'markers-duos' : 'markers', duos ? 'Two tees on the green: the yellow tee is Marker 1, the Black Team’s marker, and the blue tee is Marker 2, the Red Team’s marker.' : 'Two tees on the green: the yellow tee is Marker 1, Player 1’s marker, and the blue tee is Marker 2, Player 2’s marker.', 1254, 720)}
+    <h3>Determining the distance of each marker</h3>
+    <p class="htp-key">Each round has a <b>closest</b> and a <b>furthest</b> spot a marker can go. There’s no need to measure: eyeball it and trust your judgment. K.O.G. is built this way on purpose, to respect your time and keep the game moving.</p>
+    <details class="htp-more">
+      <summary>For more accuracy on marker placement distances</summary>
+      <p class="htp-dev">(A way to measure distances right in the app is in development.)</p>
+      <p>For the sweats, or when you and ${them} can’t agree on a marker’s distance: <b>use your putter as a yardstick.</b> A standard putter is just under 3 ft, so two putters laid end to end from the hole, plus a few inches, make 6 ft.</p>
+      ${htpPic('putter-measure', 'The King kneels and lays his putter on the green from the edge of the hole. A ruler beside it shows the putter is just under 3 feet.', ...HTP_WIDE)}
+      ${htpPic('two-putters', 'The King and the Queen lay two putters end to end from the hole. Together they fall a few inches short of 6 feet.', ...HTP_WIDE)}
+    </details>
+    <details class="htp-more">
+      <summary>Visual Example</summary>
+      ${htpPic('markers-set', 'A practice green with several holes, each with a red flag. Around the chosen hole for the Medium round, ringed in red, the yellow tee sits about 9 feet away and the blue tee about 6 feet away, each with a set of balls beside it.', ...HTP_TALL)}
+      ${fig.markers}
+    </details>`;
+  const ballsNeeded = duos
+    ? `<b>Four balls per team*</b>: 3 ${INK.birdie('birdie balls')} and 1 ${INK.par()}. Note: the ${INK.par()} should be distinctly different from the ${INK.birdie('birdie balls')}.`
+    : `<b>Three balls*</b>: 2 ${INK.birdie('birdie balls')} and 1 ${INK.par()}. Note: the ${INK.par()} should be distinctly different from the two ${INK.birdie('birdie balls')}.`;
+  const need = `<ul class="htp-need">
+      <li>${htpLink('<b><u>Two markers</u></b>', markers, 'htp-markers')}</li>
+      <li><p>${ballsNeeded}</p>${htpLink('*click to see examples', `<p class="muted small">Three ways a set can look:</p>${parBallExamples(duos ? 3 : 2)}`, 'htp-small')}</li>
+      <li><p>Your putter, and one more tee to flip.</p></li>
+    </ul>
+    <p>What each ball is worth:</p>
+    <table class="stats rules-table">
+      <thead><tr><th>Ball</th><th>1 putt</th><th>2 putts</th><th>3 putts</th></tr></thead>
+      <tbody>
+        <tr><th>${INK.birdie('Birdie ball')}</th><td>−1</td><td>E</td><td>+1</td></tr>
+        <tr><th>${INK.par('Par ball')}</th><td>E</td><td>+1</td><td>+2</td></tr>
+        <tr><th>${INK.eagle('Eagle ball')}</th><td>−2</td><td>−1</td><td>E</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small">No maximum and no pick-ups: every ball is holed out.</p>`;
+  const setHow = duos
+    ? `<p>At each marker your team putts <b>4 balls</b>: 3 ${INK.birdie('birdie balls')} and the ${INK.par()}, two per teammate, back to back. Then each of you holes out your own misses, closest first.</p>
       <table class="stats rules-table">
         <thead><tr><th></th><th>Birdie 1</th><th>Birdie 2</th><th>Birdie 3</th><th>Par</th></tr></thead>
         <tbody>
@@ -3609,35 +3686,44 @@ function rulesFor(m) {
           <tr><th>Marker 2</th><td>B</td><td>B</td><td>A</td><td><b>A</b></td></tr>
         </tbody>
       </table>
-      <p>At Marker 1, teammate A putts Birdie balls 1 and 2, then B putts Birdie ball 3 and the par ball. At Marker 2 it flips: B first, then A. It stays the same every round, so each teammate putts the par ball 3 times. The app shows whose ball is whose.</p>
-      <p><b>Everyone putts out their own misses.</b> Say Tommy misses both his balls at Marker 1 and Ryan misses both of his: Tommy holes out his two, and Ryan holes out his two. You can’t putt your partner’s ball. Each player’s stats count only the balls they putted.</p>
-      <p class="irl-note"><b>Your par ball must look clearly different from your birdie balls.</b> It doesn’t need to be a solid color: a different color, a different brand or a bold marking all work. It scores differently, so everyone should be able to tell at a glance which ball is the par ball.</p>`
-    : `<p>At each marker, putt both <b>birdie balls</b> first, then the <b>par ball</b>. Then hole out every ball that missed, closest first.</p>
-      <p><b>Ball in your way?</b> If one of your putts stops short and blocks the line of your next putt, you may putt that ball out first. It counts as that ball’s next putt.</p>
-      <p class="irl-note"><b>Your par ball must look clearly different from your two birdie balls.</b> It doesn’t need to be a solid color: a different color, a different brand or a bold marking all work. It scores differently, so everyone should be able to tell at a glance which ball is the par ball.</p>
-      ${fig.set}`;
+      <p>At Marker 1, teammate A putts Birdie balls 1 and 2, then B putts Birdie ball 3 and the ${INK.par()}. At Marker 2 it flips: B first, then A. It stays the same every round, so each teammate putts the ${INK.par()} 3 times. The app shows whose ball is whose.</p>
+      <p><b>Everyone putts out their own misses.</b> You can’t putt your partner’s ball. Each player’s stats count only the balls they putted.</p>`
+    : `<p>At each marker, putt both ${INK.birdie('birdie balls')} first, then the ${INK.par()}. Then hole out every ball that missed, closest first.</p>`;
   const order = {
-    h2h: `<p>Play goes <b>marker by marker</b>. Whoever the tee points at putts first, from the <b>other player’s marker</b>; then the other player putts the same marker. At the next marker the other player goes first. Everyone holes out every ball.</p>
+    h2h: `<p>For the most part, putting order doesn’t matter until the Eagle round.</p>
+      <p>The putting order is first decided by the tee flip: whoever it points at <b>putts first</b>, from their <b>opponent’s marker</b>. Then at the second marker, the <b>opponent putts first</b>.</p>
+      <p>When you start Round 2, the <b>trailing player putts first</b>. If it’s tied, whoever the tee flip landed on to start the game putts first.</p>
+      ${setHow}
       <p>While you putt, <b>the other player scores you</b>. When you finish your set, check it: does everything look correct? If yes, <b>submit</b>. If not, send your fix: they accept it, or you putt those balls again from the same marker.</p>`,
-    '3p': `<p>Play goes <b>marker by marker</b>, and all three of you putt at both markers. Nobody leads off at their own marker: in Round 1, the 1st putter leads off at the 2nd putter’s marker (1st, 2nd, 3rd), then the 2nd putter leads off at the 3rd putter’s marker (2nd, 3rd, 1st). The app shows who’s up.</p>
+    '3p': `<p>For the most part, putting order doesn’t matter until the Eagle round.</p>
+      <p>The putting order is first decided by the tee flips. Play goes <b>marker by marker</b>, and all three of you putt at both markers. Nobody leads off at their own marker: in Round 1, the 1st putter leads off at the 2nd putter’s marker (1st, 2nd, 3rd), then the 2nd putter leads off at the 3rd putter’s marker (2nd, 3rd, 1st).</p>
+      <p>When you start Round 2, the <b>player in last putts first</b>. If it’s tied, whoever the tee flips put first to start the game goes first. The app shows who’s up.</p>
+      ${setHow}
       <p>While you putt, <b>another player scores you</b>. When you finish your set, check it: does everything look correct? If yes, <b>submit</b>. If not, send your fix: they accept it, or you putt those balls again from the same marker.</p>`,
-    duos: `<p>Play goes <b>marker by marker</b>. The team the tee points at putts first, from the <b>other team’s marker</b>; then the other team putts the same marker. At the next marker the other team goes first.</p>
+    duos: `<p>For the most part, putting order doesn’t matter until the Eagle round.</p>
+      <p>The putting order is first decided by the tee flip: the team it points at <b>putts first</b>, from the <b>other team’s marker</b>. Then at the second marker, the <b>other team putts first</b>.</p>
+      <p>When you start Round 2, the <b>trailing team putts first</b>. If it’s tied, the team the tee flip landed on to start the game putts first.</p>
+      ${setHow}
       <p>While your team putts, <b>the other team scores you</b>. When your team finishes its set, check it: does everything look correct? If yes, <b>submit</b>. If not, send your fix: they accept it, or you putt those balls again from the same marker.</p>`,
   }[m];
   const balls = duos ? 'That’s 14 balls for each player, 28 per team.' : 'That’s 21 balls each.';
+  const eagleSee = htpLink('Click here to see visual example', fig.eagle, 'htp-small');
   const eagle = {
-    h2h: `<p>The last round, Round 4. The <b>leader tosses a ball</b> onto the green. The player <b>furthest behind</b> picks between the two holes furthest from where it landed and <b>putts first</b>. The <b>leader putts last</b>, so they know exactly what they need.</p>
-      <p>You each putt 3 Eagle balls from that spot. Each one is worth −2 if it drops, so the lead can change right at the end.</p>
+    h2h: `<p>The last round, Round 4. The <b>player leading tosses a ball</b> onto the green. The <b>trailing player</b> picks between the two holes furthest from where it landed and <b>putts first</b>. The <b>leader putts last</b>, so they know exactly what they need.</p>
+      <p>You each putt 3 ${INK.eagle('eagle balls')} from that spot. Each one is worth −2 if it drops, so the lead can change right at the end.</p>
+      ${eagleSee}
       ${htpPic('eagle-toss', 'Eagle round: the Queen of Diamonds, the leader, tosses a ball onto the green while the King of Spades watches.', ...HTP_TALL)}
       ${htpPic('eagle-holes', 'The ball has landed. Dashed lines run from it to the two holes furthest away, each ringed in gold.', ...HTP_TALL)}
-      ${htpPic('eagle-pick', 'From behind the ball: Option 1 and Option 2, the two furthest holes. Player 1 is furthest behind, so he picks the hole.', ...HTP_TALL)}`,
-    '3p': `<p>The last round, Round 4. The <b>leader tosses a ball</b> onto the green. The player <b>furthest behind</b> picks between the two holes furthest from where it landed and <b>putts first</b>, then second place, and the <b>leader putts last</b>, so they know exactly what they need.</p>
-      <p>Everyone putts 3 Eagle balls from that spot. Each one is worth −2 if it drops, so the lead can change right at the end.</p>
+      ${htpPic('eagle-pick', 'From behind the ball: Option 1 and Option 2, the two furthest holes. Player 1 is trailing, so he picks the hole.', ...HTP_TALL)}`,
+    '3p': `<p>The last round, Round 4. The <b>player leading tosses a ball</b> onto the green. The <b>player in last</b> picks between the two holes furthest from where it landed and <b>putts first</b>, then second place, and the <b>leader putts last</b>, so they know exactly what they need.</p>
+      <p>Everyone putts 3 ${INK.eagle('eagle balls')} from that spot. Each one is worth −2 if it drops, so the lead can change right at the end.</p>
+      ${eagleSee}
       ${htpPic('eagle-toss', 'Eagle round: the leader tosses a ball onto the green.', ...HTP_TALL)}
       ${htpPic('eagle-holes', 'The ball has landed. Dashed lines run from it to the two holes furthest away, each ringed in gold.', ...HTP_TALL)}
-      ${htpPic('eagle-pick', 'From behind the ball: Option 1 and Option 2, the two furthest holes. The player furthest behind picks the hole.', ...HTP_TALL)}`,
-    duos: `<p>The last round, Round 4. A player on the <b>leading team tosses a ball</b> onto the green. The team <b>furthest behind</b> picks between the two holes furthest from where it landed and <b>putts first</b>. The <b>leading team putts last</b>, so they know exactly what they need.</p>
-      <p>Each team putts 4 Eagle balls from that spot, two per teammate, back to back. Each one is worth −2 if it drops, so the lead can change right at the end.</p>
+      ${htpPic('eagle-pick', 'From behind the ball: Option 1 and Option 2, the two furthest holes. The player in last picks the hole.', ...HTP_TALL)}`,
+    duos: `<p>The last round, Round 4. <b>One of the players on the team that is currently leading tosses a ball</b> onto the green. <b>One of the players on the trailing team</b> picks between the two furthest holes from where it landed, and the trailing team <b>putts first</b>. The <b>leading team putts last</b>, so they know exactly what they need.</p>
+      <p>Each team putts 4 ${INK.eagle('eagle balls')} from that spot, two per teammate, back to back. Each one is worth −2 if it drops, so the lead can change right at the end.</p>
+      ${eagleSee}
       ${htpPic('eagle-toss-duos', 'Duos Eagle round: the Queen of Diamonds tosses a ball for the leading Red Team while the Black Team watches.', ...HTP_WIDE)}
       ${htpPic('eagle-holes', 'The ball has landed. Dashed lines run from it to the two holes furthest away, each ringed in gold.', ...HTP_TALL)}`,
   }[m];
@@ -3648,75 +3734,47 @@ function rulesFor(m) {
     duos: `<p class="muted small">Both teams are at −4. Ryan’s team had the better ${dn('L')} round, so they lead: one of them tosses the ball and they putt last, and Tommy’s team picks the hole and putts first.</p>`,
   }[m];
   const names = duos ? ['Tommy’s team', 'Ryan’s team'] : ['Tommy', 'Ryan'];
+  const players = duos ? 'teams' : 'players';
   return `
-    <h2>3 · Start by flipping a tee</h2>
-    ${flip}
+    ${htpSec('3 · What you’ll need to play', need)}
 
-    <h2>4 · Two markers</h2>
-    <p>Every round has <b>2 markers</b> at that round’s distance: ${dn('S')} 3–5 ft, ${dn('M')} 6–9 ft or ${dn('L')} 10–15 ft. ${whoSets}</p>
-    ${htpPic('markers', 'Two tees on the green: the yellow tee is Marker 1 and the blue tee is Marker 2.', 1254, 1254)}
-    <p class="marker-note"><span class="marker-tees" aria-hidden="true">${MARKER_TEE('#f4c430', '#6b4e00')}${MARKER_TEE('#3d8bfd', '#0a2a5e')}</span><span><b>Markers can be tees (recommended), ball markers, coins, etc.</b> In the pictures and the diagrams, Marker 1 is a yellow tee and Marker 2 a blue tee.</span></p>
-    <p class="htp-key">Each round has a <b>closest</b> and a <b>furthest</b> spot a marker can go. There’s no need to measure: eyeball it and trust your judgment. K.O.G. is built this way on purpose, to respect your time and keep the game moving.</p>
-    <details class="htp-more">
-      <summary>For more accuracy on marker placement distances</summary>
-      <p class="htp-dev">(A way to measure distances right in the app is in development.)</p>
-      <p>For the sweats, or when you and ${them} can’t agree on a marker’s distance: <b>use your putter as a yardstick.</b> A standard putter is just under 3 ft, so two putters laid end to end from the hole, plus a few inches, make 6 ft.</p>
-      ${htpPic('putter-measure', 'The King kneels and lays his putter on the green from the edge of the hole. A ruler beside it shows the putter is just under 3 feet.', ...HTP_WIDE)}
-      ${htpPic('two-putters', 'The King and the Queen lay two putters end to end from the hole. Together they fall a few inches short of 6 feet.', ...HTP_WIDE)}
-    </details>
-    <p>All the markers go around <b>the same hole</b>, and it can be any hole on the practice green. After each round, the <b>leading ${who}</b> (lowest total) may move play to a different hole before the next flip. Tied for the lead? Stay at the same hole.</p>
-    ${htpPic('markers-set', 'A practice green with several holes. Around the chosen hole for the Medium round, the yellow tee sits about 9 feet away and the blue tee about 6 feet away.', ...HTP_TALL)}
-    ${fig.markers}
+    ${htpSec('4 · Start by flipping a tee', `${flip}
+      <h3>Choosing which hole to play</h3>
+      ${chooseHole}`)}
 
-    <h2>5 · Each set</h2>
-    ${set}
-    <table class="stats rules-table">
-      <thead><tr><th>Ball</th><th>1 putt</th><th>2 putts</th><th>3 putts</th></tr></thead>
-      <tbody>
-        <tr><th>Birdie ball</th><td>−1</td><td>E</td><td>+1</td></tr>
-        <tr><th>Par ball</th><td>E</td><td>+1</td><td>+2</td></tr>
-        <tr><th>Eagle ball</th><td>−2</td><td>−1</td><td>E</td></tr>
-      </tbody>
-    </table>
-    <p class="muted small">No maximum and no pick-ups: every ball is holed out.</p>
+    ${htpSec('5 · Putting order', order)}
 
-    <h2>6 · Putting order</h2>
-    ${order}
+    ${htpSec('6 · Four rounds', `<p>Every game is <b>4 rounds</b>: Round 1 is all ${dn('S')}, Round 2 all ${dn('M')}, Round 3 all ${dn('L')}, then the 🦅 Eagle round. The putts get longer as the game goes on. ${balls}</p>
+      ${fig.special}`)}
 
-    <h2>7 · Four rounds</h2>
-    <p>Every game is <b>4 rounds</b>: Round 1 is all ${dn('S')}, Round 2 all ${dn('M')}, Round 3 all ${dn('L')}, then the 🦅 Eagle round. The putts get longer as the game goes on. ${balls}</p>
-    ${fig.special}
+    ${htpSec('7 · 🦅 Eagle round', eagle)}
 
-    <h2>8 · 🦅 Eagle round</h2>
-    ${eagle}
+    ${htpSec('8 · How a winner is crowned K.O.G.', `<p>Lowest ${duos ? 'team ' : ''}total after the Eagle round wins the game.</p>
+      ${htpLink('See example', exampleCard(m), 'htp-small')}
+      <p><b>Match ended in a tie? Play Sudden Death:</b> Using the same marker location and chosen hole from the Eagle round, ${players} will essentially play “closest to the hole” to determine a winner. Sinking the putt outweighs any distance; otherwise closest to the hole wins. Still tied? Run it back until a winner is determined.</p>
+      ${htpLink('Click here to see example', fig.tiebreak, 'htp-small')}`)}
 
-    <h2>9 · Winning</h2>
-    <p>Lowest ${duos ? 'team ' : ''}total after the Eagle round wins the game.</p>
-    <p><b>Tied?</b> Sudden death: stay at the Eagle spot and the same hole, and each tied ${who} putts one ball, in the same order as the Eagle round. A make beats a miss; otherwise closest to the hole wins. Still tied? Go again.</p>
-    ${fig.tiebreak}
+    ${htpSec('Other rules', `<p class="muted">For the rare situations. You won’t need these most games.</p>
 
-    <h2 class="rules-other">Other rules</h2>
-    <p class="muted">For the rare situations. You won’t need these most games.</p>
+      <h3>Tied going into the Eagle round? Countback:</h3>
+      <p>If the lead is tied after Round 3, countback decides who leads (who tosses the ball and putts last). Compare the last round, ${dn('L')}: the better score leads. Still level? Compare ${dn('M')}, then ${dn('S')}. Level in every round? Flip a tee. Countback never changes anyone’s score.</p>
+      <table class="stats rules-table">
+        <thead><tr><th></th><th>${dn('S')}</th><th>${dn('M')}</th><th>${dn('L')}</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><th>${names[0]}</th><td>−2</td><td>−1</td><td>−1</td><td>−4</td></tr>
+          <tr><th>${names[1]}</th><td>−1</td><td>−1</td><td class="cb-hit">−2</td><td>−4</td></tr>
+        </tbody>
+      </table>
+      ${countback}
 
-    <h3>Countback: tied going into the Eagle round</h3>
-    <p>If the lead is tied after Round 3, countback decides who leads (who tosses the ball and putts last). Compare the last round, ${dn('L')}: the better score leads. Still level? Compare ${dn('M')}, then ${dn('S')}. Level in every round? Flip a tee. Countback never changes anyone’s score.</p>
-    <table class="stats rules-table">
-      <thead><tr><th></th><th>${dn('S')}</th><th>${dn('M')}</th><th>${dn('L')}</th><th>Total</th></tr></thead>
-      <tbody>
-        <tr><th>${names[0]}</th><td>−2</td><td>−1</td><td>−1</td><td>−4</td></tr>
-        <tr><th>${names[1]}</th><td>−1</td><td>−1</td><td class="cb-hit">−2</td><td>−4</td></tr>
-      </tbody>
-    </table>
-    ${countback}
+      <h3>Ball in the way</h3>
+      <p>If one of your putts stops short and blocks the line of your next putt, you may putt it out first, before your other balls. It counts as that ball’s next putt.</p>
 
-    <h3>Ball in the way</h3>
-    <p>If one of your putts stops short and blocks the line of your next putt, you may putt it out first, before your other balls. It counts as that ball’s next putt.</p>
+      <h3>Moving to a different hole</h3>
+      <p>Only the leading ${who} can move play, and only between rounds. If the lead is tied, everyone stays at the same hole.</p>
 
-    <h3>Moving to a different hole</h3>
-    <p>Only the leading ${who} can move play, and only between rounds, before the flip. If the lead is tied, everyone stays at the same hole.</p>
-
-    <h3>The tee lands on a line</h3>
-    <p>Flip it again.</p>`;
+      <h3>The tee lands on a line</h3>
+      <p>Flip it again.</p>`, 'rules-other')}`;
 }
 
 function viewRules() {

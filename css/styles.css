@@ -2808,3 +2808,57 @@ body.fbd-lock { overflow: hidden; }
 .king-crown .golf-flag { width: 36px; height: 36px; }
 .callout > .golf-flag { width: 30px; height: 30px; }
 .mk-btn .golf-flag { width: 1.4em; height: 1.4em; vertical-align: -0.35em; }
+
+/* How to play: the opening words and the three game buttons in the app's Royal King lettering */
+.ip-tag, .ip-text, .htp-mode b { font-family: "Royal King", Georgia, "Times New Roman", serif; font-synthesis: none; font-weight: 400; letter-spacing: 0.02em; }
+.ip-tag { font-size: clamp(15px, 4.4vw, 18px); }
+.ip-text { font-size: 17px; line-height: 1.4; }
+.htp-mode b { font-size: clamp(11px, 4.2vw, 18px); letter-spacing: 0; }
+
+/* How to play: each part of a game's rules opens and closes */
+.htp-sec { margin: 12px 0; border: 1px solid rgba(214, 170, 62, 0.45); border-radius: 14px; background: rgba(14, 24, 18, 0.9); }
+.htp-sec > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; cursor: pointer; list-style: none; }
+.htp-sec > summary::-webkit-details-marker { display: none; }
+.htp-sec > summary h2 { margin: 0; font-size: 18px; }
+.htp-sec > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid #f5d76e; border-bottom: 2px solid #f5d76e; transform: rotate(45deg) translateY(-2px); transition: transform 0.2s; }
+.htp-sec[open] > summary::after { transform: rotate(-135deg) translateY(-1px); }
+.htp-sec-body { padding: 0 14px 12px; }
+.htp-sec-body > :first-child { margin-top: 0; }
+.prose .htp-sec.rules-other { margin-top: 26px; }
+
+/* A tap-to-open line inside a part: bold and underlined */
+.htp-link > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; color: #f5d76e; padding: 4px 0; }
+.htp-link > summary::-webkit-details-marker { display: none; }
+.htp-link > summary::after { content: "›"; font-weight: 800; transition: transform 0.2s; }
+.htp-link[open] > summary::after { transform: rotate(90deg); }
+.htp-link.htp-small > summary { font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.htp-markers > summary { font-size: 17px; }
+.htp-markers > summary u { text-underline-offset: 3px; }
+.htp-link-body { margin: 6px 0 10px; }
+.htp-need { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.htp-need > li { padding: 8px 12px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); }
+.htp-need > li > p { margin: 4px 0; }
+
+/* Ball names in their ink: birdie white with a thin gold edge, par red, eagle purple */
+.ink-birdie { color: #fff; -webkit-text-stroke: 0.45px #d4a53a; paint-order: stroke fill; font-weight: 700; }
+.ink-par { color: #ff4d4d; font-weight: 700; }
+.ink-eagle { color: #b980ff; font-weight: 700; }
+.ball-ex-label { fill: #fff; stroke: #d4a53a; stroke-width: 0.35px; paint-order: stroke fill; }
+.ball-ex-label.par { fill: #ff4d4d; stroke: none; }
+
+/* The round tabs: the distance in its color, "Round" in white under it */
+.fig-tab .tab-round { display: block; font-size: 11px; line-height: 1.1; color: #fff; }
+.fig-tab:has(.tab-round) { display: grid; justify-items: center; align-content: center; line-height: 1.15; }
+.fig-tab[aria-pressed="true"] .tab-round { color: var(--ink); }
+
+/* How a winner is crowned: a finished scorecard */
+.ex-table th small { display: block; font-size: 10.5px; font-weight: 600; opacity: 0.8; }
+.ex-table tr.ex-win { background: rgba(245, 215, 110, 0.14); }
+.ex-table tr.ex-win th, .ex-table tr.ex-win .ex-total { color: #f5d76e; }
+.ex-table tr.ex-red th { color: #ff8a8a; }
+.ex-table tr.ex-red.ex-win th { color: #ff8a8a; }
+.ex-table .ex-total { font-weight: 800; }
+.ex-crown { display: inline-flex; width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; color: #f5d76e; }
+.ex-crown svg { width: 100%; height: 100%; }
+.ex-table tbody th { white-space: nowrap; }
+.ex-table th, .ex-table td { padding-left: 5px; padding-right: 5px; }
