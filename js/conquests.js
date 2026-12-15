@@ -46,7 +46,8 @@ const RED = new Set(['hearts', 'diamonds']);
 const dn = (m, solo, duo) => (isDuos(m) ? duo : solo);
 
 // ---------- rule shapes ----------
-// Each returns (matches, profile) → { have, need }; a conquest is earned once have >= need.
+// Each returns (matches, profile) → { have, need }; a conquest is earned once have >= need (or, where a rule
+// has more than one requirement, when it says done; `label` then says what the bar shows).
 /** The best single match: `value(m)` against `need` (a number, or per match). */
 const best = (value, need, only = () => true) => (ms) => {
   let out = { have: 0, need: typeof need === 'function' ? null : need };
@@ -89,6 +90,8 @@ const has = (fn) => fromProfile((p) => (fn(p) ? 1 : 0), 1);
 
 // Which records a conquest looks at.
 const RANKED = 'ranked';
+/** Crown Jewel: this many ranked matches, at this career win % or better. */
+export const CROWN_JEWEL = { matches: 50, pct: 65 };
 const CASUAL = 'casual';
 const ALL = 'all';
 
@@ -217,11 +220,16 @@ export const RULES = {
   'dawn-patrol': { from: RANKED, of: any((m) => Number.isFinite(m.hour) && m.hour < 8) },
   'crown-jewel': {
     from: RANKED,
+    // At least 50 ranked matches AND a career ranked win % of 65 or more, both at once. The exact win % decides
+    // (65 wins in 100 is in; 64.99% isn't), never a rounded one. Once earned it stays earned (the app keeps it).
     of: (ms) => {
       const list = ms.filter((m) => !m.bulk);
-      const pct = list.length ? Math.floor((list.filter((m) => m.won).length / list.length) * 100) : 0;
-      // The magenta ball: 65% or better over at least 10 ranked matches (js/winrate.js).
-      return { have: list.length >= 10 ? pct : Math.min(pct, 64), need: 65 };
+      const n = list.length;
+      const wins = list.filter((m) => m.won).length;
+      if (n < CROWN_JEWEL.matches) return { have: n, need: CROWN_JEWEL.matches, done: false, label: `${n} / ${CROWN_JEWEL.matches} matches` };
+      const ok = wins * 100 >= CROWN_JEWEL.pct * n;
+      const pct = (wins / n) * 100;
+      return { have: ok ? CROWN_JEWEL.pct : Math.floor(pct * 10) / 10, need: CROWN_JEWEL.pct, done: ok, label: `${pct.toFixed(1)}% / ${CROWN_JEWEL.pct}%` };
     },
   },
   'worthy-opponent': { from: RANKED, of: beatProven(5) },
@@ -334,12 +342,15 @@ const byDate = (a, b) => (a.date || 0) - (b.date || 0) || String(a.id).localeCom
  */
 export function evaluate(matches, profile = {}, { asRanked = false } = {}) {
   const p = { ...EMPTY_PROFILE, ...profile };
-  const ms = [...matches].sort(byDate).map((m) => (asRanked ? { ...m, ranked: true } : m));
+  // The same match counts once, however many times its record arrives (server and phone, or a resend).
+  const seen = new Set();
+  const ms = [...matches].filter((m) => !m.id || (seen.has(m.id) ? false : seen.add(m.id))).sort(byDate)
+    .map((m) => (asRanked ? { ...m, ranked: true } : m));
   const pools = { [RANKED]: ms.filter((m) => m.ranked), [CASUAL]: ms.filter((m) => !m.ranked), [ALL]: ms };
   const out = {};
   for (const [id, rule] of Object.entries(RULES)) {
-    const { have, need } = rule.of(pools[rule.from], p);
-    out[id] = { have: Math.min(have, need), need, done: have >= need };
+    const { have, need, done, label } = rule.of(pools[rule.from], p);
+    out[id] = { have: Math.min(have, need), need, done: done ?? have >= need, ...(label ? { label } : {}) };
   }
   return out;
 }
@@ -574,7 +585,7 @@ export const EXAMPLES = {
   'triple-digits': () => ({ matches: many(100, (i) => loss({ opponents: [{ ...oppAt(i), won: true }] })) }),
   'iron-man': () => ({ matches: many(100, () => loss()) }),
   'dawn-patrol': () => ({ matches: [loss({ hour: 7 })] }),
-  'crown-jewel': () => ({ matches: [...many(9, () => win()), loss()] }),
+  'crown-jewel': () => ({ matches: [...many(35, () => win()), ...many(15, () => loss())] }), // 70% over 50
   'worthy-opponent': () => ({ matches: many(5, (i) => win({ opponents: [oppAt(i)] })) }),
   'battle-tested': () => ({ matches: many(10, (i) => win({ opponents: [oppAt(i)] })) }),
   'run-the-gauntlet': () => ({ matches: many(15, (i) => win({ opponents: [oppAt(i)] })) }),

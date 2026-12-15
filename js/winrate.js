@@ -1,7 +1,9 @@
 // Win % golf balls (with the player's House suit on them): a little flex next to the gamertag, colored by LIFETIME ranked
 // win % (every season added together), so unlike the rank badge it never resets.
 // Only ranked results count; overall win % is shown as a number but earns no color.
-export const MIN_RANKED_GAMES = 10; // same as placements: a color needs a real sample
+// A color needs a real sample: 25 finished ranked matches (career, every season together). Until then the ball
+// stays the plain Unrated ball, whatever the win %. Win %, wins and losses still count from the first match.
+export const MIN_RANKED_GAMES = 25;
 
 // Lowest win % for each color, after the "win rate badges" ladder in Warcraft Rumble.
 export const LEVELS = [
@@ -18,6 +20,11 @@ export const LEVELS = [
 ];
 
 export const winPct = (wins, games) => (games ? (wins / games) * 100 : null);
+/** Has the player played enough ranked matches for the ball to take a color? */
+export const qualified = (games) => games >= MIN_RANKED_GAMES;
+/** "18/25 Ranked Matches — 7 remaining to qualify." (null once qualified). */
+export const qualifyText = (games) => (qualified(games) ? null
+  : `${games}/${MIN_RANKED_GAMES} Ranked Matches — ${MIN_RANKED_GAMES - games} remaining to qualify.`);
 
 /** The ball a player has earned from their lifetime ranked record. */
 export function levelFor(wins, games) {

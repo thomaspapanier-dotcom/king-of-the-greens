@@ -14,6 +14,8 @@ A plan for three things, written down so they're ready when we get to them. **On
 
 **The offer:** the first 500 players to verify their accounts get their **first year free**, plus a **Founding Member** badge and banner.
 
+*Not to be confused with the **Founding Period**: the first 12 months after launch, when there are no seasons and no rank resets. See [SEASONS.md](SEASONS.md).*
+
 - **No code needed.** The app counts verified accounts in order. Accounts 1 to 500 are Founding Members automatically, so there's no code to share around or type in.
 - **The badge is the lasting prize.** Once the 500th player verifies, nobody can ever earn it again. A year from now, the free year is over, but the badge still says "I was here first."
 - **The badge shows the number:** "Founding Member #37". Lower numbers become bragging rights.

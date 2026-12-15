@@ -12,7 +12,7 @@
   - **Ranked duos (2 v 2):** all four players must be verified, and any ranks can team up. Each player is rated on their own MMR against the other team's average, so the higher-ranked teammate loses more on a loss and gains less on a win.
   - Anti-boosting: a repeat opponent counts half the same day, then a quarter.
   - Bail penalty (−30 MMR).
-  - Season reset: ratings pull halfway back to the middle, then 3 placement matches.
+  - No season resets yet: the first year after launch is the Founding Period (no seasons, no rank resets). Later seasons use a soft reset only once an administrator approves its rule. See [SEASONS.md](SEASONS.md).
 - **Rank badges** in `js/badges.js`:
   - A polished-metal golf crest per tier: Copper plain, Bronze rimmed, Silver with crossed putters, Gold with laurels, Platinum with a crown, Diamond with a gem and glow. Putt Master is deep magenta with rays and one big ball.
   - The number of golf balls shows the division: V = 5 balls, I = 1.

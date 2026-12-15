@@ -120,7 +120,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Triple Digits** · Legendary: Play ranked matches against 100 different opponents.
 - **Iron Man** · Rare: Play 100 ranked matches.
 - **Dawn Patrol** · Common: Finish a ranked match before 8 AM.
-- **Crown Jewel** · Mythic: Earn the magenta win % golf ball by winning 65% or more of your ranked matches.
+- **Crown Jewel** · Mythic: Play at least 50 ranked matches with a career ranked win % of 65% or more (the magenta win % golf ball). Once earned, it stays yours.
 - **Worthy Opponent** · Common: Beat 5 different opponents in ranked who have each won at least one ranked match.
 - **Run the Gauntlet** · Very Rare: Beat 15 different opponents in ranked who have each won at least one ranked match.
 - **Throne Breaker** · Legendary: Beat 25 different opponents in ranked who have each won at least one ranked match.

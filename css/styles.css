@@ -1966,7 +1966,8 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .me-ranked i.l { color: #e03131; }
 
 /* Leaderboards: the tiny flag before an Empire's name */
-.flag { display: inline-block; vertical-align: -0.1em; border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.45); object-fit: fill; }
+.flag { display: inline-block; flex: none; vertical-align: -0.1em; border-radius: 2px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.45);
+  background: var(--flag) center / 100% 100% no-repeat; }
 
 /* Leaderboards globe: zoom buttons in the corner */
 .globe-zoom { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; gap: 6px; }
@@ -2445,6 +2446,7 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .home .lb-choice .lb-mini { position: absolute; z-index: 0; left: 40.25%; width: 15.4%; top: 0; bottom: 0; pointer-events: none; }
 .home .lb-choice .lb-mini > span { position: absolute; left: 0; right: 0; top: calc(20.4% + var(--i) * 8.22%); height: 5.75%; }
 .home .lb-choice .lb-mini .flag-bar { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 1px; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6); }
+.home .lb-choice .lb-mini .flag-bar .fb-wash { filter: blur(3px) saturate(0.9) brightness(0.42); }
 .home .lb-choice .lb-sub { font-size: 12px; font-weight: 600; color: #fff4dc; text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9); }
 
 /* Conquests: under the four cards, which deck you're using and a nudge to tap a card to switch it */
@@ -2739,11 +2741,30 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .lb-ebar { display: grid; gap: 4px; min-width: 0; }
 .lb-ebar small { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-ebar small b { color: inherit; font-weight: 800; }
-.flag-bar { display: block; width: 100%; height: auto; aspect-ratio: 168 / 20; border-radius: 4px; overflow: hidden;
-  box-shadow: 0 0 0 1px #24180c, inset 0 0 0 1px rgba(0, 0, 0, 0.35), 0 2px 4px rgba(0, 0, 0, 0.4); }
-.flag-bar text { font-family: var(--royal-serif); font-size: 12.5px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; text-anchor: end; }
-.flag-bar .fb-o { fill: none; stroke: #1a120a; stroke-width: 1.6; stroke-linejoin: round; }
-.flag-bar .fb-f { fill: #fff; }
+/* CountryFlagBar (js/flags.js): a national nameplate. The flag at its true shape on the left, a dark wash of its own
+   colours behind, the rating in a shaded panel on the right, and a restrained satin light over it all. */
+.flag-bar { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 168 / 20; border-radius: 6px; overflow: hidden;
+  isolation: isolate; background: linear-gradient(180deg, #2a241d 0%, #17130f 52%, #0d0b09 100%);
+  box-shadow: 0 0 0 1px #2a1d0e, 0 0 0 1.5px rgba(201, 162, 74, 0.35), 0 2px 5px rgba(0, 0, 0, 0.45); }
+/* a soft glow of the flag's own colours, fading out from its edge into the plate */
+.flag-bar .fb-wash { position: absolute; left: 0; top: -25%; bottom: -25%; width: calc(var(--ar) / 8.4 * 260%); z-index: 0;
+  background: var(--flag) center / 100% 100% no-repeat; filter: blur(16px) saturate(0.85) brightness(0.55); opacity: 0.75;
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 100%); mask-image: linear-gradient(90deg, #000 30%, transparent 100%); }
+.flag-bar .fb-flag { z-index: 1; }
+.flag-bar .fb-flag { position: absolute; left: 0; top: 0; height: 100%; width: auto; aspect-ratio: var(--ar);
+  background: var(--flag) center / 100% 100% no-repeat;
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.45), 6px 0 12px rgba(0, 0, 0, 0.4); }
+/* the rating's panel: a soft shade from the right edge, part of the plate rather than the flag */
+.flag-bar.fb-rated::before { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 30%; z-index: 1;
+  background: linear-gradient(90deg, rgba(10, 8, 6, 0), rgba(10, 8, 6, 0.55) 45%, rgba(10, 8, 6, 0.7)); }
+/* satin: light from above, a little depth below, a fine bright edge */
+.flag-bar::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0, rgba(255, 255, 255, 0.03) 38%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.14) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.35); }
+.flag-bar .fb-num { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
+.flag-bar .fb-num text { font-family: var(--royal-serif); font-size: 12px; font-weight: 700; letter-spacing: 0.2px; fill: #fbf5e6;
+  font-variant-numeric: lining-nums tabular-nums; text-anchor: end; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 0.9; }
+.flag-bar.fb-none { background: #3a3a3a; }
 
 /* ---------- Home: hold the Leaderboards box for the full board (js/fullboard.js) ---------- */
 .home .choice.wide-choice.lb-choice { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: transform 0.45s ease; }
@@ -3066,3 +3087,14 @@ body.fbd-lock { overflow: hidden; }
 .pf-casual[open] summary { margin-bottom: 8px; }
 .pl-nostats { grid-template-columns: 1fr !important; }
 .pf-other { margin: 12px 0; }
+/* win % ball: matches left before it can take a color */
+.ps-record { flex-wrap: wrap; }
+.ps-record .psr-q { flex-basis: 100%; margin-top: -2px; font-size: 12px; font-weight: 700; color: var(--gold, #e8c25a); }
+/* profile: competitive history rows */
+.pf-row.static { cursor: default; }
+.pf-row.static b { display: flex; align-items: center; gap: 6px; }
+/* the home House tile: its House monogram (js/housetiles.js), shaded on the left so the card and words read */
+.house-chip.hs { background-color: #0d0d0d; background-image: linear-gradient(90deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .28) 55%, rgba(0, 0, 0, .12)), var(--hs);
+  background-size: cover; background-position: center; border-color: rgba(212, 175, 95, .45); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 2px 8px rgba(0, 0, 0, .35); }
+.house-chip.hs-diamonds { border-color: rgba(200, 215, 230, .5); }
+.house-chip.hs .hc-text b, .house-chip.hs .hc-text small, .house-chip.hs .hc-go { text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }

@@ -21,6 +21,7 @@ import * as KG from './kingdoms.js';
 import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards, worldBoards } from './leaderboards.js';
 import { flagBar } from './flags.js';
+import './housetiles.js'; // the House tile backgrounds (one stylesheet)
 import { royalScore, royalTeamTotal } from './royal.js';
 import { swallowClick, closeFullBoard } from './fullboard.js';
 import { qrSvg } from './qr.js';
@@ -2274,7 +2275,7 @@ function myProfileCard(rec) {
   const h = myHouse();
   const s = h ? sworn() : null;
   const level = WR.levelFor(rec.wins, rec.played);
-  const win = rec.played ? `${PS.fmtPct(rec.pct)} wins` : 'No ranked yet';
+  const win = !rec.played ? 'No ranked yet' : WR.qualified(rec.played) ? `${PS.fmtPct(rec.pct)} wins` : `${rec.played}/${WR.MIN_RANKED_GAMES} to qualify`;
   return `<section class="me-hero pf-card">
     ${bnFill(banner, 'me')}<img class="me-banner" src="${banner}" alt="" draggable="false">
     <div class="me-plate">
@@ -2309,7 +2310,7 @@ function recordTile(rec) {
     <span class="psr-ball">${WR.myBall(level, 46)}<small>Win % ball</small></span>
     <span class="psr-main"><small>Win rate</small><b>${PS.fmtPct(rec.pct)}</b></span>
     <span class="psr-wl"><small>Wins – Losses</small><b><i class="w">${rec.wins}</i> – <i class="l">${rec.losses}</i></b><small>${plural(rec.played, 'ranked match')}</small></span>
-    <span class="pf-go">${ICON.chevron}</span>
+    <span class="pf-go">${ICON.chevron}</span>${rec.played && !WR.qualified(rec.played) ? `<span class="psr-q">${WR.qualifyText(rec.played)}</span>` : ''}
   </button>`;
 }
 /** Kingdom, Realm and League standings: real ones only, so they wait for ranked. */
@@ -2323,13 +2324,37 @@ function standingsHtml() {
   <p class="muted small">Your Kingdom is the state, province or county you sign up in, and your League is that country. Tap one to see its leaderboard.</p>`;
 }
 const hubRow = (view, title, line) => `<button class="pf-hub" data-action="nav" data-view="${view}"><span><b>${title}</b><small>${line}</small></span><span class="pf-go">${ICON.chevron}</span></button>`;
-/** Career, or the current season (which waits for ranked: there's no season yet). */
+/** Career, or the current season: the switch shows only while a real season runs (none in the Founding Period). */
+const seasonView = () => ui.pfSeason === 'season' && !!RK.currentSeason();
 function seasonSeg() {
-  const v = ui.pfSeason || 'career';
+  if (!RK.currentSeason()) return '';
+  const v = seasonView() ? 'season' : 'career';
   const opt = (k, label) => `<button class="seg-opt" data-action="pf-season" data-v="${k}" aria-pressed="${v === k}">${label}</button>`;
   return `<div class="seg-wide pf-seg" role="group" aria-label="Career or this season">${opt('career', 'Career')}${opt('season', 'Current season')}</div>`;
 }
-const seasonWait = () => '<section class="card pf-empty"><p><b>Seasons start when ranked opens.</b> Each season runs about four months, and ranks reset between them. Your career stats never reset.</p></section>';
+const seasonWait = () => `<section class="card pf-empty"><p><b>${esc(RK.currentSeason()?.name || 'This season')}:</b> season stats come from the K.O.G. server. Your career stats never reset.</p></section>`;
+/** Where the competitive calendar stands, in a line (no made-up dates). */
+function phaseNote() {
+  const p = RK.phase();
+  if (p === 'beta') return 'K.O.G.’s first year after launch is its <b>Founding Period</b>: no seasons and no rank resets, so every rank you climb and everything you earn carries forward.';
+  if (p === 'founding') return `K.O.G. is in its <b>Founding Period</b> until ${RK.foundingEnds().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}: no seasons and no rank resets.`;
+  const s = RK.currentSeason();
+  return s ? `<b>${esc(s.name)}</b> runs to ${new Date(`${s.end}T00:00:00`).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}.` : 'No season is running.';
+}
+/** Highest rank and rating, and (once seasons run) season finishes, championships and House Wars. Real data only. */
+function historyHtml() {
+  const pf = ui.profile || {};
+  const peak = pf.ranked_peak_rank_index != null ? RK.RANKS[pf.ranked_peak_rank_index] || null : null;
+  const past = ui.seasonHistory || []; // from the server: [{ name, finish, rankIndex, champion, houseWars }]
+  const place = (n) => { const t = n % 100; return `${n}${t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`; };
+  const row = (label, val) => `<div class="pf-row static"><span><small>${label}</small><b>${val}</b></span></div>`;
+  return `<div class="pf-rows">
+    ${row('Highest career rank', peak ? `${rankBadge(peak, 26)} ${esc(peak.name)}` : 'Shows once you’re ranked')}
+    ${row('Highest career rating', pf.ranked_peak_mmr != null ? `${fmtN(pf.ranked_peak_mmr)} MMR` : '—')}
+    ${past.map((s) => row(esc(s.name), `${s.rankIndex != null ? esc(RK.RANKS[s.rankIndex]?.name || '') : 'Unranked'}${s.finish ? ` · finished ${place(s.finish)}` : ''}${s.champion ? ' · Champion' : ''}${s.houseWars ? ` · ${fmtN(s.houseWars)} House Wars points` : ''}`)).join('')}
+  </div>
+  <p class="muted small">${phaseNote()}${past.length ? '' : ` Season finishes, championships and House Wars show here once ${RK.currentSeason() ? 'a season ends' : 'seasons begin'}.`}</p>`;
+}
 const noRanked = () => '<section class="card pf-empty"><p><b>No ranked matches yet.</b> These fill in from your first ranked match. Ranked opens with the K.O.G. server.</p></section>';
 
 function viewMe() {
@@ -2358,6 +2383,8 @@ function viewMe() {
     ${recordTile(rec)}
     <div class="section-head"><h2>Standings</h2></div>
     ${standingsHtml()}
+    <div class="section-head"><h2>Competitive history</h2></div>
+    ${historyHtml()}
     <div class="section-head"><h2>Your career</h2></div>
     <div class="pf-hubs">
       ${hubRow('passport', 'Royal Passport', pp.matches ? `${plural(pp.met, 'opponent')} met · ${plural(pp.visited.kingdoms.size, 'Kingdom')} played in` : 'Fills in as you play ranked around the K.O.G. world.')}
@@ -2421,7 +2448,7 @@ function viewPStat() {
   const w = PS.windows(key, ms);
   const ch = PS.change(key, ms);
   const upto = (n) => (w.matches < n ? `all ${w.matches} so far` : '');
-  const season = (ui.pfSeason || 'career') === 'season';
+  const season = seasonView();
   const unit = st.kind === 'first' ? ` ${st.name} putts made` : key === 'birdie' ? ' birdie chances' : ' balls';
   return `${pfHead(`${st.name}${st.kind === 'outcome' ? ' %' : ''}`)}
   <main class="page pf">
@@ -2453,7 +2480,7 @@ function viewPRecord() {
   const mode = ui.pfMode || 'all';
   const rec = PS.record(ms, mode === 'all' ? null : mode);
   const all = PS.record(ms);
-  const season = (ui.pfSeason || 'career') === 'season';
+  const season = seasonView();
   const tile = (label, val) => `<div class="tile"><div class="tile-val">${val}</div><div class="tile-label">${label}</div></div>`;
   const level = WR.levelFor(all.wins, all.played);
   return `${pfHead('Competitive record')}
@@ -2471,7 +2498,7 @@ function viewPRecord() {
       ${tile('Avg score', avgText(rec.avgScore))}
       ${tile('Personal best', rec.best == null ? '—' : fs(rec.best))}
     </div>
-    <p class="muted small">Win % counts every finished ranked match: a win is finishing first, anything else is a loss. The win % ball takes a color after ${WR.MIN_RANKED_GAMES} ranked matches${mode === 'all' ? '' : ', and always counts every mode together'}.</p>
+    <p class="muted small">Win % counts every finished ranked match: a win is finishing first, anything else is a loss. The win % ball takes a color after ${WR.MIN_RANKED_GAMES} ranked matches${mode === 'all' ? '' : ', and always counts every mode together'}.${WR.qualified(all.played) ? '' : ` <b>${WR.qualifyText(all.played)}</b>`}</p>
     <div class="section-head"><h2>Recent matches</h2></div>
     ${rec.recent.length ? `<div class="list">${rec.recent.map(matchRow).join('')}</div>` : '<p class="muted">No ranked matches here yet.</p>'}`}
   </main>`;
@@ -2980,20 +3007,21 @@ function viewRanked() {
     <button class="btn wide wb-button" data-action="nav" data-view="winballs">${WR.myBall(WR.LEVELS[7], 30)} Win % Breakdown</button>
     <div class="section-head"><h2>How ranked works</h2></div>
     <ul class="rk-rules">
-      <li><b>Placements:</b> everyone starts the season Unranked. Your first ${RK.PLACEMENT_MATCHES} ranked matches move your rating a lot, then your badge appears.</li>
+      <li><b>Placements:</b> everyone starts Unranked. Your first ${RK.PLACEMENT_MATCHES} ranked matches move your rating a lot, then your badge appears.</li>
       <li><b>Rank gaps matter:</b> beat someone ranked above you and you gain more; lose to someone below you and you lose more. The bigger the gap, the bigger the swing.</li>
       <li><b>No flip-flopping:</b> you only drop a division once you’re ${RK.DEMOTION_BUFFER} MMR below its floor.</li>
       <li><b>Only verified players, only head-to-head:</b> solo games never change your rank.</li>
       <li><b>Ranked duos:</b> 2 v 2, all four players verified, and any ranks can team up, even Diamond I with Copper V. Each player is rated on their own MMR against the other team, so the higher-ranked teammate loses more on a loss and gains less on a win.</li>
       <li><b>No boosting:</b> playing the same person again the same day counts half, then a quarter.</li>
       <li><b>Locked matches:</b> bail within an hour of a scheduled match and lose ${RK.BAIL_PENALTY} MMR.</li>
-      <li><b>New season:</b> ratings pull halfway back to the middle and you play 3 placement matches.</li>
+      <li><b>Founding Period:</b> K.O.G.’s first year after launch has no seasons and no rank resets. Keep climbing; everything you earn carries forward.</li>
+      <li><b>Seasons, later:</b> they start only once enough people play. A new season gives ranks a gentle soft reset (never back to the bottom), and your career record, win % ball, conquests, badges, cards and House Loyalty never reset.</li>
     </ul>
   </main>`;
 }
 
 // ---------- nameplate: [badge] [rank] gamertag [win % ball], all on a banner ----------
-/** A signed-in player's nameplate. The rank resets each season; the win % ball never does. */
+/** A signed-in player's nameplate. The rank may get a soft reset once seasons begin; the win % ball never resets. */
 function nameplate(pf, cls = '', { badge = cls === 'big' ? 30 : 18, ball = '0.85em', suit = '' } = {}) {
   const rank = pf.ranked_rank_index != null ? RK.RANKS[pf.ranked_rank_index] : null;
   const level = WR.levelFor(pf.ranked_wins || 0, pf.ranked_games || 0);
@@ -3027,7 +3055,7 @@ function winSection(overall, ranked) {
   const rankedNote = ranked.signedOut
     ? 'Ranked needs an account.'
     : ranked.games < WR.MIN_RANKED_GAMES
-      ? `${ranked.games} of ${WR.MIN_RANKED_GAMES} ranked matches to earn a color.`
+      ? WR.qualifyText(ranked.games)
       : `${ranked.wins} wins in ${ranked.games} ranked matches. Never resets.`;
   return `<div class="section-head"><h2>Win %</h2><button class="link" data-action="nav" data-view="winballs">How the golf balls are earned</button></div>
   <div class="win-grid">
@@ -3054,13 +3082,14 @@ function viewWinBalls() {
   const example = { gamertag: 'Tommy P.', ranked_rank_index: RK.RANKS.find((r) => r.name === 'Gold II').index, ranked_wins: 61, ranked_games: 100, badge: 'kog', banner: 'felt' };
   return `${topbar('Win % Breakdown', 'ranked')}
   <main class="page">
-    <p>The golf ball at the end of your nameplate shows your <b>ranked win %</b> across every season. Ranks reset every 4 months; the ball never does. It’s a flex that sticks, and it wears your House’s suit.</p>
+    <p>The golf ball at the end of your nameplate shows your <b>ranked win %</b> across every season. Ranks never reset in K.O.G.’s first year (the Founding Period), and when seasons begin later they get only a gentle soft reset; the ball never resets. It’s a flex that sticks, and it wears your House’s suit.</p>
     <section class="card np-example"><div class="eyebrow">How it looks</div>${nameplate(example, 'big', { badge: 34, ball: '1.2em', suit: WR.mySuit() || 'spades' })}<p class="muted small">Badge, Gold II rank, name and an orange ball for winning 61% of ranked matches, all on a banner.</p></section>
     <ol class="board plain wb-table">${rows}</ol>
     <ul class="rk-rules">
       <li>Only <b>ranked</b> matches count. Your overall win % shows on your profile but doesn’t earn a color.</li>
-      <li>You need ${WR.MIN_RANKED_GAMES} ranked matches before the ball takes a color.</li>
-      <li>It follows your win % up <i>and</i> down, so keep winning to keep your color.</li>
+      <li>You need ${WR.MIN_RANKED_GAMES} ranked matches before the ball takes a color. Until then it’s the plain Unrated ball, whatever your win % (your wins, losses and win % still count from your first match).</li>
+      <li>After that it’s set by your career ranked win % and moves up <i>or</i> down on its own. You can’t pick a ball, and season resets never touch it.</li>
+      <li>Keep winning to keep your color.</li>
     </ul>
   </main>`;
 }
@@ -3672,7 +3701,7 @@ function houseChip() {
   const sub = !h ? 'Choose your House'
     : s.sworn ? `Sworn · ${plural(s.days, 'day')}`
     : 'Pending'; // not Sworn yet (the House page has the details)
-  return `<button class="house-chip${h ? '' : ' none'}" data-action="nav" data-view="house" aria-label="${h ? `House of ${SUIT_NAME[h]}: ${sub}` : 'Choose your House'}">
+  return `<button class="house-chip${h ? ` hs hs-${h}` : ' none'}" data-action="nav" data-view="house" aria-label="${h ? `House of ${SUIT_NAME[h]}: ${sub}` : 'Choose your House'}">
     <span class="hc-card">${h ? `<img src="${myCard()}" alt="" draggable="false">` : `<img src="assets/card-back-${TN.currentRuler() === 'queen' ? 'red' : 'black'}.svg" alt="" draggable="false">`}${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}</span>
     <span class="hc-text"><b>${h ? `House of ${SUIT_NAME[h]}` : 'House Loyalty'}</b><small>${sub}</small></span>
     <span class="hc-go" aria-hidden="true">›</span>
@@ -3862,8 +3891,8 @@ const fmtN = (n) => Number(n).toLocaleString('en-US');
 /** Test mode: how far along a conquest is, as a bar. */
 function cqBar(p) {
   if (!p) return '';
-  const pct = Math.round((Math.min(p.have, p.need) / p.need) * 100);
-  return `<span class="cq-bar${p.done ? ' done' : ''}" aria-label="${fmtN(p.have)} of ${fmtN(p.need)}"><i style="width:${pct}%"></i><b>${p.done ? 'Earned' : `${fmtN(p.have)} / ${fmtN(p.need)}`}</b></span>`;
+  const pct = p.done ? 100 : Math.round((Math.min(p.have, p.need) / p.need) * 100); // earned is full, even if the record has since slipped
+  return `<span class="cq-bar${p.done ? ' done' : ''}" aria-label="${p.done ? 'Earned' : p.label || `${fmtN(p.have)} of ${fmtN(p.need)}`}"><i style="width:${pct}%"></i><b>${p.done ? 'Earned' : p.label || `${fmtN(p.have)} / ${fmtN(p.need)}`}</b></span>`;
 }
 function cqTestPanel(cq) {
   const t = cqTestData();
@@ -3884,7 +3913,8 @@ function cqTestPanel(cq) {
   </section>`;
 }
 function cqTestSheet(ch, cq) {
-  const p = cq.progress[ch.id];
+  // Earned stays earned (Crown Jewel after the win % drops, say), whatever the records say today.
+  const p = cq.earned.has(ch.id) ? { ...cq.progress[ch.id], done: true } : cq.progress[ch.id];
   const count = CQ.CAREER_COUNTS.has(ch.id);
   return `<div class="cq-test-sheet">
     <div class="eyebrow">Test mode</div>
@@ -3918,7 +3948,7 @@ function viewChallenges() {
       <h2>${title}</h2>
       <span class="ch-head-right"><span class="muted small">${sub}</span><span class="ch-chev" aria-hidden="true">${ICON.chevron}</span></span>
     </button>
-    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}${test || (!isDone(ch) && cq.progress[ch.id]?.have > 0) ? cqBar(cq.progress[ch.id]) : ''}</button>`).join('')}</div>`;
+    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}${test || (!isDone(ch) && cq.progress[ch.id]?.have > 0) ? cqBar(isDone(ch) && cq.progress[ch.id] ? { ...cq.progress[ch.id], done: true } : cq.progress[ch.id]) : ''}</button>`).join('')}</div>`;
   }).join('');
   const open = ui.chOpen ? CH.CHALLENGES.find((x) => x.id === ui.chOpen) : null;
   const sheet = open ? `<div class="ch-pop" data-action="ch-close">

@@ -547,7 +547,43 @@ test('ranked: free-for-all, teams, repeat opponents and bailing', () => {
   eq([first.change, third.change], [16, 4]);
   const b = RK.bail(r(1500));
   eq([b.mmr, b.games], [1500 - RK.BAIL_PENALTY, 40]);
-  eq(RK.seasonReset(r(1850)), { mmr: 1650, games: 7, rankIndex: null });
+});
+
+// ---- Founding Period and seasons (js/seasons.js) ----
+test('seasons: nothing resets in the beta or the Founding Period, and seasons start only when turned on', () => {
+  eq(RK.CALENDAR.launchDate, null); // not launched yet
+  eq(RK.CALENDAR.seasonsEnabled, false);
+  eq(RK.CALENDAR.houseWarsEnabled, false);
+  eq(RK.phase(), 'beta');
+  eq(RK.currentSeason(), null);
+  const cal = { ...RK.CALENDAR, launchDate: '2027-04-01' };
+  const t = (d) => new Date(`${d}T12:00:00`).getTime();
+  eq(RK.phase(t('2027-03-31'), cal), 'beta');
+  eq(RK.phase(t('2027-04-01'), cal), 'founding');
+  eq(RK.phase(t('2028-03-31'), cal), 'founding');
+  eq(RK.phase(t('2028-04-01'), cal), 'open');
+  eq(RK.reviewDates(cal).map((r) => r.months), [6, 12]);
+  // a season inside the Founding Period is refused; one after it waits for seasons to be turned on
+  const early = { id: 's1', name: 'Season 1', start: '2027-10-01', end: '2028-03-31' };
+  if (!RK.checkSeason(early, cal).some((m) => m.includes('Founding Period'))) throw new Error('season inside the Founding Period allowed');
+  const s1 = { id: 's1', name: 'Season 1', start: '2028-04-01', end: '2028-09-30' };
+  eq(RK.checkSeason(s1, cal), []);
+  eq(RK.currentSeason(t('2028-05-01'), { ...cal, seasons: [s1] }), null); // seasons off
+  eq(RK.currentSeason(t('2028-05-01'), { ...cal, seasons: [s1], seasonsEnabled: true }).name, 'Season 1');
+  eq(RK.currentSeason(t('2028-10-05'), { ...cal, seasons: [s1], seasonsEnabled: true }), null); // between seasons
+  eq(RK.houseWarsOn(t('2028-05-01'), { ...cal, seasons: [{ ...s1, houseWars: true }], seasonsEnabled: true }), false); // House Wars off
+  // a season using a reset rule that isn't approved is refused
+  if (!RK.checkSeason({ ...s1, reset: 'halfway-3' }, cal).some((m) => m.includes('approved'))) throw new Error('unapproved reset allowed');
+});
+test('seasons: soft resets need an approved rule and never touch the career peak', () => {
+  const r = { mmr: 1850, games: 40, rankIndex: RK.rankFor(1850).index };
+  eq(RK.softReset(r, 'halfway-3'), r); // not approved: nothing changes
+  eq(RK.softReset(r, { pull: 0.5, placements: 3, approved: true }), { mmr: 1650, games: 7, rankIndex: null });
+  let peak = RK.careerPeak(null, { mmr: 1500, games: 5, rankIndex: null });
+  eq(peak, { mmr: null, rankIndex: null }); // placements don't set a peak
+  peak = RK.careerPeak(peak, r);
+  peak = RK.careerPeak(peak, RK.softReset(r, { pull: 0.5, placements: 3, approved: true }));
+  eq(peak, { mmr: 1850, rankIndex: RK.rankFor(1850).index });
 });
 
 test('ranked duos: both lose, the higher-ranked teammate loses more (your example)', () => {
@@ -567,8 +603,16 @@ test('ranked duos: all four must be verified, any ranks can team up', () => {
 });
 
 // ---- Win % golf balls ----
-test('win % ball: unrated under 10 ranked matches, then colored by lifetime ranked win %', () => {
-  eq(WR.levelFor(9, 9).key, 'unrated'); // 100% but only 9 matches
+test('win % ball: unrated under 25 ranked matches, then colored by lifetime ranked win %', () => {
+  eq(WR.MIN_RANKED_GAMES, 25);
+  eq(WR.levelFor(0, 0).key, 'unrated');
+  eq(WR.levelFor(10, 10).key, 'unrated'); // 100% but only 10 matches
+  eq(WR.levelFor(24, 24).key, 'unrated'); // 100% but only 24
+  eq(WR.levelFor(17, 25).key, 'magenta'); // 68% at 25: qualified
+  eq(WR.levelFor(10, 25).key, 'unrated'); // 40% at 25: below the first color
+  eq(WR.levelFor(13, 25).key, 'green'); // 52% at 25
+  eq(WR.qualifyText(18), '18/25 Ranked Matches — 7 remaining to qualify.');
+  eq(WR.qualifyText(25), null);
   eq(WR.levelFor(4, 10).key, 'unrated'); // 40%: below the first color
   eq(WR.levelFor(48, 100).key, 'blue');
   eq(WR.levelFor(50, 100).key, 'teal');
@@ -578,6 +622,43 @@ test('win % ball: unrated under 10 ranked matches, then colored by lifetime rank
   eq(WR.levelFor(65, 100).key, 'magenta');
   eq(WR.levelFor(90, 100).key, 'magenta');
   eq(WR.LEVELS.map((l) => l.min), [null, 48, 50, 52, 54, 56, 58, 60, 62, 65]);
+});
+test('win % ball: follows the career win % up and down once qualified (49, 50, 100 matches)', () => {
+  eq(WR.levelFor(32, 49).key, 'magenta'); // 65.3%
+  eq(WR.levelFor(32, 50).key, 'red'); // a loss takes it to 64%: down a color
+  eq(WR.levelFor(33, 51).key, 'red'); // 64.7%: still red (never rounded up)
+  eq(WR.levelFor(34, 52).key, 'magenta'); // 65.4%: back up
+  eq(WR.levelFor(65, 100).key, 'magenta');
+});
+
+// ---- Crown Jewel: 50 ranked matches at 65% or better ----
+const cjRecords = (wins, losses, extra = {}) => [
+  ...Array.from({ length: wins }, () => CQ.testMatch({ won: true, lost: false, ...extra })),
+  ...Array.from({ length: losses }, () => CQ.testMatch({ ...extra })),
+];
+const cj = (ms) => CQ.evaluate(ms)['crown-jewel'];
+test('Crown Jewel: needs 50 ranked matches and 65% at the same time', () => {
+  eq(CQ.CROWN_JEWEL, { matches: 50, pct: 65 });
+  eq(cj([]).done, false); // 0 matches
+  eq(cj(cjRecords(10, 0)).done, false); // 10 matches at 100%
+  eq(cj(cjRecords(24, 0)).done, false);
+  eq(cj(cjRecords(25, 0)).done, false);
+  eq(cj(cjRecords(17, 8)).done, false); // 68% but only 25 matches
+  eq(cj(cjRecords(49, 0)).done, false); // 49 matches at 100%
+  eq(cj(cjRecords(32, 18)).done, false); // 64% at 50
+  eq(cj(cjRecords(33, 17)).done, true); // 66% at 50
+  eq(cj(cjRecords(65, 35)).done, true); // exactly 65% at 100
+  eq(cj(cjRecords(64, 36)).done, false); // 64% at 100
+  eq(cj(cjRecords(13, 7)).label, '20 / 50 matches');
+  eq(cj(cjRecords(32, 18)).label, '64.0% / 65%');
+});
+test('Crown Jewel: casual matches and repeated records don’t count', () => {
+  eq(cj([...cjRecords(33, 17).map((m) => ({ ...m, ranked: false }))]).done, false); // all casual
+  const ms = cjRecords(33, 16); // 49 ranked
+  const dup = { ...ms[0] }; // the same match arriving twice
+  eq(cj([...ms, dup]).done, false);
+  eq(cj([...ms, dup]).have, 49);
+  eq(cj([...ms, ...cjRecords(1, 0)]).done, true); // a real 50th
 });
 
 // ---- Ops (live sync) ----
@@ -852,7 +933,8 @@ test('Royal Team Total: plaque tone and label follow the total', () => {
 test('Flag bars: every Empire has one, with its rating and a spoken name', () => {
   for (const code of Object.keys(KG.EMPIRES)) {
     const bar = FL.flagBar(code, 1500, KG.EMPIRES[code].country);
-    if (!FL.flagBarArt(code)) throw new Error(`no flag for ${code}`);
+    if (!FL.hasFlag(code)) throw new Error(`no flag for ${code}`);
+    if (bar.includes("rivet") || !bar.includes(`fl-${code}`) || !bar.includes(`--ar:${FL.flagRatio(code)}`)) throw new Error(`${code}: not the true-shape flag`);
     if (!bar.includes('>1500<') || !bar.includes(`aria-label="${KG.EMPIRES[code].country} flag, rating 1500"`)) throw new Error(code);
   }
 });

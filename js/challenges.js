@@ -353,7 +353,7 @@ const ALL = [
     'A rooster wearing a crown.',
     'A misty sunrise over a dewy green, the Kings holding coffee.'),
   c('crown-jewel', 'Career', 'Ranked', 'impossible', 'diamonds', 'Crown Jewel',
-    'Earn the magenta win % golf ball by winning 65% or more of your ranked matches.',
+    'Play at least 50 ranked matches with a career ranked win % of 65% or more (the magenta win % golf ball). Once earned, it stays yours.',
     'The glowing magenta win % golf ball resting on a velvet pillow under a crown.',
     'A royal vault full of jewels, the magenta golf ball under a single spotlight.'),
   c('worthy-opponent', 'Career', 'Ranked', 'common', 'hearts', 'Worthy Opponent',

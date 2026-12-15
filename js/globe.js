@@ -2,7 +2,7 @@
 // (a country) to zoom into it. Uses the d3-geo map library and Natural Earth country outlines,
 // both kept in the app (js/vendor, assets/world-110m.json) and loaded the first time the globe opens.
 
-import { flagImage } from './flags.js';
+import { flagImage, flagRatio } from './flags.js';
 
 // Empires that are live, keyed by their name in the outlines file. More countries join later.
 // `tag` nudges the name tag (in pixels) so neighbours like Great Britain and Ireland don't overlap.
@@ -221,10 +221,13 @@ export async function mountGlobe(canvas, st, { onEmpire, onInfo, zoomOut }) {
       const cx = x - bw / 2 + 13;
       const fl = flagImage(e.code);
       if (fl) {
-        ctx.drawImage(fl, cx - 7, y - 4.7, 14, 9.4);
+        // true to the flag's own shape: 9.4 tall, or a little shorter for the longest flags so it fits before the name
+        const fw = Math.min(9.4 * flagRatio(e.code), 16);
+        const fh = fw / flagRatio(e.code);
+        ctx.drawImage(fl, cx - 7, y - fh / 2, fw, fh);
         ctx.strokeStyle = 'rgba(255,255,255,0.6)';
         ctx.lineWidth = 0.6;
-        ctx.strokeRect(cx - 7, y - 4.7, 14, 9.4);
+        ctx.strokeRect(cx - 7, y - fh / 2, fw, fh);
       } else {
         ctx.beginPath();
         ctx.moveTo(cx - 6, y + 4);

@@ -81,7 +81,7 @@ export function playerSheetHtml(id) {
       <div class="pl-id">
         <button class="pl-tap" data-action="ranks-open" data-v="${p.rank ? p.rank.index : ''}" data-who="${esc(p.tag)}" aria-label="See every rank and its Elo">${rankBadge(p.rank, 44)}</button>
         <div class="pl-who">${nameHtml(p)}<span>${p.rank ? esc(p.rank.name) : 'Unranked'}${p.kingdom ? ` · ${esc(KINGDOM_NAME(p.kingdom))}` : ''}</span></div>
-        <button class="pl-win pl-tap" data-action="winballs-open" data-v="${WR.LEVELS.indexOf(level)}" data-who="${esc(p.tag)}" data-suit="${suitOf(p) || ''}" aria-label="See every win % ball">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct == null ? "No ranked yet" : `${p.pct}% wins`}</small></button>
+        <button class="pl-win pl-tap" data-action="winballs-open" data-v="${WR.LEVELS.indexOf(level)}" data-who="${esc(p.tag)}" data-suit="${suitOf(p) || ''}" aria-label="See every win % ball">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct == null ? "No ball yet" : `${p.pct}% wins`}</small></button>
       </div>
       ${ch ? `<p class="muted small pl-wearing">Wearing the <b>${esc(ch.name)}</b> badge and banner.</p>` : ''}
       <button class="btn primary wide" data-action="ch-close">Close</button>
