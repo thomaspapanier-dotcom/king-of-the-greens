@@ -15,6 +15,7 @@ import { badgeHtml, bannerClass } from './flair.js';
 import * as CH from './challenges.js';
 import * as CQ from './conquests.js';
 import * as TN from './tones.js';
+import * as CR from './cards.js';
 import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards, worldBoards } from './leaderboards.js';
 import { flagBar } from './flags.js';
@@ -2742,6 +2743,20 @@ function setMyCard(ruler, look, house) {
   setPref('kog.ruler', ruler);
   setPref('kog.tone', look);
   setPref('kog.house', house);
+  // Signed in: the server keeps its own clock for the 7 days (kog_set_card in supabase/cards.sql).
+  if (A.accountsAvailable() && A.currentUser() && house) A.saveCard(look, house).catch(() => {});
+}
+/** Your card's 7 days before other players can collect it: whole days left (0 once it's collectible). */
+const myCardDaysLeft = (now = Date.now()) => CR.daysUntilCollectible(sinceOf('kog.cardSince'), now);
+const shortDate = (ms) => new Date(ms).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+/** The quiet line under the deck picker: when other players can collect the card you play as. */
+function collectibleNote() {
+  if (!myHouse()) return '';
+  const left = myCardDaysLeft();
+  const name = `${cardName(TN.currentRuler(), myHouse())} (${TN.lookName()})`;
+  return left
+    ? `<p class="cc-countdown">${ICON.clock}<span>Your ${name} becomes collectible by other players in ${plural(left, 'day')}, on ${shortDate(CR.collectibleAt(sinceOf('kog.cardSince')))}.</span></p>`
+    : `<p class="cc-countdown ready"><span class="cc-cd-dot" aria-hidden="true">✦</span><span>Your ${name} is collectible by other players.</span></p>`;
 }
 /** Players from before Sworn: start their count today, and turn their own card back over (it was free until now). */
 function startSworn() {
@@ -2851,22 +2866,45 @@ function swornBox() {
     </details>
   </section>`;
 }
-/** Turn these cards face up; returns the ones that are new. */
-function collectCards(ids) {
-  const have = collected();
-  const fresh = [...new Set(ids)].filter((id) => allCardIds().has(id) && !have.has(id));
-  if (fresh.length) setPref('kog.cards', JSON.stringify([...have, ...fresh]));
-  return fresh;
+/** Which card each opponent has given you (their permanent id → card id). One each, ever. */
+function cardFromMap() {
+  try { const m = JSON.parse(getPref('kog.cardFrom', '{}')); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch { return {}; }
 }
-/** Everyone you've finished a match with whose card we know turns face up. A friend's card is set on their
-    profile ({ ruler, house, look }); later, accounts and live games will share it. Past games count too. */
+/** Everyone you've finished a match with, one entry per opponent per match, with the card they played as then.
+    Until accounts are live, an opponent's permanent id is their saved player, and finished matches stand in for
+    ranked ones (as for Sworn). Once ranked opens, the server's awards (supabase/cards.sql) are the record. */
+function cardEncounters() {
+  const valid = allCardIds();
+  const out = [];
+  const add = (g, people) => {
+    const at = Date.parse(g.date);
+    if (!Number.isFinite(at)) return;
+    people.forEach((gp) => {
+      if (isMePerson(g, gp)) return; // your own card comes from being Sworn
+      const rid = rosterIdFor(gp.id);
+      const c = gp.card || (db.players.find((x) => x.id === rid) || {}).card;
+      if (!c || !c.ruler || !c.house) return;
+      const card = CR.cardId(c.ruler, c.house, c.look || 'white');
+      const opponentId = rid || gp.accountId || `name:${String(gp.name || '').trim().toLowerCase()}`;
+      if (valid.has(card)) out.push({ matchId: g.id, at, opponentId, card, since: Number(c.since) || 0, verified: true, ranked: true });
+    });
+  };
+  db.games.filter((g) => g.status === 'done').forEach((g) => add(g, R.people(g)));
+  db.quick.filter((q) => q.status === 'done').forEach((q) => add(q, q.players));
+  return out;
+}
+/** Turn face up the cards your finished matches have earned (CR.award); returns the ones that are new. */
 function collectFromFinished() {
-  const people = [
-    ...db.games.filter((g) => g.status === 'done').flatMap((g) => R.people(g)),
-    ...db.quick.filter((q) => q.status === 'done').flatMap((q) => q.players),
-  ];
-  const cards = people.map((gp) => gp.card || (db.players.find((x) => x.id === rosterIdFor(gp.id)) || {}).card).filter((c) => c && c.ruler && c.house);
-  return collectCards(cards.map((c) => cardId(c.ruler, c.house, c.look || 'white')));
+  const enc = cardEncounters();
+  const state = { owned: collected(), from: cardFromMap() };
+  // First run with this rule: credit the cards you already have to the opponents they came from.
+  if (!getPref('kog.cardFromSet', '')) { CR.creditExisting(enc, state); setPref('kog.cardFromSet', '1'); setPref('kog.cardFrom', JSON.stringify(state.from)); }
+  const fresh = CR.award(enc, state).map((x) => x.card);
+  if (fresh.length) {
+    setPref('kog.cards', JSON.stringify([...state.owned]));
+    setPref('kog.cardFrom', JSON.stringify(state.from));
+  }
+  return fresh;
 }
 
 // ---------- A friend's card: King or Queen, House and look ----------
@@ -2893,6 +2931,15 @@ function cardPickHtml() {
     </div>
   </div>`;
 }
+/** Can this friend still give you a card, and when? */
+function friendCardStatus(pl) {
+  const given = cardFromMap()[pl.id];
+  if (given) return `You’ve collected the ${cardLabel(given)} from ${esc(pl.name)}. Each opponent gives one card.`;
+  const id = CR.cardId(pl.card.ruler, pl.card.house, pl.card.look || 'white');
+  if (collected().has(id)) return `You already have this card. ${esc(pl.name)} can still give you a card you don’t have.`;
+  const left = CR.daysUntilCollectible(pl.card.since, Date.now());
+  return left ? `New card: collectible in ${plural(left, 'day')}. Finish a match together after that to collect it.` : 'Finish a match together to collect it.';
+}
 /** "Their card" on a friend's profile. */
 function playerCardSection(pl) {
   const src = playerCardSrc(pl);
@@ -2900,7 +2947,7 @@ function playerCardSection(pl) {
     ${src ? `<img src="${src}" alt="" draggable="false">` : '<img src="assets/card-back-black.svg" alt="" draggable="false">'}
     <div>
       <b>${src ? `${cardName(pl.card.ruler, pl.card.house)}` : 'Their card'}</b>
-      <span class="muted small">${src ? `${TN.lookName(pl.card.look || 'white', pl.card.ruler)}. Finish a game together to collect it.` : `Set the card ${esc(pl.name)} plays as, and you’ll collect it when you finish a game together.`}</span>
+      <span class="muted small">${src ? `${TN.lookName(pl.card.look || 'white', pl.card.ruler)}. ${friendCardStatus(pl)}` : `Set the card ${esc(pl.name)} plays as. Each opponent can give you one card.`}</span>
       <button class="btn small-btn" data-action="cp-open" data-pid="${pl.id}">${src ? 'Change' : 'Set their card'}</button>
     </div>
   </section>`;
@@ -2961,7 +3008,8 @@ function tableStage() {
       ${sweeping ? `<div class="tbl-row tbl-old" aria-hidden="true">${SUIT_ORDER.map((k, i) => `<span class="tbl-card" style="${vars(i)}">${card(k, i, d.sweep)}</span>`).join('')}</div>` : ''}
       <div class="tbl-row">${SUIT_ORDER.map((k, i) => `<button class="tbl-card" style="${vars(i)}" data-action="card-open" data-v="${k}" aria-label="See the ${rulerWord()} of ${k[0].toUpperCase() + k.slice(1)} and switch your deck">${card(k, i)}</button>`).join('')}</div>
     </section>
-    <p class="ch-deck-hint tbl-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>`;
+    <p class="ch-deck-hint tbl-hint">Your deck: <b>${TN.lookName()}</b> · tap a card to switch</p>
+    ${collectibleNote()}`;
 }
 function kingCardSheet() {
   // Tap a card: see it big, and switch every card's look (King v1 / v2 / v3).
@@ -2972,6 +3020,7 @@ function kingCardSheet() {
       <div class="card-looks${TN.looksFor().length === 4 ? ' four' : ''}" role="group" aria-label="Look">${TN.looksFor().map(([v]) => `<button class="card-look" data-action="king-tone" data-v="${v}" aria-pressed="${TN.currentTone() === v}"><img src="${TN.art(`assets/cards/king-${ui.cardOpen}.webp`, v)}" alt="" draggable="false"><span>${TN.lookName(v)}</span></button>`).join('')}</div>
       <p class="legend">${legendOf(ui.cardOpen)}</p>
       <p class="muted small">Picking a look changes all four ${rulerWord()}s, and their badges and banners as that art comes in.</p>
+      ${collectibleNote()}
       <button class="btn primary wide" data-action="ch-close">Close</button>
     </section>
   </div>` : '';
@@ -2999,7 +3048,12 @@ function viewCards() {
   return `${topbar('Cards Collected')}
   <main class="page cc-page">
     ${tableStage()}
-    <p class="muted">Every King and Queen in K.O.G., in every look. Play someone and their card turns face up when the match ends, win or lose. Your own card turns face up once you’re Sworn to your House. Tap a face-down card to peek at it.</p>
+    <section class="cc-rules" aria-labelledby="cc-rules-title">
+      <span class="cc-rules-crown" aria-hidden="true">♛</span>
+      <h2 id="cc-rules-title">Your deck. Your identity. Your choice.</h2>
+      <p>Change your deck whenever you wish. Newly selected decks become collectible after seven days. Each unique opponent can contribute one card to your collection, so expand your circle of rivals to complete your royal collection.</p>
+      <p class="cc-rules-fine">A card turns face up when your match ends, win or lose. Your own card turns face up once you’re Sworn to your House. Cards you collect are yours for good. Tap a face-down card to peek at it. Ranked isn’t open yet, so for now any finished match against someone else counts.</p>
+    </section>
     ${getPref('kog.onboarded', '') ? swornBox() : ''}
     <div class="cc-total"><b>${have.size}</b> of ${allCardIds().size} cards collected</div>
     <div class="section-head"><h2>Kings</h2></div>
@@ -4459,14 +4513,20 @@ const actions = {
   'cp-save': () => {
     const c = ui.cardPick;
     const pl = db.players.find((x) => x.id === c.pid);
-    if (pl) pl.card = { ruler: c.ruler, house: c.house, look: c.look };
+    if (pl) {
+      // A changed card starts its 7 days again; the first card you set for someone counts from before.
+      const was = pl.card || pl.cardWas;
+      const same = was && was.ruler === c.ruler && was.house === c.house && (was.look || 'white') === c.look;
+      pl.card = { ruler: c.ruler, house: c.house, look: c.look, since: same ? Number(was.since) || 0 : was ? Date.now() : 0 };
+      delete pl.cardWas;
+    }
     ui.cardPick = null;
     save(db);
     render();
   },
   'cp-clear': () => {
     const pl = db.players.find((x) => x.id === ui.cardPick.pid);
-    if (pl) delete pl.card;
+    if (pl) { if (pl.card) pl.cardWas = pl.card; delete pl.card; } // remembered, so setting it again isn't a fresh start
     ui.cardPick = null;
     save(db);
     render();

@@ -2948,3 +2948,17 @@ body.fbd-lock { overflow: hidden; }
 .cq-test-sheet { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(116, 192, 252, 0.5); border-radius: 12px; background: rgba(28, 126, 214, 0.1); }
 /* The toast shows above sheets and windows (e.g. "Conquest earned" over a conquest's details) */
 .toast { z-index: 130; }
+
+/* Cards Collected: the collection rules, in the royal style (gold crown and Royal King heading on deep velvet). */
+.cc-rules { position: relative; margin: 0 0 12px; padding: 16px 16px 12px; border-radius: 16px; text-align: center;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(120, 22, 34, 0.55), rgba(20, 10, 12, 0.88) 70%);
+  border: 1px solid rgba(245, 200, 74, 0.6); box-shadow: inset 0 0 0 1px rgba(255, 241, 196, 0.12), 0 4px 14px rgba(0, 0, 0, 0.4); }
+.cc-rules-crown { display: block; margin: -4px auto 2px; color: #f5c84a; font-size: 22px; line-height: 1; text-shadow: 0 0 8px rgba(255, 200, 70, 0.6); }
+.cc-rules h2 { margin: 0 0 8px; font: 400 19px/1.2 "Royal King", Georgia, serif; letter-spacing: 0.02em; color: #ffe08a; text-shadow: 0 1px 2px #000; }
+.cc-rules p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: #f3ead2; }
+.cc-rules .cc-rules-fine { margin: 0; font-size: 12px; color: rgba(243, 234, 210, 0.7); }
+/* The quiet countdown under the deck picker: when other players can collect your card. */
+.cc-countdown { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 12px; font-size: 12px; line-height: 1.35; color: rgba(255, 255, 255, 0.72); text-align: left; }
+.cc-countdown .ico { width: 14px; height: 14px; flex: none; color: #f5c84a; }
+.cc-countdown.ready .cc-cd-dot { color: #f5c84a; font-size: 12px; flex: none; }
+.card-sheet .cc-countdown { margin: 2px 0 12px; }

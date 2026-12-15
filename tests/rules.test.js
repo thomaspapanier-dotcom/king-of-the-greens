@@ -8,6 +8,7 @@ import * as FL from '../js/flags.js';
 import * as KG from '../js/kingdoms.js';
 import * as CQ from '../js/conquests.js';
 import * as CH from '../js/challenges.js';
+import * as CR from '../js/cards.js';
 
 const results = [];
 function test(name, fn) {
@@ -960,6 +961,100 @@ test('Conquests: Compass Putt tees and par-or-better balls', () => {
 });
 
 const out = document.getElementById('out');
+
+// ---------- Cards Collected: deck switching and one card per opponent ----------
+{
+  const D = CR.DAY_MS;
+  const T0 = Date.UTC(2027, 0, 1);
+  const enc = (o) => ({ matchId: 'm1', at: T0, opponentId: 'acct-ava', card: 'queen-hearts-white', since: 0, verified: true, ranked: true, ...o });
+  const run = (list, state = CR.emptyState(), opts) => ({ got: CR.award(list, state, opts).map((x) => x.card), state });
+
+  test('Cards: a card held 7+ days is collected; one held 6 days is not', () => {
+    eq(run([enc({ since: T0 - 7 * D })]).got, ['queen-hearts-white'], '7 days');
+    eq(run([enc({ since: T0 - 6 * D })]).got, [], '6 days');
+    eq(CR.daysUntilCollectible(T0, T0 + 2.5 * D), 5, '4.5 days left rounds up to 5');
+    eq(CR.daysUntilCollectible(T0 - 8 * D, T0), 0, 'already collectible');
+  });
+
+  test('Cards: switching deck again restarts the 7 days', () => {
+    // Ava switched on day 0, then again on day 5: on day 8 her card has only 3 days.
+    eq(run([enc({ at: T0 + 8 * D, since: T0 + 5 * D, card: 'queen-hearts-black' })]).got, [], 'day 8, switched day 5');
+    eq(run([enc({ at: T0 + 12 * D, since: T0 + 5 * D, card: 'queen-hearts-black' })]).got, ['queen-hearts-black'], 'day 12');
+  });
+
+  test('Cards: one card per opponent, even after they change deck or House', () => {
+    const state = CR.emptyState();
+    run([enc({ since: T0 - 30 * D })], state);
+    const later = [
+      enc({ matchId: 'm2', at: T0 + 20 * D, since: T0 + 10 * D, card: 'queen-hearts-black' }), // new deck
+      enc({ matchId: 'm3', at: T0 + 40 * D, since: T0 + 25 * D, card: 'queen-spades-black' }), // new House
+    ];
+    eq(run(later, state).got, [], 'no second card');
+    eq(state.from['acct-ava'], 'queen-hearts-white', 'still credited with the first');
+  });
+
+  test('Cards: a too-new card or one you have does not use up the opponent', () => {
+    const state = CR.emptyState();
+    state.owned.add('queen-hearts-white'); // already have it from someone else
+    eq(run([enc({ since: T0 - 30 * D })], state).got, [], 'duplicate card: nothing');
+    eq(run([enc({ matchId: 'm2', at: T0 + 1 * D, since: T0, card: 'queen-hearts-black' })], state).got, [], 'too new: nothing');
+    eq(state.from['acct-ava'], undefined, 'Ava still has a card to give');
+    eq(run([enc({ matchId: 'm3', at: T0 + 9 * D, since: T0, card: 'queen-hearts-black' })], state).got, ['queen-hearts-black'], 'after 7 days she gives one');
+  });
+
+  test('Cards: tracked by account id, not name, deck or House', () => {
+    const state = CR.emptyState();
+    run([enc({ since: 0 })], state);
+    // Same person, renamed and in another House: same account id, so nothing more.
+    eq(run([enc({ matchId: 'm2', at: T0 + 30 * D, card: 'queen-clubs-brown', name: 'Ava B.' })], state).got, [], 'same account');
+    // A different account playing the very same deck can still give a card you don't have.
+    eq(run([enc({ matchId: 'm3', opponentId: 'acct-zoe', at: T0 + 30 * D, card: 'queen-clubs-brown' })], state).got, ['queen-clubs-brown'], 'new rival');
+  });
+
+  test('Cards: the same match sent twice awards once', () => {
+    const state = CR.emptyState();
+    const e = enc({ opponentId: 'acct-ben', card: 'king-clubs-white' });
+    eq(run([e, { ...e }], state).got, ['king-clubs-white'], 'one award');
+    eq(run([e], state).got, [], 'and nothing on a resend');
+    eq(state.owned.size, 1, 'one card owned');
+  });
+
+  test('Cards: unverified or unranked matches award nothing and use nothing up', () => {
+    const state = CR.emptyState();
+    eq(run([enc({ verified: false })], state).got, [], 'opponent not verified');
+    eq(run([enc({ ranked: false })], state).got, [], 'not ranked');
+    eq(run([enc()], state, { meVerified: false }).got, [], 'me not verified');
+    eq(Object.keys(state.from).length, 0, 'nothing used up');
+    eq(run([enc()], state).got, ['queen-hearts-white'], 'a real one later still counts');
+  });
+
+  test('Cards: oldest match first, whatever order they arrive in', () => {
+    const a = [enc({ matchId: 'late', at: T0 + 5 * D, card: 'queen-hearts-brown' }), enc({ matchId: 'early', at: T0, card: 'queen-hearts-white' })];
+    eq(run(a).got, ['queen-hearts-white'], 'the earlier match gives the card');
+  });
+
+  test('Cards: existing collections stay, and are credited to who they came from', () => {
+    const state = CR.emptyState();
+    ['king-spades-white', 'queen-hearts-white'].forEach((c) => state.owned.add(c));
+    const old = [
+      enc({ matchId: 'old1', at: T0 - 50 * D, opponentId: 'acct-ava', card: 'queen-hearts-white' }),
+      enc({ matchId: 'old2', at: T0 - 40 * D, opponentId: 'acct-mia', card: 'queen-hearts-white' }), // same card, someone else
+    ];
+    CR.creditExisting(old, state);
+    eq([state.owned.size, state.from['acct-ava'], state.from['acct-mia']], [2, 'queen-hearts-white', undefined], 'Ava credited, Mia still free');
+    // Ava now plays another deck: she has already given her card.
+    eq(run([enc({ matchId: 'new', at: T0 + 20 * D, since: T0, card: 'queen-hearts-black' })], state).got, [], 'no second card from Ava');
+    eq(run([enc({ matchId: 'new2', at: T0 + 20 * D, opponentId: 'acct-mia', since: T0, card: 'queen-diamonds-white' })], state).got, ['queen-diamonds-white'], 'Mia still can');
+  });
+
+  test('Cards: a card collected stays when its owner switches away', () => {
+    const state = CR.emptyState();
+    run([enc()], state);
+    run([enc({ matchId: 'm2', at: T0 + 30 * D, since: T0 + 1 * D, card: 'queen-spades-eastasian' })], state);
+    eq(state.owned.has('queen-hearts-white'), true, 'still face up');
+  });
+}
+
 const failed = results.filter((r) => !r.ok);
 out.innerHTML =
   `<h1 class="${failed.length ? 'bad' : 'good'}">${results.length - failed.length}/${results.length} passed</h1>` +

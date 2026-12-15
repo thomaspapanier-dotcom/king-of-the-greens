@@ -140,6 +140,10 @@ export async function createProfile(gamertag) {
   }
 }
 
+/** Play as this deck and House from now on. The server notes the time itself (its clock, not the phone's): a changed
+    card becomes collectible by other players 7 days later. See kog_set_card in supabase/cards.sql. */
+export const saveCard = (deck, house) => call('/rest/v1/rpc/kog_set_card', { method: 'POST', body: { p_deck: deck, p_house: house } });
+
 /** Upload a profile photo (already resized to a small JPEG) and save its address. */
 export async function uploadAvatar(blob) {
   const uid = currentUser().id;
