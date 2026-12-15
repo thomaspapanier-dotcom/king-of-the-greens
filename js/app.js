@@ -533,6 +533,7 @@ function viewHome() {
         <button class="choice primary art-choice art-ranked" data-action="nav" data-view="ranked-modes">
           <span class="choice-ico">${ICON.crown}</span>
           <span class="choice-title">K.O.G. Ranked</span>
+          <img class="ranked-suits" src="assets/menu/glossy-outlined-suits.png" alt="" draggable="false" onerror="this.remove()">
         </button>
         <button class="choice art-choice art-casual try-me" data-action="nav" data-view="casual-modes">
           <span class="try-pill" aria-hidden="true">▶ Play now · Beta</span>

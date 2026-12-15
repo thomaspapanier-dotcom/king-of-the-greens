@@ -2365,6 +2365,15 @@ select { min-height: 46px; padding: 8px 10px; border-radius: 12px; border: 1px s
 .home .choice.art-ranked .choice-ico { background: rgba(20, 12, 0, 0.45); color: #f5c84a; box-shadow: inset 0 0 0 1px rgba(245, 200, 74, 0.55); }
 .home .choice.art-ranked .choice-ico .ico { filter: drop-shadow(0 0 1px #fff3c4) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 5px rgba(255, 200, 70, 0.75)); }
 .home .choice.art-ranked .choice-title { color: #ffe08a; }
+/* Ranked: the title centred and raised, with the glossy gold-outlined suits under it at 30% of the tile's width,
+   resting just above the gold rim. Percent padding and margins follow the tile's width, so it all scales on any phone.
+   The picture (2172 × 724) has clear space around the suits: 14.9% of its height below them, 71.4% tall in all. */
+.home .choice.art-ranked { padding-bottom: calc(13px + 7.2%); } /* the suits' height plus a small gap */
+.home .choice.art-ranked .choice-title { align-self: center; text-align: center; }
+.home .choice.art-ranked .ranked-suits {
+  position: absolute; left: 50%; bottom: 8px; margin-bottom: -1.5%; transform: translateX(-50%); z-index: 2;
+  width: 30%; height: auto; aspect-ratio: 2172 / 724; background: none; pointer-events: none;
+}
 
 /* Casual: a plain, dull silver rim (no flag, no green glow). */
 .home .choice.art-casual { border: 1px solid #222; animation: none; box-shadow: 0 0 0 1px rgba(215, 218, 222, 0.35), 0 4px 14px rgba(0, 0, 0, 0.45); }
