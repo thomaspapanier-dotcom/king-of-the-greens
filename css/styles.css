@@ -2962,3 +2962,107 @@ body.fbd-lock { overflow: hidden; }
 .cc-countdown .ico { width: 14px; height: 14px; flex: none; color: #f5c84a; }
 .cc-countdown.ready .cc-cd-dot { color: #f5c84a; font-size: 12px; flex: none; }
 .card-sheet .cc-countdown { margin: 2px 0 12px; }
+
+/* ---------- Player profile (My profile and its screens): ranked stats, record, standings, career hubs ---------- */
+.pf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pf > p.muted, .pf > p.pf-trend { margin: 0; padding: 7px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.pf > .section-head { margin: 8px 0 -4px; }
+.pf-card .me-name span { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.pf-seal { display: inline-block; white-space: nowrap; padding: 1px 7px; border-radius: 999px; background: rgba(200, 55, 45, 0.92); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.02em; text-shadow: none; }
+.sworn-head .pf-seal { margin-left: 8px; vertical-align: middle; }
+.pf-disclaimer { margin: 0; padding: 7px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.4; color: var(--muted); text-align: center; }
+.pf-test { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--gold-soft); color: var(--ink); font-size: 12.5px; }
+.pf-empty p { margin: 0 0 6px; }
+.pf-empty p:last-child { margin-bottom: 0; }
+.pf .w { color: var(--under); }
+.pf .l { color: var(--over); }
+.pf i.w, .pf i.l { font-style: normal; }
+
+/* The six stat boxes: Short blue, Medium yellow, Long red, Eagle purple (the app's own colors), Birdie and Par in the score colors. */
+.ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ps-tile { --c: var(--ink); display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 112px; padding: 12px 8px 10px; border-radius: var(--radius); border: 1px solid var(--line); border-top: 4px solid var(--c); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); text-align: center; font: inherit; cursor: pointer; }
+.ps-tile:active { transform: scale(0.98); }
+.ps-S { --c: var(--short); }
+.ps-M { --c: var(--medium); }
+.ps-L { --c: var(--long); }
+.ps-E { --c: var(--eagle-ink); }
+.ps-birdie { --c: var(--under); }
+.ps-par { --c: var(--green); }
+.ps-label { font-size: 15px; font-weight: 800; color: var(--c); }
+.ps-val { font-size: 34px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ps-sub { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.ps-small { margin-top: 2px; padding: 0 6px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 10.5px; color: var(--muted); }
+
+/* The competitive record, full width */
+.ps-record { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ps-record.static { cursor: default; }
+.ps-record small { display: block; font-size: 11.5px; color: var(--muted); }
+.psr-ball { display: grid; justify-items: center; gap: 2px; }
+.psr-ball small { font-size: 10px; }
+.psr-main { flex: 1; min-width: 0; }
+.psr-main b { font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.psr-wl { text-align: right; }
+.psr-wl b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.pf-go { display: inline-flex; color: var(--muted); }
+.pf-go svg { width: 18px; height: 18px; }
+
+/* Standings rows and career hubs */
+.pf-rows, .pf-hubs { display: grid; gap: 8px; }
+.pf-row, .pf-hub { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.pf-row > span:first-child, .pf-hub > span:first-child { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pf-row small { font-size: 11.5px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
+.pf-row b { font-size: 14px; font-weight: 600; }
+.pf-row.off { cursor: default; box-shadow: none; background: var(--surface-2); }
+.pf-row.off b { color: var(--muted); font-weight: 500; }
+.pf-hub b { font-size: 17px; }
+.pf-hub small { font-size: 12.5px; color: var(--muted); }
+.pf-seg { margin: 0; }
+
+/* A stat's breakdown */
+.pst-hero { display: grid; justify-items: center; padding: 14px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--c); box-shadow: var(--shadow); }
+.pst-hero b { font-size: 48px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.pst-table th small, .pst-table td small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 500; }
+.pst-table td { font-variant-numeric: tabular-nums; }
+.pst-pct { font-weight: 800; }
+.pf-graph { width: 100%; height: auto; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); }
+.pg-grid { stroke: var(--line); stroke-width: 1; }
+.pg-lbl { font-size: 9px; fill: var(--muted); }
+.pg-line { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pg-dot { fill: var(--c); }
+.pf-trend { margin: 0; font-size: 14px; }
+.pf-def { margin-top: 4px; }
+
+/* Rivals, Passport, Conquests, Cards, Loyalty */
+.pf-rival h2 { margin: 2px 0 4px; }
+.pf-rival p { margin: 0 0 8px; }
+.pf-cq { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.pf-cq p { margin: 2px 0 0; color: var(--muted); }
+.pf-cq .cq-bar { margin-top: 2px; }
+.pf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -4px; }
+.pf-chips span { padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12px; }
+.pf-houses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pf-house { display: grid; justify-items: center; padding: 8px 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.pf-house b { font-size: 18px; }
+.pf-house small { font-size: 11px; color: var(--muted); }
+.pf-house.suit-hearts b, .pf-house.suit-diamonds b { color: var(--red); }
+.pf-rar { display: grid; grid-template-columns: 7.5em 1fr auto; align-items: center; gap: 10px; padding: 5px 0; font-size: 14px; }
+.pf-rar-bar { height: 10px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.pf-rar-bar i { display: block; height: 100%; background: var(--green); }
+.pf-rar b { font-variant-numeric: tabular-nums; }
+.pf-show { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pf-show .ch-tile { display: grid; gap: 2px; }
+.pf-days { text-align: center; font-size: 11.5px; color: var(--muted); }
+.pf-showpick { border-radius: 12px; outline: 3px solid transparent; outline-offset: 1px; }
+.pf-showpick.on { outline-color: #f5d76e; }
+.pf-picks { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; }
+.pf-pick { flex: 0 0 auto; display: grid; justify-items: center; gap: 4px; width: 92px; padding: 6px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; scroll-snap-align: start; cursor: pointer; }
+.pf-pick.on { border-color: #f5d76e; box-shadow: 0 0 0 2px rgba(245, 215, 110, 0.35); }
+.pf-pick img { width: 64px; height: 64px; object-fit: contain; }
+.pf-picks.banner .pf-pick { width: 150px; }
+.pf-picks.banner .pf-pick img { width: 136px; height: 46px; object-fit: cover; border-radius: 6px; }
+.pf-pick span { font-size: 11px; line-height: 1.2; text-align: center; }
+.pf-casual { padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+.pf-casual summary { font-weight: 700; cursor: pointer; }
+.pf-casual[open] summary { margin-bottom: 8px; }
+.pl-nostats { grid-template-columns: 1fr !important; }
+.pf-other { margin: 12px 0; }

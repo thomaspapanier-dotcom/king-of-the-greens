@@ -16,6 +16,8 @@ import * as CH from './challenges.js';
 import * as CQ from './conquests.js';
 import * as TN from './tones.js';
 import * as CR from './cards.js';
+import * as PS from './profilestats.js';
+import * as KG from './kingdoms.js';
 import './menuart.js';
 import { leaderboardsHtml, lbMapTap, mountLeaderboards, worldBoards } from './leaderboards.js';
 import { flagBar } from './flags.js';
@@ -1630,7 +1632,7 @@ const myWinFig = () => ({ r: TN.currentRuler() === 'queen' ? 'queen' : 'king', s
 function figOf(g, person) {
   if (isMePerson(g, person)) return getPref('kog.onboarded', '') ? myWinFig() : null;
   const c = g.cards && g.cards[person.id];
-  if (!c || !c.art) return null;
+  if (!c || !c.ruler) return null;
   return { r: c.ruler === 'queen' ? 'queen' : 'king', suit: c.suit || 'spades', v: WIN_LOOK[c.tone] || 'v1' };
 }
 /** A teammate whose card this phone doesn't have: a steady stand-in from their name (the other ruler, a different House). */
@@ -1678,9 +1680,7 @@ function viewGame() {
   return viewFinal(g);
 }
 
-// ---------- player cards (example data until accounts are live) ----------
-const SAMPLE_RANKS = ['Bronze II', 'Silver IV', 'Silver I', 'Gold V', 'Gold III', 'Platinum IV', 'Platinum II', 'Diamond V'];
-const SAMPLE_ART = [...CH.ART].filter((id) => !CH.NO_ROYALS.has(id) && !['north', 'west', 'east', 'south'].includes(id));
+// ---------- player cards: yours, or one shared from their phone in a live game; nothing made up ----------
 const seedOf = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
 /** Is this person you? A live game knows; on one phone it's the player with your name from Settings. */
 function isMePerson(g, person) {
@@ -1694,7 +1694,9 @@ function isMePerson(g, person) {
 function myCardData() {
   const n = myName();
   const named = n !== NAME_EXAMPLE;
-  return { art: 'west', rank: 'Gold II', pct: 59, suit: myHouse() || '', ruler: TN.currentRuler(), tone: TN.currentTone(), look: TN.pickFor('west'), nick: named ? n.nick : '', first: named ? n.first : '', last: named ? n.last : '' };
+  const eq = equipped();
+  const rec = PS.record(myRankedRecords());
+  return { art: eq.banner, badge: eq.badge, rank: myRank()?.name || '', pct: rec.played >= WR.MIN_RANKED_GAMES ? Math.round(rec.pct) : null, suit: myHouse() || '', ruler: TN.currentRuler(), tone: TN.currentTone(), look: TN.pickFor('west'), nick: named ? n.nick : '', first: named ? n.first : '', last: named ? n.last : '' };
 }
 /** Live game: send your card in, so the other phones show the real you. Does nothing if it's already there. */
 function shareMyCard() {
@@ -1703,20 +1705,24 @@ function shareMyCard() {
   if (!me || !getPref('kog.onboarded', '') || !R.people(g).some((p) => p.id === me)) return;
   const card = myCardData();
   const have = g.cards && g.cards[me];
-  if (have && ['art', 'rank', 'suit', 'ruler', 'tone', 'look', 'nick', 'first', 'last'].every((k) => (have[k] || '') === (card[k] || '').trim())) return;
+  if (have && ['art', 'badge', 'rank', 'suit', 'ruler', 'tone', 'look', 'nick', 'first', 'last'].every((k) => (have[k] || '') === (card[k] || '').trim())) return;
   dispatch({ type: 'card', pid: me, card });
 }
 /** Yours matches the card on the home screen; a player whose phone shared their card in a live game shows it;
-    anyone else gets a steady example card. */
+    anyone else wears the starter badge and banner, unranked. */
 function plateFor(g, person) {
   if (isMePerson(g, person)) return { ...myCardData(), me: true };
   const c = g.cards && g.cards[person.id];
-  if (c && CH.ART.has(c.art)) return { ...c, me: false, shared: true };
-  const h = seedOf(person.name);
-  return { me: false, art: SAMPLE_ART[h % SAMPLE_ART.length], rank: SAMPLE_RANKS[h % SAMPLE_RANKS.length], pct: 44 + (h % 17), suit: WR.sampleSuit(person.name) };
+  if (c && (c.art === '' || CH.ART.has(c.art))) return { ...c, me: false, shared: true };
+  // Nothing made up: a player whose card this phone doesn't have wears the starter badge and banner, unranked.
+  return { me: false, art: '', rank: '', pct: null, suit: WR.sampleSuit(person.name) };
 }
 /** Banner or badge art for a card: a shared card shows in its owner's look (King or Queen, v1–v4). */
-const plateArt = (c, kind) => (c.shared ? TN.art(`assets/challenges/${kind}-${c.art}.webp`, c.look || c.tone || 'white', c.ruler) : TN.art(`assets/challenges/${kind}-${c.art}.webp`));
+const plateArt = (c, kind) => {
+  const id = (kind === 'badge' && c.badge) || c.art; // a badge worn apart from the banner (newer phones)
+  if (!id) return STARTER_ART[kind];
+  return c.shared ? TN.art(`assets/challenges/${kind}-${id}.webp`, c.look || c.tone || 'white', c.ruler) : TN.art(`assets/challenges/${kind}-${id}.webp`);
+};
 const plateSuit = (c) => (c.me ? WR.mySuit() : c.suit || '');
 /** A player's banner: challenge art behind, then badge, rank, name and win % ball. */
 function scPlayerCard(g, person) {
@@ -1831,7 +1837,7 @@ function pcCard(g, person, unit, up) {
   const rarity = ch && CH.RARITY[ch.rarity] ? ch.rarity : 'common';
   // Tap the top of the banner: the full player card (wins and losses, last 10, rank, win %).
   const sheetId = `gp-${g.id}-${person.id}`;
-  LF.addPlayers([{ id: sheetId, tag: nick, sub: real, rank: rank || RK.RANKS[0], pct: c.pct, art: c.art, kingdom: '', me: c.me, suit: plateSuit(c), look: c.shared ? c.look || c.tone || 'white' : '', ruler: c.shared ? c.ruler : '' }]);
+  LF.addPlayers([{ id: sheetId, noStats: true, tag: nick, sub: real, rank: rank || null, pct: c.pct, art: c.art, badge: c.badge || '', kingdom: '', me: c.me, suit: plateSuit(c), look: c.shared ? c.look || c.tone || 'white' : '', ruler: c.shared ? c.ruler : '' }]);
   return `<article class="pc rim-${rarity}${c.me ? ' me' : ''}${isUp ? ' up' : ''}" style="--rim:${CH.RARITY[rarity].color}">
     ${bnFill(plateArt(c, 'banner'), 'pc')}<img class="pc-bn" src="${plateArt(c, 'banner')}" alt="" draggable="false">
     <div class="pc-top" data-action="player-open" data-v="${esc(sheetId)}" role="button" tabindex="0" aria-label="Open ${esc(nick)}’s player card">
@@ -2125,13 +2131,31 @@ function viewPlayer() {
         ${p.photo ? `<button class="btn ghost small-btn" data-action="remove-photo" data-pid="${p.id}">Remove</button>` : ''}
       </div>
     </section>
+    ${otherPlayerTop(p)}
     ${playerCardSection(p)}
+    <div class="section-head"><h2>Games on this phone</h2><span class="muted small">casual</span></div>
     ${playerStatsHtml(p)}
     <div class="stack">
       <button class="btn" data-action="rename-player" data-pid="${p.id}">Rename</button>
       <button class="btn ghost danger" data-action="delete-player" data-pid="${p.id}">Remove player</button>
     </div>
   </main>`;
+}
+
+/** Another player's card and your head-to-head with them. Their ranked stats live on the server, so they wait. */
+function otherPlayerTop(p) {
+  const h2h = PS.rivals(myRankedRecords()).find((r) => idsOf(p).includes(r.id));
+  const house = p.card && p.card.house;
+  return `<div class="pf pf-other"><section class="me-hero pf-card other">
+      ${bnFill(STARTER_ART.banner, 'me')}<img class="me-banner" src="${STARTER_ART.banner}" alt="" draggable="false">
+      <div class="me-plate"><img class="me-badge" src="${STARTER_ART.badge}" alt="" draggable="false">${rankBadge(null, 46)}
+        <span class="me-name"><b>${esc(p.name)}</b><span>${house ? `House of ${SUIT_NAME[house]}` : 'House not known'}</span></span>
+        <span class="me-win">${WR.winBall(WR.LEVELS[0], 40, '', house || '')}<small>Ranked: not yet</small></span></div>
+    </section>
+    ${PF_NOTE}
+    <p class="muted small">${esc(p.name)}’s badge, banner, rank and ranked stats show here once accounts and ranked are on.</p>
+    ${h2h ? `<button class="ps-record" data-action="nav" data-view="rival" data-v="${esc(h2h.id)}" data-back="players"><span class="psr-main"><small>You vs ${esc(p.name)}</small><b><i class="w">${h2h.wins}</i> – <i class="l">${h2h.losses}</i></b></span><span class="psr-wl"><small>Ranked matches</small><b>${h2h.played}</b></span><span class="pf-go">${ICON.chevron}</span></button>`
+      : `<p class="muted small">You haven’t played ${esc(p.name)} in ranked yet. Your head-to-head record shows here when you do.</p>`}</div>`;
 }
 
 /** Everything a saved player has done: putts made by distance, wins, scores, KOG rounds and Compass. */
@@ -2183,7 +2207,6 @@ function playerStatsHtml(p) {
     <p class="muted small">Stats count finished games only. Sets entered as a typed-in score count toward totals but not make percentages.</p>`;
 }
 
-// ---------- My profile: your player card on top, then your stats ----------
 /** The saved player who is you: the one with your name from Settings. */
 function myPlayer() {
   const n = myName();
@@ -2192,30 +2215,438 @@ function myPlayer() {
   const names = [n.first, n.nick, displayName(n).main].filter(Boolean).map(norm);
   return db.players.find((p) => names.includes(norm(p.name))) || null;
 }
-function viewMe() {
+// ---------- My profile: the hub for your K.O.G. career ----------
+// Every competitive number here comes from RANKED match records only (js/profilestats.js); casual games keep their
+// own stats further down and never mix in. Ranked play isn't open yet, so until the K.O.G. server sends ranked
+// records there are none. In conquest test mode, test records stand in so the screens can be tried.
+
+/** Your ranked match records: from the server once ranked opens (ui.rankedRecords); test records in test mode. */
+function myRankedRecords() {
+  const server = ui.rankedRecords || [];
+  if (!cqTestOn()) return PS.rankedRecords(server);
+  const local = cqAsRanked() ? myMatchRecords().map((m) => ({ ...m, ranked: true })) : [];
+  return PS.rankedRecords([...server, ...local, ...CQ.unpack(cqTestData().matches)]);
+}
+/** The line under the disclaimer while there's nothing real to show. */
+const testNote = () => (cqTestOn() ? '<p class="pf-test">Conquest test mode is on: these numbers come from test records on this phone, not real ranked play. Turn it off in Settings.</p>' : '');
+
+// Badges and banners you wear: any you've earned, picked separately. Until you pick one, the starter set.
+const STARTER_ART = { banner: 'assets/starter-banner.svg', badge: 'assets/starter-badge.svg' };
+const earnedIds = () => (getPref('kog.onboarded', '') ? conquests().earned : new Set());
+function equipped() {
+  let e = {};
+  try { e = JSON.parse(getPref('kog.equip', '{}')) || {}; } catch { /* nothing picked */ }
+  const have = earnedIds();
+  const ok = (id) => (id && CH.ART.has(id) && have.has(id) ? id : '');
+  return { badge: ok(e.badge), banner: ok(e.banner) };
+}
+const wornArt = (kind, id) => (id ? TN.art(`assets/challenges/${kind}-${id}.webp`) : STARTER_ART[kind]);
+const RARITY_ORDER = Object.keys(CH.RARITY);
+/** Your trophy showcase: up to 3 earned conquests you picked; until you pick, your rarest ones. */
+function showcase() {
+  const have = earnedIds();
+  let picked = null;
+  try { picked = JSON.parse(getPref('kog.showcase', 'null')); } catch { /* none */ }
+  if (Array.isArray(picked)) return picked.filter((id) => have.has(id)).map((id) => CH.CHALLENGES.find((c) => c.id === id)).filter(Boolean).slice(0, 3);
+  return CH.CHALLENGES.filter((c) => have.has(c.id)).sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity)).slice(0, 3);
+}
+/** Your rank badge: the server's, once you're signed in and ranked. */
+const myRank = () => (ui.profile && ui.profile.ranked_rank_index != null ? RK.RANKS[ui.profile.ranked_rank_index] || null : null);
+
+/** The date you became Sworn this time (null if you're not). */
+function swornSince(s) {
+  if (!s || !s.sworn) return null;
+  const times = myMatchTimes().filter((t) => t >= s.start);
+  return Math.max(s.start + SWORN_DAYS * DAY_MS, times[ACTIVE_MATCHES - 1] || 0);
+}
+/** "✦ Sworn · Year 2": the seal, with your year once you've been loyal a full year. */
+function sealText(s) {
+  if (!s || !s.sworn) return '';
+  const year = PS.veteranYear(s.days, s.sworn);
+  return ` <span class="pf-seal">✦ Sworn${year ? ` · Year ${year}` : ''}</span>`;
+}
+
+/** Your player card at the top of the profile: banner, badge, rank, name, House and win % ball. */
+function myProfileCard(rec) {
   const dn2 = displayName(myName());
-  const gold2 = RK.RANKS.find((r) => r.name === 'Gold II');
-  const me = myPlayer();
-  const banner = TN.art('assets/challenges/banner-west.webp');
-  return `${topbar('My profile')}
-  <main class="page">
-    <section class="me-hero">
-      ${bnFill(banner, 'me')}<img class="me-banner" src="${banner}" alt="" draggable="false">
-      <div class="me-plate">
-        <img class="me-badge" src="${TN.art('assets/challenges/badge-west.webp')}" alt="" draggable="false">
-        ${rankBadge(gold2, 46)}
-        <span class="me-name"><b>${esc(dn2.main)}</b>${dn2.sub ? `<small>${esc(dn2.sub)}</small>` : ''}<span>Gold II · Florida Kingdom</span></span>
-        <span class="me-win">${WR.myBall(WR.levelFor(59, 100), 40)}<small>59% wins</small></span>
-      </div>
-    </section>
-    <div class="me-ranked">
-      <span><small>Ranked matches</small><b>48</b></span>
-      <span><small>Wins</small><b>28</b></span>
-      <span><small>Last 10</small><b><i class="w">6</i>-<i class="l">4</i></b></span>
+  const eq = equipped();
+  const banner = wornArt('banner', eq.banner);
+  const h = myHouse();
+  const s = h ? sworn() : null;
+  const level = WR.levelFor(rec.wins, rec.played);
+  const win = rec.played ? `${PS.fmtPct(rec.pct)} wins` : 'No ranked yet';
+  return `<section class="me-hero pf-card">
+    ${bnFill(banner, 'me')}<img class="me-banner" src="${banner}" alt="" draggable="false">
+    <div class="me-plate">
+      <img class="me-badge" src="${wornArt('badge', eq.badge)}" alt="" draggable="false">
+      ${rankBadge(myRank(), 46)}
+      <span class="me-name"><b>${esc(dn2.main)}</b>${dn2.sub ? `<small>${esc(dn2.sub)}</small>` : ''}<span>${h ? `House of ${SUIT_NAME[h]}` : 'No House yet'}${sealText(s)}</span></span>
+      <span class="me-win">${WR.myBall(level, 40)}<small>${win}</small></span>
     </div>
-    <p class="muted small">Ranked numbers are an example until ranked play goes live. Change your banner on Conquests and your name in <button class="link" data-action="nav" data-view="settings">Settings</button>.</p>
-    <div class="section-head"><h2>Your stats</h2><span class="muted small">from games on this phone</span></div>
-    ${me ? playerStatsHtml(me) : `<section class="card"><p>Your stats show up here once you play. Add yourself as a player named <b>${esc(dn2.main)}</b> when you start a game (or match the name in Settings), and every finished game counts.</p></section>`}
+  </section>`;
+}
+const PF_NOTE = '<p class="pf-disclaimer">All statistics are from Ranked Matches only. Casual Matches do not affect rank, statistics, or win percentage.</p>';
+
+/** One of the six stat boxes. */
+function statTile(key, ms) {
+  const st = PS.STATS[key];
+  const v = PS.stat(key, ms);
+  let sub;
+  if (st.kind === 'first') sub = v.tries ? `${fmtN(v.made)} of ${fmtN(v.tries)} ${st.name} putts made` : `No ${st.name} putts yet`;
+  else if (key === 'birdie') sub = v.tries ? `Birdie or better on ${fmtN(v.made)} of ${fmtN(v.tries)} birdie chances` : 'No birdie chances yet';
+  else sub = v.tries ? `Par or better on ${fmtN(v.made)} of ${fmtN(v.tries)} balls` : 'No balls yet';
+  const small = v.tries && v.tries < PS.SMALL_SAMPLE ? '<span class="ps-small">small sample</span>' : '';
+  return `<button class="ps-tile ps-${key}" data-action="nav" data-view="pstat" data-v="${key}" aria-label="${st.name}: ${PS.fmtPct(v.pct)}. ${sub}. Tap for the breakdown.">
+    <span class="ps-label">${st.name}${st.kind === 'outcome' ? ' %' : ''}</span>
+    <span class="ps-val">${PS.fmtPct(v.pct)}</span>
+    <span class="ps-sub">${sub}</span>${small}
+  </button>`;
+}
+/** The full-width record: win %, wins and losses, the ball. */
+function recordTile(rec) {
+  const level = WR.levelFor(rec.wins, rec.played);
+  return `<button class="ps-record" data-action="nav" data-view="precord" aria-label="Win rate ${PS.fmtPct(rec.pct)}, ${rec.wins} wins and ${rec.losses} losses. Tap for your full record.">
+    <span class="psr-ball">${WR.myBall(level, 46)}<small>Win % ball</small></span>
+    <span class="psr-main"><small>Win rate</small><b>${PS.fmtPct(rec.pct)}</b></span>
+    <span class="psr-wl"><small>Wins – Losses</small><b><i class="w">${rec.wins}</i> – <i class="l">${rec.losses}</i></b><small>${plural(rec.played, 'ranked match')}</small></span>
+    <span class="pf-go">${ICON.chevron}</span>
+  </button>`;
+}
+/** Kingdom, Realm and League standings: real ones only, so they wait for ranked. */
+function standingsHtml() {
+  const row = (label, tab, text) => `<button class="pf-row" data-action="pf-board" data-v="${tab}"><span><small>${label}</small><b>${text}</b></span><span class="pf-go">${ICON.chevron}</span></button>`;
+  return `<div class="pf-rows">
+    ${row('Kingdom', 'kingdoms', 'Your standing in your Kingdom shows once ranked opens.')}
+    ${row('Realm', 'realms', 'Your standing in your Realm shows once ranked opens.')}
+    ${row('League', 'empires', 'Your standing in your League shows once ranked opens.')}
+  </div>
+  <p class="muted small">Your Kingdom is the state, province or county you sign up in, and your League is that country. Tap one to see its leaderboard.</p>`;
+}
+const hubRow = (view, title, line) => `<button class="pf-hub" data-action="nav" data-view="${view}"><span><b>${title}</b><small>${line}</small></span><span class="pf-go">${ICON.chevron}</span></button>`;
+/** Career, or the current season (which waits for ranked: there's no season yet). */
+function seasonSeg() {
+  const v = ui.pfSeason || 'career';
+  const opt = (k, label) => `<button class="seg-opt" data-action="pf-season" data-v="${k}" aria-pressed="${v === k}">${label}</button>`;
+  return `<div class="seg-wide pf-seg" role="group" aria-label="Career or this season">${opt('career', 'Career')}${opt('season', 'Current season')}</div>`;
+}
+const seasonWait = () => '<section class="card pf-empty"><p><b>Seasons start when ranked opens.</b> Each season runs about four months, and ranks reset between them. Your career stats never reset.</p></section>';
+const noRanked = () => '<section class="card pf-empty"><p><b>No ranked matches yet.</b> These fill in from your first ranked match. Ranked opens with the K.O.G. server.</p></section>';
+
+function viewMe() {
+  const ms = myRankedRecords();
+  const rec = PS.record(ms);
+  const pp = PS.passport(ms);
+  const rv = PS.rivals(ms);
+  const rival = PS.primaryRival(rv);
+  const cq = conquests();
+  const total = CH.CHALLENGES.length;
+  const earned = CH.CHALLENGES.filter((c) => cq.earned.has(c.id)).length;
+  const cards = collected();
+  const h = myHouse();
+  const s = h ? sworn() : null;
+  const me = myPlayer();
+  const shown = showcase();
+  const rivalLine = rival ? `Your rival: ${esc(oppName(rival))} (${rival.wins}–${rival.losses})` : rv.length ? `${plural(rv.length, 'opponent')} so far. A rival takes ${PS.RIVAL_MIN} matches with one player.` : 'Head-to-head records start with your first ranked match.';
+  return `${topbar('My profile')}
+  <main class="page pf">
+    ${myProfileCard(rec)}
+    ${PF_NOTE}
+    ${testNote()}
+    ${ms.length ? '' : noRanked()}
+    <div class="ps-grid">${['S', 'M', 'L', 'E'].map((k) => statTile(k, ms)).join('')}</div>
+    <div class="ps-grid">${statTile('birdie', ms)}${statTile('par', ms)}</div>
+    ${recordTile(rec)}
+    <div class="section-head"><h2>Standings</h2></div>
+    ${standingsHtml()}
+    <div class="section-head"><h2>Your career</h2></div>
+    <div class="pf-hubs">
+      ${hubRow('passport', 'Royal Passport', pp.matches ? `${plural(pp.met, 'opponent')} met · ${plural(pp.visited.kingdoms.size, 'Kingdom')} played in` : 'Fills in as you play ranked around the K.O.G. world.')}
+      ${hubRow('rivals', 'Royal Rivals', rivalLine)}
+      ${hubRow('p-conquests', 'Conquests', `${earned} of ${total} earned · ${Math.round((earned / total) * 100)}%`)}
+      ${hubRow('p-cards', 'Cards Collected', `${cards.size} of 32 · ${Math.round((cards.size / 32) * 100)}%`)}
+      ${hubRow('p-loyalty', 'House Loyalty', h ? `House of ${SUIT_NAME[h]} · ${s.waiting ? `days start in ${plural(s.waitLeft, 'day')}` : plural(s.days, 'day')}${s.sworn ? ' · Sworn' : ''}` : 'Pick a House to start your days.')}
+    </div>
+    <div class="section-head"><h2>Trophy showcase</h2></div>
+    ${shown.length ? `<div class="pf-show">${shown.map((c) => `<button class="ch-tile" data-action="nav" data-view="p-conquests" aria-label="${esc(c.name)}">${challengeTile(c, true)}</button>`).join('')}</div>` : '<p class="muted small">Your rarest conquests show here once you earn some. Pick which ones, and the badge and banner you wear, in Customize.</p>'}
+    <button class="btn wide" data-action="nav" data-view="customize">Change badge, banner and showcase</button>
+    <details class="pf-casual">
+      <summary>Casual and practice stats <span class="muted small">games on this phone</span></summary>
+      ${me ? playerStatsHtml(me) : `<p class="small">These show once you play. Add yourself as a player named <b>${esc(displayName(myName()).main)}</b> when you start a game (or match the name in Settings).</p>`}
+    </details>
+  </main>`;
+}
+
+/** An opponent's name: your saved player if you have one, else the name the match carried. */
+function oppName(o) {
+  const p = db.players.find((x) => idsOf(x).includes(o.id));
+  if (p) return p.name;
+  if (o.name) return o.name;
+  const n = String(o.id).match(/(\d+)$/);
+  return n ? `Opponent ${n[1]}` : 'Opponent';
+}
+const shortDay = (ms) => (ms ? new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
+const pfHead = (title) => topbar(title, 'me');
+/** A row of the windows table. */
+const winRow = (label, v, note = '') => `<tr><th>${label}${note ? `<small>${note}</small>` : ''}</th><td>${fmtN(v.made)}</td><td>${fmtN(v.tries)}</td><td class="pst-pct">${PS.fmtPct(v.pct)}${v.tries && v.tries < PS.SMALL_SAMPLE ? '<small>small sample</small>' : ''}</td></tr>`;
+/** The make % over time: each point is the last 10 ranked matches up to then. */
+function trendGraph(key, ms) {
+  const pts = PS.trend(key, ms, 10);
+  if (pts.length < 2) return '<p class="muted small">The graph starts after your second ranked match.</p>';
+  const W = 320;
+  const H = 130;
+  const x = (i) => 36 + (i / (pts.length - 1)) * (W - 44); // room on the left for the % labels
+  const y = (p) => 8 + (1 - p / 100) * (H - 16);
+  const line = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.pct).toFixed(1)}`).join(' ');
+  const grid = [0, 50, 100].map((g) => `<line x1="36" x2="${W - 8}" y1="${y(g)}" y2="${y(g)}" class="pg-grid"/><text x="30" y="${y(g) + 3}" text-anchor="end" class="pg-lbl">${g}%</text>`).join('');
+  return `<svg class="pf-graph ps-${key}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Make percentage over your ranked matches">${grid}<polyline points="${line}" class="pg-line"/><circle cx="${x(pts.length - 1)}" cy="${y(pts[pts.length - 1].pct)}" r="3.5" class="pg-dot"/></svg>
+    <p class="muted small">Each point is your make % over the 10 ranked matches up to then, oldest on the left.</p>`;
+}
+function compareHtml() {
+  const row = (label) => `<div class="pf-row off"><span><small>${label}</small><b>Needs ranked data from the K.O.G. server</b></span></div>`;
+  return `<div class="section-head"><h2>Compare</h2></div>
+  <div class="pf-rows">${row('Another player')}${row('Your Kingdom’s average')}${row('Your Realm’s average')}${row('Your League’s average')}${row('All ranked players')}</div>
+  <p class="muted small">Averages will come only from verified ranked matches on the server, each shown with its number of tries.</p>`;
+}
+const STAT_DEF = {
+  first: (name) => (name === 'Eagle'
+    ? 'First-putt makes: every eagle ball you putted in ranked that went in on the first putt.'
+    : `First-putt makes: every ${name} ball you putted in ranked (birdie balls and the par ball) that went in on the first putt.`),
+  birdie: 'Birdie or better: out of the balls where a birdie is possible (birdie balls and eagle balls; the par ball’s best is par), the ones you finished under par. A birdie ball in one putt, an eagle ball in two or fewer.',
+  par: 'Par or better: out of every ball, the ones you finished without a bogey. A birdie ball in two putts or fewer, the par ball in one, an eagle ball in three or fewer.',
+};
+function viewPStat() {
+  const key = PS.STATS[ui.params.v] ? ui.params.v : 'S';
+  const st = PS.STATS[key];
+  const ms = myRankedRecords();
+  const w = PS.windows(key, ms);
+  const ch = PS.change(key, ms);
+  const upto = (n) => (w.matches < n ? `all ${w.matches} so far` : '');
+  const season = (ui.pfSeason || 'career') === 'season';
+  const unit = st.kind === 'first' ? ` ${st.name} putts made` : key === 'birdie' ? ' birdie chances' : ' balls';
+  return `${pfHead(`${st.name}${st.kind === 'outcome' ? ' %' : ''}`)}
+  <main class="page pf">
+    <section class="pst-hero ps-${key}"><span class="ps-label">${st.name}${st.kind === 'outcome' ? ' %' : ''}</span><b>${PS.fmtPct(w.career.pct)}</b><span class="ps-sub">${fmtN(w.career.made)} of ${fmtN(w.career.tries)}${unit}</span></section>
+    ${PF_NOTE}${testNote()}
+    ${seasonSeg()}
+    ${season ? seasonWait() : !w.career.tries ? noRanked() : `
+    <table class="stats pst-table">
+      <thead><tr><th></th><th>${st.kind === 'first' ? 'Made' : key === 'birdie' ? 'Birdie+' : 'Par+'}</th><th>Tries</th><th>%</th></tr></thead>
+      <tbody>${winRow('Career', w.career)}${winRow('Last 10 matches', w.last10, upto(10))}${winRow('Last 25 matches', w.last25, upto(25))}${winRow('Last 50 matches', w.last50, upto(50))}</tbody>
+    </table>
+    <div class="section-head"><h2>Over time</h2></div>
+    ${trendGraph(key, ms)}
+    <p class="pf-trend">${ch ? `${ch.diff >= 0 ? '▲ Up' : '▼ Down'} ${Math.abs(ch.diff).toFixed(1)} points: ${PS.fmtPct(ch.recent.pct)} over your last ${ch.size} matches (${ch.recent.tries} tries), against ${PS.fmtPct(ch.before.pct)} over the ${ch.size} before.` : 'Improving or slipping shows after 20 ranked matches.'}</p>`}
+    ${compareHtml()}
+    <p class="muted small pf-def">${st.kind === 'first' ? STAT_DEF.first(st.name) : STAT_DEF[key]}</p>
+  </main>`;
+}
+
+const MODES = [['all', 'All'], ['h2h', '1 v 1'], ['3p', '1v1v1'], ['duos', 'Duos']];
+const marginTxt = (v) => (v == null ? '—' : `${v.toFixed(1)} strokes`);
+function matchRow(m) {
+  const vs = (m.opponents || []).map(oppName).join(', ');
+  const res = m.won ? `<b class="w">Won</b>${m.puttOff ? ' in a putt-off' : ` by ${plural(m.margin, 'stroke')}`}` : `<b class="l">Lost</b>${Number.isFinite(m.margin) && m.margin > 0 ? ` by ${plural(m.margin, 'stroke')}` : ''}`;
+  return `<div class="list-row static"><span class="list-main"><span class="list-title">${res} ${Number.isFinite(m.score) ? scoreTag(m.score) : ''}</span><span class="muted small">${shortDay(m.date)} · ${MODES.find(([k]) => k === m.mode)?.[1] || ''}${vs ? ` · vs ${esc(vs)}` : ''}</span></span></div>`;
+}
+function viewPRecord() {
+  const ms = myRankedRecords();
+  const mode = ui.pfMode || 'all';
+  const rec = PS.record(ms, mode === 'all' ? null : mode);
+  const all = PS.record(ms);
+  const season = (ui.pfSeason || 'career') === 'season';
+  const tile = (label, val) => `<div class="tile"><div class="tile-val">${val}</div><div class="tile-label">${label}</div></div>`;
+  const level = WR.levelFor(all.wins, all.played);
+  return `${pfHead('Competitive record')}
+  <main class="page pf">
+    ${PF_NOTE}${testNote()}
+    ${seasonSeg()}
+    <div class="seg-wide pf-seg" role="group" aria-label="Which matches">${MODES.map(([k, label]) => `<button class="seg-opt" data-action="pf-mode" data-v="${k}" aria-pressed="${mode === k}">${label}</button>`).join('')}</div>
+    ${season ? seasonWait() : `
+    <section class="ps-record static"><span class="psr-ball">${WR.myBall(level, 46)}<small>${level.name}</small></span><span class="psr-main"><small>Win rate</small><b>${PS.fmtPct(rec.pct)}</b></span><span class="psr-wl"><small>Wins – Losses</small><b><i class="w">${rec.wins}</i> – <i class="l">${rec.losses}</i></b><small>${plural(rec.played, 'ranked match')}</small></span></section>
+    <div class="tiles">
+      ${tile('Current win streak', rec.streak)}
+      ${tile('Longest win streak', rec.longest)}
+      ${tile('Avg margin of victory', marginTxt(rec.avgWin))}
+      ${tile('Avg margin of defeat', marginTxt(rec.avgLoss))}
+      ${tile('Avg score', avgText(rec.avgScore))}
+      ${tile('Personal best', rec.best == null ? '—' : fs(rec.best))}
+    </div>
+    <p class="muted small">Win % counts every finished ranked match: a win is finishing first, anything else is a loss. The win % ball takes a color after ${WR.MIN_RANKED_GAMES} ranked matches${mode === 'all' ? '' : ', and always counts every mode together'}.</p>
+    <div class="section-head"><h2>Recent matches</h2></div>
+    ${rec.recent.length ? `<div class="list">${rec.recent.map(matchRow).join('')}</div>` : '<p class="muted">No ranked matches here yet.</p>'}`}
+  </main>`;
+}
+
+function viewRivals() {
+  const list = PS.rivals(myRankedRecords());
+  const rival = PS.primaryRival(list);
+  const row = (r) => `<button class="list-row" data-action="nav" data-view="rival" data-v="${esc(r.id)}">
+      <span class="list-main"><span class="list-title">${esc(oppName(r))}${r.ruler && r.suit ? ` <span class="muted small">${cardName(r.ruler, r.suit)}</span>` : ''}</span>
+      <span class="muted small">${plural(r.played, 'match')} · <b class="w">${r.wins}</b>–<b class="l">${r.losses}</b> · last ${shortDay(r.last)}</span></span>${ICON.chevron}</button>`;
+  return `${pfHead('Royal Rivals')}
+  <main class="page pf">
+    ${PF_NOTE}${testNote()}
+    ${rival ? `<section class="card pf-rival"><div class="eyebrow">Your rival</div><h2>${esc(oppName(rival))}</h2><p>${plural(rival.played, 'ranked match')} · <b class="w">${rival.wins}</b> wins, <b class="l">${rival.losses}</b> losses</p><button class="btn small-btn" data-action="nav" data-view="rival" data-v="${esc(rival.id)}">Head-to-head</button></section>` : `<p class="muted small">Your rival is the player you've met most in ranked, once you've played them ${PS.RIVAL_MIN} times.</p>`}
+    ${list.length ? `<div class="section-head"><h2>Most played</h2></div><div class="list">${list.map(row).join('')}</div>` : noRanked()}
+    <p class="muted small">Royal Rivals is a record, not a reward: no conquest asks you to play the same person again and again.</p>
+  </main>`;
+}
+/** Head-to-head with one opponent. Also opened from their player page. */
+function viewRival() {
+  const r = PS.rivals(myRankedRecords()).find((x) => x.id === ui.params.v);
+  const back = ui.params.back || 'rivals';
+  if (!r) return `${topbar('Head-to-head', back)}<main class="page pf">${PF_NOTE}<section class="card pf-empty"><p>No ranked matches against this player yet.</p></section></main>`;
+  const tile = (label, val) => `<div class="tile"><div class="tile-val">${val}</div><div class="tile-label">${label}</div></div>`;
+  return `${topbar(esc(oppName(r)), back)}
+  <main class="page pf">
+    ${PF_NOTE}${testNote()}
+    <section class="ps-record static"><span class="psr-main"><small>Head-to-head</small><b><i class="w">${r.wins}</i> – <i class="l">${r.losses}</i></b></span><span class="psr-wl"><small>Matches</small><b>${r.played}</b><small>last ${shortDay(r.last)}</small></span></section>
+    <div class="tiles">
+      ${tile('Current win streak vs them', r.streak)}
+      ${tile('Longest win streak vs them', r.longest)}
+      ${tile('Biggest win', r.bestWin == null ? '—' : plural(r.bestWin, 'stroke'))}
+      ${tile('Biggest loss', r.worstLoss == null ? '—' : plural(r.worstLoss, 'stroke'))}
+    </div>
+    ${r.played > r.wins + r.losses ? `<p class="muted small">${plural(r.played - r.wins - r.losses, 'match')} went to a third player (1v1v1).</p>` : ''}
+    <div class="section-head"><h2>Every match</h2></div>
+    <div class="list">${r.games.map((x) => matchRow(x.m)).join('')}</div>
+  </main>`;
+}
+
+/** Conquests that go with the Passport: meeting people and going places. */
+const PASSPORT_CQ = ['stranger-danger', 'new-faces', 'social-butterfly', 'royal-court', 'triple-digits', 'worthy-opponent', 'battle-tested', 'run-the-gauntlet', 'throne-breaker', 'king-of-kings',
+  'royal-sweep', 'royal-visit', 'royal-tour', 'foreign-royalty', 'four-of-a-kind', 'kingdom-hopper', 'conqueror', 'high-king', 'fifty-crowns', 'coast-to-coast'];
+/** A conquest with its rule and progress bar. */
+function cqLine(id, cq) {
+  const ch = CH.CHALLENGES.find((c) => c.id === id);
+  if (!ch) return '';
+  const p = cq.progress[id];
+  return `<div class="pf-cq"><div><b>${esc(ch.name)}</b> ${rarityInk(ch.rarity)}<p class="small">${esc(ch.how)}</p></div>${cqBar(p && cq.earned.has(id) ? { ...p, done: true } : p)}</div>`;
+}
+const placeChips = (codes, name) => (codes.size ? `<div class="pf-chips">${[...codes].map((c) => `<span>${esc(name(c))}</span>`).join('')}</div>` : '');
+function viewPassport() {
+  const ms = myRankedRecords();
+  const p = PS.passport(ms);
+  const cq = conquests();
+  const tile = (label, val) => `<div class="tile"><div class="tile-val">${val}</div><div class="tile-label">${label}</div></div>`;
+  const kName = (c) => KG.kingdomPlain(c) || c;
+  const rName = (id) => KG.realmById(id)?.name || id;
+  const lName = (c) => KG.EMPIRES[c]?.name || c;
+  const block = (title, sets) => `<div class="section-head"><h2>${title}</h2></div>
+    <div class="tiles">${tile('Kingdoms', sets.kingdoms.size)}${tile('Realms', sets.realms.size)}${tile('Leagues', sets.leagues.size)}${sets.courses ? tile('Golf courses', sets.courses.size) : ''}</div>
+    ${placeChips(sets.kingdoms, kName)}${placeChips(sets.realms, rName)}${placeChips(sets.leagues, lName)}`;
+  const cards = collected();
+  return `${pfHead('Royal Passport')}
+  <main class="page pf">
+    ${PF_NOTE}${testNote()}
+    ${ms.length ? '' : noRanked()}
+    <div class="section-head"><h2>Who you’ve met</h2></div>
+    <div class="tiles">${tile('Opponents met', p.met)}${tile('Opponents beaten', p.beat)}${tile('Kings met', p.kings)}${tile('Queens met', p.queens)}</div>
+    <div class="pf-houses">${CR.SUITS.map((h) => `<span class="pf-house suit-${h}"><b>${SUIT_CHAR[h]} ${p.houses[h]}</b><small>${SUIT_NAME[h]}</small></span>`).join('')}</div>
+    ${block('Where you’ve played', p.visited)}
+    ${block('Where your opponents are from', p.from)}
+    <div class="section-head"><h2>Cards collected</h2></div>
+    <button class="pf-row" data-action="nav" data-view="p-cards"><span><small>Cards Collected</small><b>${cards.size} of 32 · ${Math.round((cards.size / 32) * 100)}%</b></span><span class="pf-go">${ICON.chevron}</span></button>
+    <div class="section-head"><h2>Passport conquests</h2></div>
+    ${PASSPORT_CQ.map((id) => cqLine(id, cq)).join('')}
+  </main>`;
+}
+
+function viewPConquests() {
+  const cq = conquests();
+  const all = CH.CHALLENGES;
+  const have = all.filter((c) => cq.earned.has(c.id));
+  let at = {};
+  try { at = JSON.parse(getPref(`${earnedKey()}At`, '{}')) || {}; } catch { /* none */ }
+  const recent = have.filter((c) => at[c.id]).sort((a, b) => at[b.id] - at[a.id]).slice(0, 5);
+  const frac = (c) => cq.progress[c.id].have / cq.progress[c.id].need;
+  const near = all.filter((c) => !cq.earned.has(c.id) && cq.progress[c.id]?.have > 0).sort((a, b) => frac(b) - frac(a)).slice(0, 5);
+  const byRarity = RARITY_ORDER.map((r) => {
+    const list = all.filter((c) => c.rarity === r);
+    const got = list.filter((c) => cq.earned.has(c.id)).length;
+    return `<div class="pf-rar">${rarityInk(r)}<span class="pf-rar-bar"><i style="width:${list.length ? (got / list.length) * 100 : 0}%;background:${CH.RARITY[r].color}"></i></span><b>${got} / ${list.length}</b></div>`;
+  }).join('');
+  return `${pfHead('Conquests')}
+  <main class="page pf">
+    <section class="ps-record static"><span class="psr-main"><small>Earned</small><b>${have.length} <span class="muted">of ${all.length}</span></b></span><span class="psr-wl"><small>Complete</small><b>${Math.round((have.length / all.length) * 100)}%</b></span></section>
+    <div class="section-head"><h2>By rarity</h2></div>
+    <section class="card">${byRarity}</section>
+    ${recent.length ? `<div class="section-head"><h2>Recently earned</h2></div>${recent.map((c) => cqLine(c.id, cq)).join('')}` : ''}
+    <div class="section-head"><h2>Closest to earning</h2></div>
+    ${near.length ? near.map((c) => cqLine(c.id, cq)).join('') : '<p class="muted small">Progress shows here once a conquest is under way.</p>'}
+    <div class="section-head"><h2>Your badges and banners</h2><span class="muted small">${have.length}</span></div>
+    ${have.length ? `<div class="pf-show">${have.map((c) => `<span class="ch-tile">${challengeTile(c, true)}</span>`).join('')}</div>` : '<p class="muted small">Every conquest you earn adds its badge and banner here.</p>'}
+    <button class="btn primary wide" data-action="nav" data-view="challenges">All conquests</button>
+  </main>`;
+}
+
+function viewPCards() {
+  const cards = collected();
+  const b = CR.breakdown(cards);
+  const cq = conquests();
+  const bar = (label, got, of) => `<div class="pf-rar"><span>${label}</span><span class="pf-rar-bar"><i style="width:${(got / of) * 100}%"></i></span><b>${got} / ${of}</b></div>`;
+  return `${pfHead('Cards Collected')}
+  <main class="page pf">
+    <section class="ps-record static"><span class="psr-main"><small>Collected</small><b>${b.total} <span class="muted">of 32</span></b></span><span class="psr-wl"><small>Complete</small><b>${Math.round((b.total / 32) * 100)}%</b></span></section>
+    <div class="section-head"><h2>By House</h2></div>
+    <section class="card">${CR.SUITS.map((h) => bar(`${SUIT_CHAR[h]} ${SUIT_NAME[h]}`, b.houses[h], 8)).join('')}</section>
+    <div class="section-head"><h2>Kings and Queens</h2></div>
+    <section class="card">${bar('Kings', b.kings, 16)}${bar('Queens', b.queens, 16)}</section>
+    <div class="section-head"><h2>Card collecting conquests</h2></div>
+    ${CH.CHALLENGES.filter((c) => c.section === 'Card Collecting').map((c) => cqLine(c.id, cq)).join('')}
+    <p class="muted small">Each opponent can give you one card, ever, and a newly picked deck becomes collectible after seven days. Cards you collect are yours for good.</p>
+    <button class="btn primary wide" data-action="nav" data-view="cards">Open Cards Collected</button>
+  </main>`;
+}
+
+function viewPLoyalty() {
+  const h = myHouse();
+  if (!h) return `${pfHead('House Loyalty')}<main class="page pf"><section class="card pf-empty"><p>Pick a House to start your days.</p><button class="btn small-btn" data-action="nav" data-view="house">Choose your House</button></section></main>`;
+  const s = sworn();
+  const since = swornSince(s);
+  const year = PS.veteranYear(s.days, s.sworn);
+  const loyal = loyaltyEarned();
+  const next = s.sworn ? nextLoyalty(s.days) : null; // rewards count only while you're Sworn
+  const tile = (label, val) => `<div class="tile"><div class="tile-val">${val}</div><div class="tile-label">${label}</div></div>`;
+  const others = CH.CHALLENGES.filter((c) => c.section === 'House Loyalty' && c.suit !== h && loyal.has(c.id));
+  return `${pfHead('House Loyalty')}
+  <main class="page pf">
+    <section class="ps-record static"><span class="psr-main"><small>Your House</small><b>${SUIT_CHAR[h]} ${SUIT_NAME[h]}</b></span><span class="psr-wl"><small>${s.waiting ? 'Days start in' : 'Days in the House'}</small><b>${s.waiting ? s.waitLeft : s.days}</b></span></section>
+    <div class="tiles">
+      ${tile('Sworn', s.sworn ? `✦ ${year ? `Year ${year}` : 'Yes'}` : 'Not yet')}
+      ${tile('Sworn since', since ? shortDay(since) : '—')}
+    </div>
+    ${!s.sworn && !s.waiting ? `<div class="pf-cq"><div><b>Next: become Sworn</b><p class="small">${SWORN_DAYS} days in your House and ${ACTIVE_MATCHES} ranked matches. House Loyalty rewards count once you're Sworn.</p></div>${cqBar({ have: Math.min(s.days, SWORN_DAYS) + Math.min(s.matches, ACTIVE_MATCHES), need: SWORN_DAYS + ACTIVE_MATCHES, done: false })}<p class="small">${Math.min(s.days, SWORN_DAYS)} of ${SWORN_DAYS} days · ${Math.min(s.matches, ACTIVE_MATCHES)} of ${ACTIVE_MATCHES} matches</p></div>` : ''}
+    ${next ? `<div class="pf-cq"><div><b>Next: ${esc(next.ch.name)}</b> ${rarityInk(next.ch.rarity)}<p class="small">${esc(next.ch.how)}</p></div>${cqBar({ have: s.days, need: next.days, done: false })}</div>` : ''}
+    <p class="muted small">${year ? `A full year in your House adds a year to your Sworn seal: you're Sworn · Year ${year}.` : 'After a full year in your House, your Sworn seal shows your years: Sworn · Year 2, then Year 3, and on.'}</p>
+    <div class="section-head"><h2>House of ${SUIT_NAME[h]}</h2></div>
+    <div class="pf-show">${CH.loyaltyFor(h).map(([id, d]) => { const c = CH.CHALLENGES.find((x) => x.id === id); return `<span class="ch-tile">${challengeTile(c, loyal.has(id))}<small class="pf-days">${d} days</small></span>`; }).join('')}</div>
+    ${others.length ? `<div class="section-head"><h2>From other Houses</h2></div><div class="pf-show">${others.map((c) => `<span class="ch-tile">${challengeTile(c, true)}</span>`).join('')}</div>` : ''}
+    <p class="muted small">Days only count while you play at least ${ACTIVE_MATCHES} ranked matches in every ${PERIOD_DAYS}-day period. ${BOOST_NOTE} Badges and banners you’ve earned stay earned.</p>
+    <button class="btn primary wide" data-action="nav" data-view="house">Open your House</button>
+  </main>`;
+}
+
+/** Customize: wear any badge and any banner you've earned, and pick up to three conquests to show off. */
+function viewCustomize() {
+  const cq = conquests();
+  const eq = equipped();
+  const mine = CH.CHALLENGES.filter((c) => cq.earned.has(c.id));
+  const withArt = mine.filter((c) => CH.ART.has(c.id));
+  const shown = new Set(showcase().map((c) => c.id));
+  const pick = (kind) => {
+    const opt = (id, img, label) => `<button class="pf-pick${eq[kind] === id ? ' on' : ''}" data-action="equip" data-k="${kind}" data-v="${id}" aria-pressed="${eq[kind] === id}"><img src="${img}" alt="" draggable="false"><span>${label}</span></button>`;
+    return `<div class="pf-picks ${kind}">${opt('', STARTER_ART[kind], 'Starter')}${withArt.map((c) => opt(c.id, wornArt(kind, c.id), esc(c.name))).join('')}</div>`;
+  };
+  return `${pfHead('Customize your card')}
+  <main class="page pf">
+    ${myProfileCard(PS.record(myRankedRecords()))}
+    <p class="muted small">Only you can change your card. Other players see it in live games, and on your profile once accounts are on.</p>
+    <div class="section-head"><h2>Badge</h2></div>${pick('badge')}
+    <div class="section-head"><h2>Banner</h2></div>${pick('banner')}
+    ${withArt.length ? '' : '<p class="muted small">Earn conquests to unlock their badges and banners.</p>'}
+    <div class="section-head"><h2>Trophy showcase</h2><span class="muted small">${shown.size} of 3</span></div>
+    ${mine.length ? `<div class="pf-show">${mine.map((c) => `<button class="ch-tile pf-showpick${shown.has(c.id) ? ' on' : ''}" data-action="showcase-toggle" data-v="${c.id}" aria-pressed="${shown.has(c.id)}">${challengeTile(c, true)}</button>`).join('')}</div><p class="muted small">Tap to add or remove (up to 3).</p>` : '<p class="muted small">Your showcase fills in with your rarest conquests once you earn some.</p>'}
   </main>`;
 }
 
@@ -2723,6 +3154,7 @@ function sworn(now = Date.now()) {
     days,
     lapsed,
     matches, // since your days (last) started
+    start, // when they did
     periodMatches: count(p, now + 1),
     periodDaysLeft: Math.ceil((p + P - now) / DAY_MS),
     cardEarned: isSworn && cardDays >= SWORN_DAYS,
@@ -2856,7 +3288,7 @@ function swornBox() {
     ];
   }
   return `<section class="card sworn-box${s.sworn ? ' is-sworn' : ''}">
-    <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${head}</b></div>
+    <div class="sworn-head">${s.sworn ? '<span class="sworn-seal" aria-hidden="true">✦</span>' : ''}<b>${head}</b>${PS.veteranYear(s.days, s.sworn) ? `<span class="pf-seal">Year ${PS.veteranYear(s.days, s.sworn)}</span>` : ''}</div>
     <div class="sworn-bar${grow ? ' grow' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${bar}" style="--p:${bar / 100}"><span class="sworn-fill"></span><span class="sworn-ball" aria-hidden="true"></span></div>
     ${lines.filter(Boolean).map((l) => `<p class="small">${l}</p>`).join('')}
     <details class="sworn-why">
@@ -3369,7 +3801,7 @@ function myMatchRecords() {
 }
 /** What the conquests need besides games: cards turned up, House Loyalty, Compass Putt tees. */
 function myConquestProfile() {
-  const prof = { cardsUp: collected().size, loyal: loyaltyEarned(), compass: new Set(), compassGood: 0 };
+  const prof = { cardsUp: collected().size, cards: collected(), loyal: loyaltyEarned(), compass: new Set(), compassGood: 0 };
   for (const q of db.quick) {
     const me = (q.players || []).find((p) => isMePerson({}, p));
     if (!me) continue;
@@ -3412,6 +3844,12 @@ function conquests() {
   if (fresh.length) {
     fresh.forEach((id) => have.add(id));
     setPref(key, JSON.stringify([...have]));
+    if (!first) {
+      let at = {};
+      try { at = JSON.parse(getPref(`${key}At`, '{}')) || {}; } catch { /* start over */ }
+      fresh.forEach((id) => { at[id] = Date.now(); });
+      setPref(`${key}At`, JSON.stringify(at));
+    }
     if (!first) {
       const names = fresh.map((id) => CH.CHALLENGES.find((c) => c.id === id)?.name).filter(Boolean);
       setTimeout(() => toast(`Conquest earned: ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` and ${names.length - 2} more` : ''}`));
@@ -3480,7 +3918,7 @@ function viewChallenges() {
       <h2>${title}</h2>
       <span class="ch-head-right"><span class="muted small">${sub}</span><span class="ch-chev" aria-hidden="true">${ICON.chevron}</span></span>
     </button>
-    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}${test ? cqBar(cq.progress[ch.id]) : ''}</button>`).join('')}</div>`;
+    <div class="ch-grid" ${shut ? 'hidden' : ''}>${list.map((ch) => `<button class="ch-tile" data-action="ch-open" data-v="${ch.id}" aria-label="${isDone(ch) ? esc(ch.name) : 'Locked conquest'}">${challengeTile(ch, isDone(ch))}${test || (!isDone(ch) && cq.progress[ch.id]?.have > 0) ? cqBar(cq.progress[ch.id]) : ''}</button>`).join('')}</div>`;
   }).join('');
   const open = ui.chOpen ? CH.CHALLENGES.find((x) => x.id === ui.chOpen) : null;
   const sheet = open ? `<div class="ch-pop" data-action="ch-close">
@@ -3489,7 +3927,7 @@ function viewChallenges() {
       ${challengeTile(open, isDone(open), 'big')}
       <div class="ch-title"><h2>${esc(open.name)}</h2>${rarityInk(open.rarity)}</div>
       <div class="ch-mode">${open.mode}${isDone(open) ? ' · <b class="ch-earned">Earned</b>' : ' · Locked'}</div>
-      ${test ? cqTestSheet(open, cq) : ''}
+      ${test ? cqTestSheet(open, cq) : preview ? '' : cqBar(isDone(open) ? { ...(cq.progress[open.id] || { have: 1, need: 1 }), done: true } : cq.progress[open.id])}
       ${isDone(open) ? versionPicker(open) : ''}
       <p class="ch-how">${esc(open.how)}</p>
       <p class="muted small ch-reward">Earn it and you get both this badge and this banner. Mix and match them with your other badges and banners on your nameplate.</p>
@@ -3571,17 +4009,19 @@ const rulerWord = () => (TN.currentRuler() === 'queen' ? 'Queen' : 'King');
 function profileBox() {
   const pf = A.accountsAvailable() && A.currentUser() ? ui.profile : null;
   if (!pf) {
-    // No accounts yet: a sample player card with your name (from Settings) or the TJ2Cozy example.
-    // A challenge banner across the box, its badge on the left, then rank, name and win % ball.
-    const gold2 = RK.RANKS.find((r) => r.name === 'Gold II');
+    // No accounts yet: your card with your name (from Settings), the badge and banner you wear, and your real
+    // (so far, empty) ranked record: no example rank or win %.
     const dn = displayName(myName());
-    return `<div class="profile-box pb-example tappable" role="button" tabindex="0" data-action="nav" data-view="me" aria-label="Your player card: ${esc(dn.main)}, Gold II, 59% wins. Tap for your profile and stats." data-peek="${TN.art('assets/challenges/banner-west.webp')}">
-      ${bnFill(TN.art('assets/challenges/banner-west.webp'), 'pb')}<img class="pb-bn" src="${TN.art('assets/challenges/banner-west.webp')}" alt="" draggable="false">
+    const eq = equipped();
+    const rec = PS.record(myRankedRecords());
+    const bn = wornArt('banner', eq.banner);
+    return `<div class="profile-box pb-example tappable" role="button" tabindex="0" data-action="nav" data-view="me" aria-label="Your player card: ${esc(dn.main)}. Tap for your profile and stats." data-peek="${bn}">
+      ${bnFill(bn, 'pb')}<img class="pb-bn" src="${bn}" alt="" draggable="false">
       <span class="pb-plate">
-        <img class="pb-badge" src="${TN.art('assets/challenges/badge-west.webp')}" alt="" draggable="false">
-        ${rankBadge(gold2, 40)}
+        <img class="pb-badge" src="${wornArt('badge', eq.badge)}" alt="" draggable="false">
+        ${rankBadge(myRank(), 40)}
         <span class="pb-name"><b class="pb-tag">${esc(dn.main)}</b>${dn.sub ? `<small class="pb-sub">${esc(dn.sub)}</small>` : ''}</span>
-        ${WR.myBall(WR.levelFor(59, 100), 34)}
+        ${WR.myBall(WR.levelFor(rec.wins, rec.played), 34)}
       </span>
     </div>
     <p class="pb-note">Tap your card for your profile and stats · choose how your name shows in <button class="link" data-action="nav" data-view="settings">Settings</button></p>`;
@@ -4232,7 +4672,8 @@ function render() {
   applyBackground();
   const views = {
     home: viewHome, new: viewNew, game: viewGame, card: viewCard, round: viewRound, me: viewMe, players: viewPlayers, player: viewPlayer,
-    history: viewHistory, rules: viewRules, join: viewJoin, whoami: viewWhoami, share: viewShare, settings: viewSettings,
+    history: viewHistory, rules: viewRules, pstat: viewPStat, precord: viewPRecord, rivals: viewRivals, rival: viewRival,
+    passport: viewPassport, 'p-conquests': viewPConquests, 'p-cards': viewPCards, 'p-loyalty': viewPLoyalty, customize: viewCustomize, join: viewJoin, whoami: viewWhoami, share: viewShare, settings: viewSettings,
     'quick-setup': viewQuickSetup, quick: viewQuick, ranked: viewRanked, account: viewAccount, winballs: viewWinBalls,
     'ranked-modes': () => viewModes('ranked'), 'casual-modes': () => viewModes('casual'),
     'ranked-how': viewRankedHow, lfg: viewLfg, faq: viewFaq, challenges: viewChallenges, cards: viewCards, house: viewHouse, leaderboards: viewLeaderboards, onboard: viewOnboard,
@@ -4358,8 +4799,33 @@ const actions = {
     if (d.view === 'lfg' && ui.lfg) ui.lfg.pick = null; // opening the board always starts at the list
     if (d.view === 'cards') startDeal(); // deal the four cards onto the table each time Cards Collected opens
     if (d.view === 'card') ui.cardTipDone = true; // found the scorecard: the Round 1 tip has done its job
-    go(d.view, { pid: d.pid, game: d.game, back: d.back });
+    go(d.view, { pid: d.pid, game: d.game, back: d.back, v: d.v });
     if (d.confetti === 'kings') kingRain();
+  },
+  // Profile
+  'pf-season': (d) => { ui.pfSeason = d.v; render(); },
+  'pf-mode': (d) => { ui.pfMode = d.v; render(); },
+  'pf-board': (d) => {
+    ui.lb = { tab: ['kingdoms', 'realms', 'empires'].includes(d.v) ? d.v : 'players', world: d.v === 'empires', empire: 'US', realm: null, kingdom: null };
+    go('leaderboards');
+  },
+  equip: (d) => {
+    if (!['badge', 'banner'].includes(d.k)) return;
+    let e = {};
+    try { e = JSON.parse(getPref('kog.equip', '{}')) || {}; } catch { /* start over */ }
+    const ok = !d.v || (CH.ART.has(d.v) && earnedIds().has(d.v)); // only what you've earned
+    if (!ok) return;
+    e[d.k] = d.v || '';
+    setPref('kog.equip', JSON.stringify(e));
+    render();
+  },
+  'showcase-toggle': (d) => {
+    if (!earnedIds().has(d.v)) return;
+    const cur = showcase().map((c) => c.id);
+    const next = cur.includes(d.v) ? cur.filter((id) => id !== d.v) : cur.length < 3 ? [...cur, d.v] : cur;
+    if (next.length === cur.length && !cur.includes(d.v)) return toast('Your showcase holds 3. Tap one to take it off first.');
+    setPref('kog.showcase', JSON.stringify(next));
+    render();
   },
   'new-game': (d) => {
     ui.draft = { course: '', selected: [], live: true, mode: d.mode === 'coop' ? 'coop' : 'group', pair: 0, format: 'onemarker', ranked: d.ranked === '1' }; // K.O.G. Remix comes later, under Alternate games

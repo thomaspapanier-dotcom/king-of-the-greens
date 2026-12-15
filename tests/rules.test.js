@@ -9,6 +9,7 @@ import * as KG from '../js/kingdoms.js';
 import * as CQ from '../js/conquests.js';
 import * as CH from '../js/challenges.js';
 import * as CR from '../js/cards.js';
+import * as PS from '../js/profilestats.js';
 
 const results = [];
 function test(name, fn) {
@@ -1052,6 +1053,133 @@ const out = document.getElementById('out');
     run([enc()], state);
     run([enc({ matchId: 'm2', at: T0 + 30 * D, since: T0 + 1 * D, card: 'queen-spades-eastasian' })], state);
     eq(state.owned.has('queen-hearts-white'), true, 'still face up');
+  });
+}
+
+// ---------- Player profile stats (js/profilestats.js): ranked match records only ----------
+{
+  // A ranked 1 v 1 record. `balls`: [d, type, putts] for my balls; opponent `opp`.
+  let n = 0;
+  const rec = (o = {}) => ({
+    id: o.id || `r${++n}`, date: o.date || n * 1000, ranked: o.ranked !== false, mode: o.mode || 'h2h',
+    won: Boolean(o.won), lost: !o.won, margin: o.margin ?? 2, score: o.score ?? 0, ballsKnown: true,
+    balls: (o.balls || []).map(([d, type, putts]) => ({ d, type, putts, mine: true })),
+    opponents: [{ id: o.opp || 'ava', name: 'Ava', ruler: o.ruler || 'queen', suit: o.suit || 'hearts', kingdom: o.kingdom || 'FL', country: 'US', won: !o.won }],
+    course: o.course === null ? null : { id: o.course || 'spruce', kingdom: o.at || 'FL', country: 'US' },
+  });
+
+  test('Profile: casual games never count in ranked stats', () => {
+    const ms = PS.rankedRecords([rec({ ranked: false, won: true, balls: [['S', 'birdie', 1]] }), rec({ balls: [['S', 'birdie', 2]] })]);
+    eq(ms.length, 1);
+    eq(PS.stat('S', ms).made, 0);
+    eq(PS.record(ms).wins, 0);
+  });
+
+  test('Profile: a match record sent twice counts once', () => {
+    const a = rec({ id: 'same', won: true, balls: [['S', 'birdie', 1]] });
+    const ms = PS.rankedRecords([a, { ...a }]);
+    eq(PS.record(ms).played, 1);
+    eq(PS.stat('S', ms).tries, 1);
+  });
+
+  test('Profile: first-putt makes by distance, with the number of tries', () => {
+    const ms = PS.rankedRecords([rec({ balls: [['S', 'birdie', 1], ['S', 'par', 1], ['S', 'birdie', 2], ['L', 'birdie', 1], ['E', 'eagle', 2]] })]);
+    const s = PS.stat('S', ms);
+    eq([s.made, s.tries], [2, 3]);
+    eq(PS.stat('L', ms).pct, 100);
+    eq([PS.stat('E', ms).made, PS.stat('E', ms).tries], [0, 1]);
+    eq(PS.stat('M', ms).pct, null, 'no Medium tries: no %');
+  });
+
+  test('Profile: birdie % counts birdie and eagle balls; par % counts every ball', () => {
+    // birdie ball in 1 (birdie), birdie ball in 2 (par), par ball in 1 (par), par ball in 2 (bogey), eagle in 2 (birdie), eagle in 3 (par)
+    const ms = PS.rankedRecords([rec({ balls: [['S', 'birdie', 1], ['S', 'birdie', 2], ['S', 'par', 1], ['M', 'par', 2], ['E', 'eagle', 2], ['E', 'eagle', 3]] })]);
+    const b = PS.stat('birdie', ms);
+    eq([b.made, b.tries], [2, 4], 'par balls are no birdie chance');
+    const p = PS.stat('par', ms);
+    eq([p.made, p.tries], [5, 6]);
+  });
+
+  test('Profile: record, streaks, margins and best score', () => {
+    const ms = PS.rankedRecords([rec({ won: true, margin: 3, score: -2 }), rec({ won: false, margin: 1, score: 4 }), rec({ won: true, margin: 5, score: -6 }), rec({ won: true, margin: 1, score: 0 })]);
+    const r = PS.record(ms);
+    eq([r.played, r.wins, r.losses], [4, 3, 1]);
+    eq(r.pct, 75);
+    eq([r.streak, r.longest], [2, 2]);
+    eq(r.avgWin, 3);
+    eq(r.avgLoss, 1);
+    eq(r.best, -6);
+    eq(PS.record(ms, 'duos').played, 0, 'by mode');
+  });
+
+  test('Profile: last 10 / 25 / 50 windows', () => {
+    const ms = PS.rankedRecords([...Array(30)].map((_, i) => rec({ balls: [['S', 'birdie', i < 20 ? 2 : 1]] })));
+    const w = PS.windows('S', ms);
+    eq(w.career.made, 10);
+    eq(w.last10.pct, 100);
+    eq(w.last25.made, 10);
+    eq(w.matches, 30);
+  });
+
+  test('Profile: improving or slipping needs 20 matches', () => {
+    eq(PS.change('S', PS.rankedRecords([...Array(19)].map(() => rec({ balls: [['S', 'birdie', 1]] })))), null);
+    const ms = PS.rankedRecords([...Array(40)].map((_, i) => rec({ balls: [['S', 'birdie', i < 20 ? 2 : 1]] })));
+    const c = PS.change('S', ms);
+    eq(c.size, 20);
+    eq(c.diff, 100);
+  });
+
+  test('Profile: head-to-head records and the primary rival', () => {
+    const ms = PS.rankedRecords([
+      rec({ opp: 'ben', won: true, margin: 4 }), rec({ opp: 'ben', won: false, margin: 2 }), rec({ opp: 'ben', won: true, margin: 1 }),
+      rec({ opp: 'ben', won: true, margin: 6 }), rec({ opp: 'ava', won: true }),
+    ]);
+    const list = PS.rivals(ms);
+    eq(list[0].id, 'ben');
+    eq([list[0].played, list[0].wins, list[0].losses], [4, 3, 1]);
+    eq([list[0].streak, list[0].longest], [2, 2]);
+    eq([list[0].bestWin, list[0].worstLoss], [6, 2]);
+    eq(PS.primaryRival(list), null, '4 matches is not a rivalry yet');
+    const more = PS.rankedRecords([...ms, rec({ opp: 'ben', won: false, margin: 3 })]);
+    eq(PS.primaryRival(PS.rivals(more)).id, 'ben');
+    eq(PS.rivals(more)[0].streak, 0, 'a loss ends the streak');
+  });
+
+  test('Profile: passport separates places played from where opponents are from', () => {
+    const ms = PS.rankedRecords([
+      rec({ opp: 'ava', ruler: 'queen', suit: 'hearts', kingdom: 'CA', at: 'FL', course: 'spruce', won: true }),
+      rec({ opp: 'ben', ruler: 'king', suit: 'spades', kingdom: 'NY', at: 'GA', course: 'oaks' }),
+      rec({ opp: 'ava', ruler: 'queen', suit: 'hearts', kingdom: 'CA', at: 'FL', course: 'spruce' }),
+    ]);
+    const p = PS.passport(ms);
+    eq([p.met, p.beat, p.kings, p.queens], [2, 1, 1, 1]);
+    eq(p.houses.hearts, 1);
+    eq([...p.visited.kingdoms].sort(), ['FL', 'GA']);
+    eq([...p.visited.realms], ['magnolia']);
+    eq([...p.from.kingdoms].sort(), ['CA', 'NY']);
+    eq([...p.from.realms].sort(), ['ivy', 'pacific']);
+    eq(p.visited.courses.size, 2);
+    eq([...p.from.leagues], ['US']);
+  });
+
+  test('Profile: veteran years on the Sworn seal', () => {
+    eq(PS.veteranYear(364, true), null);
+    eq(PS.veteranYear(365, true), 2);
+    eq(PS.veteranYear(1500, true), 5);
+    eq(PS.veteranYear(800, false), null, 'only while Sworn');
+  });
+
+  test('Cards: collection breakdown and the card-set conquests', () => {
+    const decks = ['white', 'brown', 'black', 'eastasian'];
+    const hearts = ['king', 'queen'].flatMap((r) => decks.map((d) => `${r}-hearts-${d}`));
+    const b = CR.breakdown(new Set(hearts));
+    eq([b.total, b.bestHouse, b.kings, b.queens, b.houses.spades], [8, 8, 4, 4, 0]);
+    const pr = CQ.evaluate([], { cards: new Set(hearts), cardsUp: 8 });
+    eq(pr['suited-up'].done, true);
+    eq(pr['kings-court'].have, 4);
+    const kings = ['spades', 'hearts', 'clubs', 'diamonds'].flatMap((h) => decks.map((d) => `king-${h}-${d}`));
+    eq(CQ.evaluate([], { cards: new Set(kings) })['kings-court'].done, true);
+    eq(CQ.evaluate([], { cards: new Set(kings) })['queens-court'].done, false);
   });
 }
 

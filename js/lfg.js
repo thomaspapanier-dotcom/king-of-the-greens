@@ -53,13 +53,17 @@ export function playerStats(p) {
 }
 
 /** A player's art: in their own look when their phone shared it (a live game), else in this phone's. */
-const sheetArt = (p, kind) => (p.look ? TN.art(`assets/challenges/${kind}-${p.art}.webp`, p.look, p.ruler || undefined) : TN.art(`assets/challenges/${kind}-${p.art}.webp`));
+const sheetArt = (p, kind) => {
+  const id = (kind === 'badge' && p.badge) || p.art; // a badge worn apart from the banner
+  if (!id) return `assets/starter-${kind}.svg`; // nothing earned and worn yet: the starter set
+  return p.look ? TN.art(`assets/challenges/${kind}-${id}.webp`, p.look, p.ruler || undefined) : TN.art(`assets/challenges/${kind}-${id}.webp`);
+};
 
 /** Tap a player card: their whole banner and badge, rank, name, win % and ranked stats. */
 export function playerSheetHtml(id) {
   const p = BY_ID.get(id);
   if (!p) return '';
-  const st = playerStats(p);
+  const st = p.noStats ? null : playerStats(p); // example players only: a real player's numbers come from the server
   const level = WR.levelFor(p.pct, 100);
   const ch = CH.CHALLENGES.find((c) => c.id === p.art);
   return `<div class="ch-pop" data-action="ch-close">
@@ -68,16 +72,16 @@ export function playerSheetHtml(id) {
       <div class="pl-hero">
         <img class="pl-banner" src="${sheetArt(p, 'banner')}" alt="" draggable="false">
         <img class="pl-badge" src="${sheetArt(p, 'badge')}" alt="" draggable="false">
-        <div class="pl-stats">
+        ${p.noStats ? '<div class="pl-stats pl-nostats"><span><small>Ranked stats</small><b>Show once ranked opens</b></span></div>' : `<div class="pl-stats">
           <span><small>Ranked matches played</small><b>${st.played}</b></span>
           <span class="pl-wl"><small><em>Wins</em><em>Losses</em></small><b>${st.wins} - ${st.played - st.wins}</b></span>
           <span><small>Last 10 matches</small><b><i class="w">${st.last10}</i>-<i class="l">${st.lost10}</i></b></span>
-        </div>
+        </div>`}
       </div>
       <div class="pl-id">
-        <button class="pl-tap" data-action="ranks-open" data-v="${p.rank.index}" data-who="${esc(p.tag)}" aria-label="See every rank and its Elo">${rankBadge(p.rank, 44)}</button>
-        <div class="pl-who">${nameHtml(p)}<span>${esc(p.rank.name)}${p.kingdom ? ` · ${esc(KINGDOM_NAME(p.kingdom))}` : ''}</span></div>
-        <button class="pl-win pl-tap" data-action="winballs-open" data-v="${WR.LEVELS.indexOf(level)}" data-who="${esc(p.tag)}" data-suit="${suitOf(p) || ''}" aria-label="See every win % ball">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct}% wins</small></button>
+        <button class="pl-tap" data-action="ranks-open" data-v="${p.rank ? p.rank.index : ''}" data-who="${esc(p.tag)}" aria-label="See every rank and its Elo">${rankBadge(p.rank, 44)}</button>
+        <div class="pl-who">${nameHtml(p)}<span>${p.rank ? esc(p.rank.name) : 'Unranked'}${p.kingdom ? ` · ${esc(KINGDOM_NAME(p.kingdom))}` : ''}</span></div>
+        <button class="pl-win pl-tap" data-action="winballs-open" data-v="${WR.LEVELS.indexOf(level)}" data-who="${esc(p.tag)}" data-suit="${suitOf(p) || ''}" aria-label="See every win % ball">${WR.winBall(level, 40, '', suitOf(p))}<small>${p.pct == null ? "No ranked yet" : `${p.pct}% wins`}</small></button>
       </div>
       ${ch ? `<p class="muted small pl-wearing">Wearing the <b>${esc(ch.name)}</b> badge and banner.</p>` : ''}
       <button class="btn primary wide" data-action="ch-close">Close</button>

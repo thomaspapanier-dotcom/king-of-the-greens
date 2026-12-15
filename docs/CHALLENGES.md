@@ -5,7 +5,7 @@ Almost all of them come from **ranked**, where both players confirm the score. O
 
 Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Legendary** (gold), **Mythic** (red).
 
-**123 of 162 challenges have their art.** 39 still need a badge and banner. (Royal Flush is set aside with its art; see the end.)
+**123 of 165 challenges have their art.** 42 still need a badge and banner (including the three new card-set conquests: Suited Up, The King’s Court and The Queen’s Court). (Royal Flush is set aside with its art; see the end.)
 
 ---
 
@@ -451,6 +451,24 @@ These need art from ChatGPT. Ready-to-send prompts are in CHALLENGE-PROMPTS.md.
 - **Badge:** A grand castle built entirely of royal playing cards, a crowned golf ball at its peak.
 - **Banner:** An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
 - **Files:** `badge-house-of-cards.png`, `banner-house-of-cards.png`
+
+#### Suited Up · Very Rare
+- **How to complete (All modes):** Collect all 8 cards of one House in Cards Collected: its King and its Queen in all four looks.
+- **Badge:** Eight royal cards of a single suit fanned into a perfect circle around a golf ball.
+- **Banner:** A royal hall draped in one House’s colors, its King and Queen in all four looks standing in a row along a velvet putting green. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-suited-up.png`, `banner-suited-up.png` (art not made yet: the app shows a placeholder)
+
+#### The King’s Court · Legendary
+- **How to complete (All modes):** Collect all 16 Kings in Cards Collected: the King of every House, in all four looks.
+- **Badge:** Sixteen King cards stacked into a crown, a golf ball set in its center like a jewel.
+- **Banner:** Sixteen Kings, four of every House, seated at a long banquet table on a palace putting green, raising their putters in a toast. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-kings-court.png`, `banner-kings-court.png` (art not made yet: the app shows a placeholder)
+
+#### The Queen’s Court · Legendary
+- **How to complete (All modes):** Collect all 16 Queens in Cards Collected: the Queen of every House, in all four looks.
+- **Badge:** Sixteen Queen cards arranged as a tiara, a golf ball as its center stone.
+- **Banner:** Sixteen Queens, four of every House, gathered in a moonlit palace garden around a glowing putting green, crowns catching the light. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.
+- **Files:** `badge-queens-court.png`, `banner-queens-court.png` (art not made yet: the app shows a placeholder)
 
 ## Set aside (not in play)
 

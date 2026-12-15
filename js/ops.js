@@ -111,8 +111,9 @@ const APPLY = {
     const text = (v) => (typeof v === 'string' ? v.trim().slice(0, 30) : '');
     const card = {
       art: word(c.art),
+      badge: word(c.badge), // worn apart from the banner (older phones send only art)
       rank: text(c.rank),
-      pct: Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))),
+      pct: c.pct == null ? null : Math.max(0, Math.min(100, Math.round(Number(c.pct) || 0))), // null: no ranked win % yet
       suit: ['spades', 'hearts', 'clubs', 'diamonds'].includes(c.suit) ? c.suit : '',
       ruler: c.ruler === 'queen' ? 'queen' : 'king',
       tone: word(c.tone),

@@ -70,3 +70,16 @@ export function creditExisting(encounters, state) {
   }
   return state;
 }
+
+/** How a collection splits up: each House out of 8 (its King and Queen in all 4 decks), Kings and Queens out of 16. */
+export function breakdown(owned) {
+  const ids = [...(owned || [])];
+  const houses = Object.fromEntries(SUITS.map((h) => [h, ids.filter((id) => id.split('-')[1] === h).length]));
+  return {
+    total: ids.length,
+    houses,
+    bestHouse: Math.max(0, ...Object.values(houses)),
+    kings: ids.filter((id) => id.startsWith('king-')).length,
+    queens: ids.filter((id) => id.startsWith('queen-')).length,
+  };
+}

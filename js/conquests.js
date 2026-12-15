@@ -12,12 +12,13 @@
 //   country, friend, won }], partner { id, ruler, suit, country, friend, firstRanked } (Duos), me { elo, house,
 //   ruler, kingdom, country }, course { id, kingdom, country, miles (from Home Court), home }, hour (0–23).
 //   bulk: true marks a test record that only adds to career counts (it is never "a match" on its own).
-// The PROFILE: { placed, bestTier (a TIERS key), cardsUp, loyal (Set of House Loyalty ids), kingMonth,
+// The PROFILE: { placed, bestTier (a TIERS key), cardsUp, cards (Set of card ids face up), loyal (Set of House Loyalty ids), kingMonth,
 //   compass (Set of 'north' | 'east' | 'south' | 'west'), compassGood (Compass Putt balls in for par or better) }.
 
 import * as R from './rules.js';
 import { TIERS, rankFor } from './ranked.js';
 import { REALMS } from './kingdoms.js';
+import { breakdown } from './cards.js';
 
 // ---------- reading a record ----------
 const made = (b) => b.putts === 1;
@@ -297,6 +298,9 @@ export const RULES = {
   'court-cards': { from: ALL, of: fromProfile((p) => p.cardsUp, 12) },
   'stacked-deck': { from: ALL, of: fromProfile((p) => p.cardsUp, 16) },
   'house-of-cards': { from: ALL, of: fromProfile((p) => p.cardsUp, 32) },
+  'suited-up': { from: ALL, of: fromProfile((p) => breakdown(p.cards).bestHouse, 8) },
+  'kings-court': { from: ALL, of: fromProfile((p) => breakdown(p.cards).kings, 16) },
+  'queens-court': { from: ALL, of: fromProfile((p) => breakdown(p.cards).queens, 16) },
 };
 // Upsets: beat someone rated well above you.
 RULES.underdog.of = any((m) => beaten(m).some((o) => Number.isFinite(o.elo) && Number.isFinite(m.me.elo) && o.elo - m.me.elo >= 200 && o.elo - m.me.elo < 400));
@@ -321,7 +325,7 @@ export const NEEDS_SERVER = new Set([
   'royal-tour', 'foreign-royalty', 'arranged-marriage', 'house-divided', 'suit-wars', 'matching-suits',
 ]);
 
-const EMPTY_PROFILE = { placed: false, bestTier: null, cardsUp: 0, loyal: new Set(), kingMonth: false, compass: new Set(), compassGood: 0 };
+const EMPTY_PROFILE = { placed: false, bestTier: null, cardsUp: 0, cards: new Set(), loyal: new Set(), kingMonth: false, compass: new Set(), compassGood: 0 };
 const byDate = (a, b) => (a.date || 0) - (b.date || 0) || String(a.id).localeCompare(String(b.id));
 
 /**
@@ -381,7 +385,7 @@ export function matchFromGame(g, meId, extra = {}) {
     ahead.push(Math.min(...Object.entries(ti).filter(([u]) => u !== myUnit).map(([, t]) => t)) - ti[myUnit]);
   }
   const cards = g.cards || {};
-  const person = (p) => ({ id: p.id, ruler: cards[p.id]?.ruler || null, suit: cards[p.id]?.suit || null, elo: null, rankedWins: null, kingdom: null, country: null, friend: null });
+  const person = (p) => ({ id: p.id, name: p.name || '', ruler: cards[p.id]?.ruler || null, suit: cards[p.id]?.suit || null, elo: null, rankedWins: null, kingdom: null, country: null, friend: null });
   const opponents = coop
     ? Object.keys(g.teams).filter((u) => u !== myUnit).flatMap((u) => g.teams[u].map((p) => ({ ...person(p), won: g.winnerId === u })))
     : g.players.filter((p) => p.id !== myUnit).map((p) => ({ ...person(p), won: g.winnerId === p.id }));
@@ -433,6 +437,7 @@ export function compassFrom(sessions, meId) {
 // ---------- test records ----------
 const STATES = Object.keys(STATE_REALM);
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
+const DECKS = ['white', 'brown', 'black', 'eastasian']; // the four decks (looks) every card comes in
 let seq = 0;
 const tid = (p) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
@@ -637,6 +642,9 @@ export const EXAMPLES = {
   'court-cards': () => ({ profile: { cardsUp: 12 } }),
   'stacked-deck': () => ({ profile: { cardsUp: 16 } }),
   'house-of-cards': () => ({ profile: { cardsUp: 32 } }),
+  'suited-up': () => ({ profile: { cards: new Set(['king', 'queen'].flatMap((r) => DECKS.map((d) => `${r}-hearts-${d}`))) } }),
+  'kings-court': () => ({ profile: { cards: new Set(SUITS.flatMap((h) => DECKS.map((d) => `king-${h}-${d}`))) } }),
+  'queens-court': () => ({ profile: { cards: new Set(SUITS.flatMap((h) => DECKS.map((d) => `queen-${h}-${d}`))) } }),
 };
 LOYALTY_IDS.forEach((id) => { EXAMPLES[id] = () => ({ profile: { loyal: new Set([id]) } }); });
 
@@ -708,7 +716,8 @@ export function mergeProfile(real, test = {}) {
     ...real,
     placed: Boolean(real.placed || test.placed),
     bestTier: tiers.indexOf(test.bestTier) > tiers.indexOf(real.bestTier) ? test.bestTier : real.bestTier || null,
-    cardsUp: Math.max(real.cardsUp || 0, test.cardsUp || 0),
+    cardsUp: Math.max(real.cardsUp || 0, test.cardsUp || 0, set(real.cards, test.cards).size),
+    cards: set(real.cards, test.cards),
     loyal: set(real.loyal, test.loyal),
     kingMonth: Boolean(real.kingMonth || test.kingMonth),
     compass: set(real.compass, test.compass),

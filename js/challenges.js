@@ -633,6 +633,18 @@ const ALL = [
     'Turn all 32 cards face up in Cards Collected: every King and every Queen, in every look.',
     'A grand castle built entirely of royal playing cards, a crowned golf ball at its peak.',
     'An impossible palace built of thirty-two giant royal cards rising above the clouds over a glowing putting green, every King and Queen standing on its balconies, the four suits blazing in the sky. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
+  c('suited-up', 'Card Collecting', 'All modes', 'very-rare', 'hearts', 'Suited Up',
+    'Collect all 8 cards of one House in Cards Collected: its King and its Queen in all four looks.',
+    'Eight royal cards of a single suit fanned into a perfect circle around a golf ball.',
+    'A royal hall draped in one House’s colors, its King and Queen in all four looks standing in a row along a velvet putting green. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
+  c('kings-court', 'Card Collecting', 'All modes', 'legendary', 'spades', 'The King’s Court',
+    'Collect all 16 Kings in Cards Collected: the King of every House, in all four looks.',
+    'Sixteen King cards stacked into a crown, a golf ball set in its center like a jewel.',
+    'Sixteen Kings, four of every House, seated at a long banquet table on a palace putting green, raising their putters in a toast. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
+  c('queens-court', 'Card Collecting', 'All modes', 'legendary', 'hearts', 'The Queen’s Court',
+    'Collect all 16 Queens in Cards Collected: the Queen of every House, in all four looks.',
+    'Sixteen Queen cards arranged as a tiara, a golf ball as its center stone.',
+    'Sixteen Queens, four of every House, gathered in a moonlit palace garden around a glowing putting green, crowns catching the light. LAYOUT: keep the LEFT THIRD calmer (the app lays the badge over that spot, so paint no badge, medallion or circle there), put the main action in the center and right, with the royals’ crowns and faces in the upper middle of the frame.'),
   // ---------- House Loyalty: each House has its own five, earned by days in that House (they only count while you
   // play at least 3 ranked matches in every 120-day period). ----------
   c('dress-code', 'House Loyalty', 'Ranked', 'common', 'spades', 'Dress Code',
