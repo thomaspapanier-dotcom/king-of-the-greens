@@ -205,7 +205,7 @@ const ALL = [
     'A golf ball frozen inside an ice cube with a crown on top.',
     'A frozen green with icicles hanging from the flag, the King blowing on his hands.'),
   c('smooth', 'Clutch', 'Ranked', 'very-rare', 'diamonds', 'Smooth Operator',
-    'Finish a ranked match without a single 3-putt.',
+    'Finish a ranked match without a single 3-putt (Eagle balls don’t count: 3 putts is par there).',
     'A silk ribbon curling around a putter shaft.',
     'A lounge with velvet curtains and warm jazz-club lights, the King putting in a smoking jacket.'),
 

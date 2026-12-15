@@ -904,6 +904,9 @@ test('Conquests: thresholds sit exactly where the descriptions say', () => {
   eq([ev([win({ margin: 8 })], 'him'), ev([win({ margin: 9 })], 'him')], [false, true], 'him');
   eq([ev([win({ behind: [4, 0, 0, 0] })], 'comeback'), ev([win({ behind: [5, 0, 0, 0] })], 'comeback')], [false, true], 'comeback king');
   eq([ev([win({ ahead: [3, 3, 2, 3] })], 'wire-to-wire'), ev([win({ ahead: [3, 3, 3, 3] })], 'wire-to-wire')], [false, true], 'wire to wire');
+  { const clean = () => { const m = CQ.testMatch(); m.balls.forEach((b) => { b.putts = b.type === 'eagle' ? 3 : 2; }); return m; };
+    const longThree = clean(); longThree.balls.find((b) => b.d === 'L').putts = 3;
+    eq([ev([clean()], 'smooth'), ev([longThree], 'smooth')], [true, false], 'smooth: eagle 3-putts are fine, a Long 3-putt is not'); }
   eq([ev([CQ.testMatch({ score: -1 })], 'under-radar'), ev([CQ.testMatch({ score: -2 })], 'under-radar')], [false, true], 'under the radar');
   eq([ev([CQ.testMatch({ mode: 'duos', score: -4 })], 'under-radar'), ev([CQ.testMatch({ mode: 'duos', score: -5 })], 'under-radar')], [false, true], 'duos −5');
   eq(ev([CQ.testMatch({ score: 0, mode: 'duos' })], 'even-steven'), false, 'even steven is solo only');

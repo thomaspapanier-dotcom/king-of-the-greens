@@ -76,7 +76,7 @@ Rarity ink: **Common** (silver), **Rare** (blue), **Very Rare** (purple), **Lege
 - **Regicide** · Rare: Win a ranked match after taking the crown from a KOG who had held it for 2 or more rounds in a row.
 - **Comeback King** · Very Rare: Win a ranked match after being 5 or more strokes behind at the end of any round.
 - **Ice Cold** · Rare: Win a ranked match in a sudden-death putt-off.
-- **Smooth Operator** · Very Rare: Finish a ranked match without a single 3-putt.
+- **Smooth Operator** · Very Rare: Finish a ranked match without a single 3-putt (Eagle balls don’t count: 3 putts is par there).
 - **Back from the Dead** · Rare: Lose a ranked match, then beat the same opponent in your very next match.
 - **Sudden Death** · Common: Go to a sudden-death putt-off in any ranked match.
 - **King Clutch** · Very Rare: Win 5 ranked matches in the last round (the Eagle round).

@@ -169,7 +169,7 @@ export const RULES = {
   regicide: { from: RANKED, of: any((m) => m.won && m.leaders.some((u, i) => i >= 2 && u === m.myUnit && m.leaders[i - 1] && m.leaders[i - 1] !== m.myUnit && m.leaders[i - 2] === m.leaders[i - 1])) },
   comeback: { from: RANKED, of: any((m) => m.won && Math.max(0, ...m.behind) >= 5) },
   'ice-cold': { from: RANKED, of: any((m) => m.won && m.puttOff) },
-  smooth: { from: RANKED, of: any((m) => m.ballsKnown && mineOf(m).length > 0 && mineOf(m).every((b) => b.putts < 3)) },
+  smooth: { from: RANKED, of: any((m) => m.ballsKnown && mineOf(m).length > 0 && mineOf(m).every((b) => b.type === 'eagle' || b.putts < 3)) }, // 3 is par on an eagle ball
   'back-from-dead': {
     from: RANKED,
     of: (ms) => {
@@ -438,7 +438,7 @@ const tid = (p) => `${p}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
 
 /**
  * A plain ranked match to build test records from: a loss at +7 with no first-putt makes, a bogey on every set
- * and one 3-putt, so on its own it earns nothing. `o` overrides any field.
+ * and one 3-putt on a Long ball, so on its own it earns nothing. `o` overrides any field.
  */
 export function testMatch(o = {}) {
   const mode = o.mode || 'h2h';
@@ -454,6 +454,7 @@ export function testMatch(o = {}) {
       balls.push({ ri, k, d: r.d, type, putts: 2, mine: !duos || (k === 0 ? j < 2 : j >= 2) });
     }));
   });
+  balls.find((b) => b.ri === 2 && b.k === 1 && b.mine && b.type === 'birdie').putts = 3; // the 3-putt (on a Long ball: eagle 3-putts are par)
   const opp = (i) => ({ id: `opp-${i}`, ruler: 'king', suit: 'spades', elo: 1450, rankedWins: 0, kingdom: 'FL', country: 'US', friend: true, won: !o.won });
   return {
     id: tid('t'),
@@ -534,7 +535,7 @@ export const EXAMPLES = {
   regicide: () => ({ matches: [win({ leaders: ['them', 'them', 'me', 'me'] })] }),
   comeback: () => ({ matches: [win({ behind: [5, 1, 0, 0], leaders: ['them', 'them', 'me', 'me'] })] }),
   'ice-cold': () => ({ matches: [win({ puttOff: true, margin: 0 })] }),
-  smooth: () => ({ matches: [setPutts(loss(), (b) => b.putts >= 3, 2)] }),
+  smooth: () => ({ matches: [setPutts(loss(), (b) => b.putts >= 3 && b.type !== 'eagle', 2)] }),
   'back-from-dead': () => { const a = loss({ opponents: [{ ...oppAt(7), won: true }] }); const b = win({ opponents: [oppAt(7)] }); b.date = a.date + 1; return { matches: [a, b] }; },
   'sudden-death': () => ({ matches: [loss({ puttOff: true, margin: 0 })] }),
   'lights-too-bright': () => ({ matches: [loss({ puttOff: true, margin: 0 })] }),
